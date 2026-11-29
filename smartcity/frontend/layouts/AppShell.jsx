@@ -10,8 +10,13 @@ import {
   Building2,
   CalendarCheck,
   CalendarHeart,
+  ChartColumn,
+  HandHeart,
+  HardHat,
+  Inbox,
   LayoutDashboard,
   LayoutGrid,
+  Leaf,
   LogOut,
   Menu,
   PawPrint,
@@ -36,9 +41,17 @@ function useNav(admin) {
           { label: "Tableau de bord", href: urls.admin_dashboard, icon: LayoutDashboard, exact: true },
           { label: "Utilisateurs", href: urls.admin_users, icon: Users },
           { label: "Modules", href: urls.admin_modules, icon: LayoutGrid },
-          { label: "Signalements", href: urls.admin_reports, icon: TriangleAlert },
+          { label: "Signalements", href: urls.admin_reports, icon: TriangleAlert, exact: true },
+          { label: "Équipes", href: urls.admin_teams, icon: HardHat },
+          { label: "Animaux", href: urls.admin_animals, icon: PawPrint, exact: true },
+          { label: "Partenaires", href: urls.admin_partners, icon: HandHeart },
           { label: "Événements", href: urls.admin_events, icon: CalendarHeart },
-          { label: "Transports", href: urls.admin_transports, icon: Bike },
+          { label: "Marché local", href: urls.admin_marketplace, icon: ShoppingBasket },
+          { label: "Mobilité", href: urls.admin_mobilite, icon: Bike, exact: true, also: "/mobilite/gestion/stations/" },
+          { label: "Statistiques", href: urls.admin_mobilite_stats, icon: ChartColumn },
+          { label: "Bilan écologique", href: urls.admin_bilan, icon: Leaf },
+          { label: "Réservations", href: urls.admin_bookings, icon: CalendarCheck },
+          { label: "Propositions", href: urls.admin_transports, icon: Inbox },
         ],
       },
       {
@@ -57,14 +70,14 @@ function useNav(admin) {
         { label: "Mobilité", href: urls.mobilite, icon: Bike, not: urls.reservations },
         { label: "Signalements", href: urls.infrastructures, icon: TriangleAlert },
         { label: "Événements", href: urls.evenements, icon: CalendarHeart },
-        { label: "Observations animales", href: urls.animaux, icon: PawPrint },
+        { label: "Animaux", href: urls.animaux, icon: PawPrint },
         { label: "Marché local", href: urls.marketplace, icon: ShoppingBasket },
       ],
     },
     {
       title: "Mon compte",
       items: [
-        { label: "Mes réservations", href: urls.reservations, icon: CalendarCheck },
+        ...(auth.user?.is_staff ? [] : [{ label: "Mes réservations", href: urls.reservations, icon: CalendarCheck }]),
         { label: "Mon profil", href: urls.profile, icon: UserRound, also: urls.password_change },
         ...(auth.user?.is_staff ? [{ label: "Administration", href: urls.admin_dashboard, icon: ShieldCheck }] : []),
         { label: "La ville en 3D", href: urls.home, icon: Building2, exact: true },
@@ -79,7 +92,7 @@ function NavContent({ admin, onNavigate }) {
   const groups = useNav(admin);
   const isActive = (it) => {
     if (it.external) return false;
-    if (it.exact) return path === it.href;
+    if (it.exact) return path === it.href || (!!it.also && path.startsWith(it.also));
     if (it.not && path.startsWith(it.not)) return false;
     return path.startsWith(it.href) || (it.also && path.startsWith(it.also));
   };
@@ -165,7 +178,7 @@ export default function AppShell({ children, admin = false }) {
   return (
     <div className="min-h-screen bg-cream">
       {/* Menu latéral (ordinateur) */}
-      <aside className="grain fixed inset-y-3 left-3 z-40 hidden w-[17rem] overflow-hidden rounded-[2rem] bg-deep p-4 text-paper lg:block">
+      <aside className="grain fixed inset-y-3 left-3 z-40 hidden w-[17rem] overflow-hidden rounded-[2rem] bg-deep p-4 text-paper lg:block print:hidden!">
         <div aria-hidden="true" className="absolute -top-24 -right-24 size-64 rounded-full bg-green/40 blur-3xl" />
         <div className="relative h-full">
           <NavContent admin={admin} />
@@ -173,7 +186,7 @@ export default function AppShell({ children, admin = false }) {
       </aside>
 
       {/* Barre du haut (mobile) */}
-      <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-line/70 bg-cream/85 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-line/70 bg-cream/85 px-4 py-3 backdrop-blur-xl lg:hidden print:hidden">
         <Link href={props.urls.home} className="group flex items-center gap-2.5">
           <LogoMark />
           <b className="font-semibold tracking-tight">Smart City</b>
@@ -205,8 +218,8 @@ export default function AppShell({ children, admin = false }) {
       </AnimatePresence>
 
       {/* Contenu : chaque changement de page glisse en douceur */}
-      <div className="lg:pl-[18.5rem]">
-        <motion.main key={url.split("?")[0]} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} className="mx-auto max-w-6xl px-4 pt-24 pb-20 sm:px-8 lg:pt-10">
+      <div className="lg:pl-[18.5rem] print:pl-0!">
+        <motion.main key={url.split("?")[0]} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} className="mx-auto max-w-6xl px-4 pt-24 pb-20 sm:px-8 lg:pt-10 print:max-w-none print:p-0!">
           {children}
         </motion.main>
       </div>

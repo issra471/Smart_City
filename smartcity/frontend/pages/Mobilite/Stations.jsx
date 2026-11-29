@@ -1,18 +1,75 @@
-// Me déplacer : carte des stations + réservation d'une balade d'une station vers une autre.
-import { useMemo, useState } from "react";
+// Me déplacer : carte des stations + réservation d'une balade d'une station vers une autre,
+// avec les alertes trafic (bouchon, accident…) sur le parcours et le véhicule conseillé.
+import { useEffect, useMemo, useState } from "react";
 import { Head, router, usePage } from "@inertiajs/react";
-import { AlertCircle, ArrowDown, Bike, CalendarCheck, Loader2, MapPin, Minus, Plus, RotateCcw, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowDown, Bike, CalendarCheck, Check, LayoutDashboard, Loader2, MapPin, Minus, Plus, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
+import { AlertReporter, AlertRow } from "../../components/Alertes";
 import StationMap from "../../components/StationMap";
 import { appLayout } from "../../layouts/AppShell";
+import { alertEmoji, alertTitle, alertsOnRoute, delayFor, haversineKm, routeBetween, travelMinutes } from "../../lib/alertes";
 import { Badge, Btn, Card, EmptyState, PageHeader, STATION_ICONS, STATUS_TONE, cn, fmtRelative } from "../../lib/ui";
 
-const SPEED = { velo: 15, trottinette: 20, scooter: 35, bus: 30 }; // km/h, pour une durée approximative
+const ARTICLE = { velo: "un vélo", trottinette: "une trottinette", scooter: "un scooter", bus: "le bus" };
+const SUBJECT = { velo: "Le vélo", trottinette: "La trottinette", scooter: "Le scooter", bus: "Le bus" };
+const SLOWED = { velo: "ralenti", trottinette: "ralentie", scooter: "ralenti", bus: "ralenti" };
 
-/** Distance en km entre deux stations (à vol d'oiseau). */
-function distanceKm(a, b) {
-  const rad = (d) => (d * Math.PI) / 180;
-  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
+/** Problèmes sur le parcours : temps de chaque véhicule disponible, et celui qui passe le mieux. */
+function TrafficPanel({ hits, km, available, transport, onPick }) {
+  const modes = [...new Map(available.map((t) => [t.type, t])).values()];
+  const times = modes.map((t) => ({ t, min: travelMinutes(km, t.type, hits), delay: delayFor(t.type, hits) })).sort((a, b) => a.min - b.min);
+  const best = times[0];
+  const current = transport && times.find((x) => x.t.id === transport.id);
+
+  if (!hits.length)
+    return (
+      <p className="mt-3 flex items-center gap-2 text-sm text-lime">
+        <Check className="size-4" /> Aucun problème signalé sur votre parcours.
+      </p>
+    );
+
+  return (
+    <div className="mt-4 rounded-2xl border border-coral/50 bg-coral/15 p-4">
+      <p className="flex items-center gap-2 font-semibold">
+        <TriangleAlert className="size-4 text-coral" /> {hits.length === 1 ? "Un problème" : `${hits.length} problèmes`} sur votre parcours
+      </p>
+      <ul className="mt-2 flex flex-col gap-1 text-sm text-paper/85">
+        {hits.map((a) => (
+          <li key={a.id}>
+            {alertEmoji(a)} {alertTitle(a)} <span className="text-paper/50">· {fmtRelative(a.date)}</span>
+          </li>
+        ))}
+      </ul>
+      {times.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {times.map(({ t, min, delay }) => {
+            const Icon = STATION_ICONS[t.type] || Bike;
+            const on = t.id === transport?.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => onPick(t)}
+                className={cn("flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition", on ? "border-lime bg-lime text-deep" : "border-white/15 hover:bg-white/10")}
+              >
+                <Icon className="size-4" /> <b>{min} min</b>
+                {delay ? <span className={cn("text-xs font-semibold", on ? "text-[#9b3b1c]" : "text-coral")}>+{delay}</span> : <Check className="size-3.5" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {current && best && best.t.id !== current.t.id && current.min - best.min >= 3 && (
+        <div className="mt-3 border-t border-white/10 pt-3">
+          <p className="text-sm text-paper/85">
+            {SUBJECT[current.t.type]} est {SLOWED[current.t.type]} (+{current.delay} min). <b>{SUBJECT[best.t.type]} passe : {best.min} min.</b>
+          </p>
+          <Btn size="sm" variant="lime" arrow className="mt-2" onClick={() => onPick(best.t)}>
+            Prendre {ARTICLE[best.t.type]}
+          </Btn>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function Stop({ letter, tone, label, station, hint }) {
@@ -35,8 +92,52 @@ function Err({ list }) {
   ));
 }
 
-export default function Stations({ stations, form, proposals, propose_url, pending }) {
+/** Panneau de l'administrateur : la station choisie sur la carte et le lien vers sa gestion. */
+function AdminPanel({ station: s, adminUrl }) {
+  return (
+    <div className="grain relative overflow-hidden rounded-[1.75rem] bg-deep p-6 text-paper sm:p-7">
+      <div aria-hidden="true" className="absolute -top-24 -right-24 size-64 animate-blob rounded-full bg-green/50 blur-3xl" />
+      <div className="relative">
+        <p className="text-xs font-semibold tracking-[0.14em] text-lime uppercase">Administration</p>
+        {s ? (
+          <>
+            <h2 className="mt-3 font-serif text-3xl leading-tight">{s.name}</h2>
+            <p className="mt-1 text-sm text-paper/60">{s.address || "Adresse non renseignée"}</p>
+            <ul className="mt-5 flex flex-col gap-2">
+              {s.transports.length === 0 && <li className="text-sm text-paper/60">Aucun transport dans cette station.</li>}
+              {s.transports.map((t) => {
+                const Icon = STATION_ICONS[t.type] || Bike;
+                return (
+                  <li key={t.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.07] px-4 py-2.5 text-sm">
+                    <Icon className="size-4 text-lime" /> <span className="flex-1">{t.type_label}</span>
+                    <b>{t.units}</b>
+                    {t.maintenance > 0 && <span className="text-xs text-paper/50">+{t.maintenance} en maintenance</span>}
+                  </li>
+                );
+              })}
+            </ul>
+            <Btn href={s.manage_url} variant="lime" size="lg" arrow className="mt-6 w-full">
+              Gérer cette station
+            </Btn>
+          </>
+        ) : (
+          <>
+            <h2 className="mt-3 font-serif text-3xl leading-tight">Vue de la ville</h2>
+            <p className="mt-2 text-sm text-paper/65">Cliquez sur une station pour voir son stock. Les réservations sont faites par les citoyens ; vous les suivez depuis le tableau de gestion.</p>
+            <Btn href={adminUrl} variant="lime" size="lg" arrow className="mt-6 w-full">
+              Tableau de gestion
+            </Btn>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function Stations({ stations, form, proposals, propose_url, pending, admin_url, alertes, alerte_url, alert_types, alert_durations }) {
   const { auth, urls } = usePage().props;
+  const admin = !!auth.user?.is_staff; // l'administration gère, elle ne réserve pas
+  const [sel, setSel] = useState(null);
   const initial = Object.fromEntries(form.fields.map((f) => [f.name, f.value]));
   const [fromId, setFromId] = useState(Number(initial.depart) || null);
   const [toId, setToId] = useState(Number(initial.arrivee) || null);
@@ -51,10 +152,34 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
   const to = stations.find((s) => s.id === toId) || null;
   const available = from ? from.transports.filter((t) => t.units > 0) : [];
   const transport = available.find((t) => t.id === transportId) || null;
-  const km = useMemo(() => (from && to ? distanceKm(from, to) : 0), [from, to]);
-  const minutes = transport ? Math.max(1, Math.round((km / SPEED[transport.type]) * 60)) : null;
+  const [route, setRoute] = useState(null);
+  const [reporting, setReporting] = useState(false);
+  const [reportPos, setReportPos] = useState(null);
+
+  // Parcours par les routes (ou en ligne droite sans Internet) dès que départ et arrivée sont choisis.
+  useEffect(() => {
+    setRoute(null);
+    if (!from || !to) return;
+    let alive = true;
+    routeBetween(from, to).then((r) => alive && setRoute(r));
+    return () => (alive = false);
+  }, [from?.id, to?.id]);
+
+  // Les alertes des autres citoyens apparaissent sans recharger la page.
+  useEffect(() => {
+    const t = setInterval(() => router.reload({ only: ["alertes"], preserveState: true, preserveScroll: true }), 20000);
+    return () => clearInterval(t);
+  }, []);
+
+  const km = route ? route.km : from && to ? haversineKm(from, to) : 0;
+  const hits = useMemo(() => alertsOnRoute(route?.points, alertes), [route, alertes]);
+  const minutes = transport ? travelMinutes(km, transport.type, hits) : null;
+  const pickTransport = (t) => (setTransportId(t.id), setCount((n) => Math.min(n, t.units)), setDirty(true));
+  const closeReport = () => (setReporting(false), setReportPos(null));
 
   function pick(id) {
+    if (reporting) return;
+    if (admin) return setSel(id === sel ? null : id);
     setDirty(true);
     if (!fromId) return setFromId(id);
     if (id === fromId) return (setFromId(null), setToId(null), setTransportId(null));
@@ -78,19 +203,22 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
     <>
       <Head title="Me déplacer" />
       <PageHeader eyebrow="Services citoyens" title="Me déplacer" subtitle="Choisissez une station de départ, puis une station d'arrivée, et réservez votre transport." icon={Bike}>
-        <Btn href={urls.reservations} variant="ghost" icon={CalendarCheck}>
-          Mes réservations
-        </Btn>
-        <Btn href={propose_url} variant="ghost" icon={Plus}>
-          Proposer un transport
-        </Btn>
-        {auth.user?.is_staff && (
+        {admin ? (
           <>
             <Btn href={urls.admin_transports} variant="soft" icon={ShieldCheck}>
               À approuver{pending > 0 && ` (${pending})`}
             </Btn>
-            <Btn href={urls.mobilite_create} icon={MapPin}>
-              Ajouter une station
+            <Btn href={admin_url} icon={LayoutDashboard}>
+              Tableau de gestion
+            </Btn>
+          </>
+        ) : (
+          <>
+            <Btn href={urls.reservations} variant="ghost" icon={CalendarCheck}>
+              Mes réservations
+            </Btn>
+            <Btn href={propose_url} variant="ghost" icon={Plus}>
+              Proposer un transport
             </Btn>
           </>
         )}
@@ -106,25 +234,62 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
         </EmptyState>
       ) : (
         <>
-          <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
             {/* Carte */}
             <Card className="overflow-hidden p-2">
-              <StationMap stations={stations} fromId={fromId} toId={toId} onPick={pick} className="h-[22rem] rounded-[1.4rem] sm:h-[32rem]" />
+              <StationMap
+                stations={stations}
+                fromId={admin ? null : fromId}
+                toId={admin ? null : toId}
+                route={admin ? null : route?.points}
+                alertes={alertes}
+                hitIds={hits.map((a) => a.id)}
+                onPick={pick}
+                onMapClick={reporting ? (lat, lng) => setReportPos({ lat, lng }) : undefined}
+                marker={reporting ? reportPos : null}
+                markerLabel="Problème ici"
+                className="h-[22rem] rounded-[1.4rem] sm:h-[32rem]"
+              />
+              <div className="px-2 pt-2">
+                {reporting ? (
+                  <AlertReporter position={reportPos} types={alert_types} durations={alert_durations} url={alerte_url} onClose={closeReport} />
+                ) : auth.user ? (
+                  <button type="button" onClick={() => setReporting(true)} className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-coral/50 bg-coral/[0.06] py-3 text-sm font-semibold text-[#b4532f] transition hover:bg-coral/10">
+                    <TriangleAlert className="size-4" /> Signaler un problème de circulation
+                  </button>
+                ) : null}
+              </div>
               <p className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 text-xs text-muted">
                 <span>
                   <b className="text-ink">{stations.length}</b> stations · <b className="text-ink">{totalUnits}</b> transports disponibles
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <i className="size-2.5 rounded-full bg-deep" /> A = départ
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <i className="size-2.5 rounded-full bg-coral" /> B = arrivée
-                </span>
+                {admin ? (
+                  <>
+                    <span className="flex items-center gap-1.5">
+                      <i className="size-2.5 rounded-full bg-[#d99a16]" /> bientôt vide
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <i className="size-2.5 rounded-full bg-coral" /> vide
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="flex items-center gap-1.5">
+                      <i className="size-2.5 rounded-full bg-deep" /> A = départ
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <i className="size-2.5 rounded-full bg-coral" /> B = arrivée
+                    </span>
+                  </>
+                )}
               </p>
             </Card>
 
+            {/* Administration : aperçu de la station choisie (pas de réservation) */}
+            {admin && <AdminPanel station={stations.find((s) => s.id === sel)} adminUrl={admin_url} />}
+
             {/* Votre balade */}
-            <form onSubmit={submit} noValidate className="grain relative overflow-hidden rounded-[1.75rem] bg-deep p-6 text-paper sm:p-7">
+            {!admin && <form onSubmit={submit} noValidate className="grain relative overflow-hidden rounded-[1.75rem] bg-deep p-6 text-paper sm:p-7">
               <div aria-hidden="true" className="absolute -top-24 -right-24 size-64 animate-blob rounded-full bg-green/50 blur-3xl" />
               <div className="relative">
                 <div className="flex items-center justify-between">
@@ -145,15 +310,24 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
                 <Err list={errors.arrivee} />
 
                 {from && to && (
-                  <p className="mt-5 rounded-2xl bg-white/[0.07] px-4 py-3 text-sm text-paper/80">
-                    Environ <b className="text-paper">{km.toFixed(1).replace(".", ",")} km</b>
-                    {minutes != null && (
+                  <div className="mt-5 rounded-2xl bg-white/[0.07] px-4 py-3 text-sm text-paper/80">
+                    {!route ? (
+                      <span className="flex items-center gap-2 text-paper/60">
+                        <Loader2 className="size-3.5 animate-spin" /> Calcul du parcours…
+                      </span>
+                    ) : (
                       <>
-                        {" "}· <b className="text-paper">{minutes} min</b> en {transport.type_label.toLowerCase()}
+                        Environ <b className="text-paper">{km.toFixed(1).replace(".", ",")} km</b>
+                        {minutes != null && (
+                          <>
+                            {" "}· <b className="text-paper">{minutes} min</b> en {transport.type_label.toLowerCase()}
+                          </>
+                        )}
+                        <span className="block text-xs text-paper/45">{route.real ? "Par la route, durée approximative." : "À vol d'oiseau (parcours routier indisponible), durée approximative."}</span>
+                        <TrafficPanel hits={hits} km={km} available={available} transport={transport} onPick={pickTransport} />
                       </>
                     )}
-                    <span className="block text-xs text-paper/45">Distance à vol d'oiseau, durée approximative.</span>
-                  </p>
+                  </div>
                 )}
 
                 {from && (
@@ -171,7 +345,7 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
                               key={t.id}
                               type="button"
                               aria-pressed={on}
-                              onClick={() => (setTransportId(t.id), setCount((n) => Math.min(n, t.units)), setDirty(true))}
+                              onClick={() => pickTransport(t)}
                               className={cn("flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition", on ? "border-lime bg-lime text-deep" : "border-white/15 hover:bg-white/10")}
                             >
                               <Icon className="size-4" /> {t.type_label}
@@ -225,8 +399,23 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
                   )}
                 </div>
               </div>
-            </form>
+            </form>}
           </div>
+
+          {/* Alertes trafic en cours */}
+          {alertes.length > 0 && (
+            <>
+              <h2 className="mt-10 mb-1 flex items-center gap-2.5 font-serif text-2xl">
+                Alertes trafic <span className="rounded-full bg-coral/15 px-2 py-0.5 font-sans text-xs font-bold text-[#b4532f]">{alertes.length}</span>
+              </h2>
+              <p className="mb-4 text-sm text-muted">Signalées par les usagers et la ville. Vous passez à côté ? Dites-nous si c'est toujours le cas.</p>
+              <ul className="grid gap-2 md:grid-cols-2">
+                {alertes.map((a) => (
+                  <AlertRow key={a.id} a={a} canVote={!!auth.user && !admin} />
+                ))}
+              </ul>
+            </>
+          )}
 
           {/* Liste des stations */}
           <h2 className="mt-10 mb-4 font-serif text-2xl">Les stations</h2>
@@ -237,7 +426,7 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => pick(s.id)}
+                  onClick={() => (admin ? router.visit(s.manage_url) : pick(s.id))}
                   className={cn(
                     "cursor-pointer rounded-[1.75rem] border bg-paper p-5 text-left transition hover:shadow-[0_18px_45px_#15362e17]",
                     role === "from" ? "border-deep ring-2 ring-deep" : role === "to" ? "border-coral ring-2 ring-coral" : "border-line",
@@ -283,6 +472,7 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
                           {p.units} × {p.type_label} · {p.station}
                         </p>
                         <p className="text-xs text-muted">Proposé {fmtRelative(p.date)}</p>
+                        {p.status === "refuse" && p.reason && <p className="mt-1 text-[13px] text-[#b4532f]">Motif : {p.reason}</p>}
                       </div>
                       <Badge tone={STATUS_TONE[p.status]} dot>
                         {p.status_label}

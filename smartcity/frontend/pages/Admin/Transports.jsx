@@ -1,19 +1,23 @@
-// Propositions de transports envoyées par les citoyens : l'administrateur approuve ou refuse.
+// Propositions de transports envoyées par les citoyens : l'administrateur approuve, ou refuse avec un motif.
 import { useState } from "react";
-import { Head, router } from "@inertiajs/react";
-import { Bike, Check, Inbox, MapPin, X } from "lucide-react";
+import { Head, Link, router } from "@inertiajs/react";
+import CancelWithReason from "../../components/CancelWithReason";
+import { ArrowLeft, Bike, Check, Inbox, MapPin } from "lucide-react";
 import { adminLayout } from "../../layouts/AppShell";
 import { Badge, Btn, Card, EmptyState, PageHeader, STATION_ICONS, STATUS_TONE, fmtShort } from "../../lib/ui";
 
-export default function AdminTransports({ rows, station_create_url }) {
+export default function AdminTransports({ rows, station_create_url, back_url }) {
   const [busy, setBusy] = useState(null);
   const decide = (row, decision) => router.post(row.decide_url, { decision }, { forceFormData: true, preserveScroll: true, onStart: () => setBusy(row.id), onFinish: () => setBusy(null) });
   const waiting = rows.filter((r) => r.status === "en_attente").length;
 
   return (
     <>
-      <Head title="Transports" />
-      <PageHeader eyebrow="Gestion" title="Transports" subtitle={waiting ? `${waiting} proposition${waiting > 1 ? "s" : ""} en attente de votre décision.` : "Aucune proposition en attente."}>
+      <Head title="Propositions de transport" />
+      <Link href={back_url} className="mb-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted hover:bg-mint hover:text-ink">
+        <ArrowLeft className="size-4" /> Gestion mobilité
+      </Link>
+      <PageHeader eyebrow="Gestion" title="Propositions de transport" subtitle={waiting ? `${waiting} proposition${waiting > 1 ? "s" : ""} en attente de votre décision.` : "Aucune proposition en attente."}>
         <Btn href={station_create_url} icon={MapPin} size="lg">
           Ajouter une station
         </Btn>
@@ -52,16 +56,15 @@ export default function AdminTransports({ rows, station_create_url }) {
                         <Badge tone={STATUS_TONE[r.status]} dot>
                           {r.status_label}
                         </Badge>
+                        {r.reason && <p className="mt-1 max-w-56 text-xs text-muted">{r.reason}</p>}
                       </td>
                       <td className="px-6 py-4">
                         {r.status === "en_attente" && (
-                          <div className="flex justify-end gap-2">
+                          <div className="flex min-w-72 flex-wrap justify-end gap-2">
                             <Btn size="sm" icon={Check} disabled={busy === r.id} onClick={() => decide(r, "approuve")}>
                               Approuver
                             </Btn>
-                            <Btn size="sm" variant="danger" icon={X} disabled={busy === r.id} onClick={() => decide(r, "refuse")}>
-                              Refuser
-                            </Btn>
+                            <CancelWithReason url={r.decide_url} extra={{ decision: "refuse" }} label="Refuser" confirmLabel="Refuser" placeholder="Motif du refus (ex. station déjà pleine)" />
                           </div>
                         )}
                       </td>

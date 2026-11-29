@@ -32,7 +32,7 @@ export default function Dashboard({ modules, city, mine, report_status, next_res
   const myStats = [
     [mine.reservations, "Réservations", CalendarCheck, urls.reservations],
     [mine.reports, "Signalements", TriangleAlert, urls.infrastructures],
-    [mine.observations, "Observations", PawPrint, urls.animaux],
+    [mine.observations, "Animaux signalés", PawPrint, urls.animaux],
     [mine.products, "Produits", ShoppingBasket, urls.marketplace],
   ];
 
@@ -47,9 +47,11 @@ export default function Dashboard({ modules, city, mine, report_status, next_res
           </h1>
           <p className="mt-2 text-muted">Voici ce qui se passe à My City et dans votre espace.</p>
         </div>
-        <Btn href={urls.infrastructures_create} icon={Plus} size="lg">
-          Nouveau signalement
-        </Btn>
+        {!auth.user?.is_staff && (
+          <Btn href={urls.infrastructures_create} icon={Plus} size="lg">
+            Nouveau signalement
+          </Btn>
+        )}
       </header>
 
       <div className="grid gap-4 lg:grid-cols-6">

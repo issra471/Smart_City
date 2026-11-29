@@ -10,7 +10,8 @@ mimetypes.add_type("text/css", ".css", True)
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "change-me-in-production"
 DEBUG = True
-ALLOWED_HOSTS = []
+# En développement, le téléphone joint le serveur par l'IP du PC (scan des QR des stations).
+ALLOWED_HOSTS = ["*"] if DEBUG else []
 
 INSTALLED_APPS = [
     "django.contrib.admin",

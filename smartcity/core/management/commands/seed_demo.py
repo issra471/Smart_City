@@ -3,17 +3,42 @@
     python manage.py seed_demo          # ajoute les données (sans doublons)
     python manage.py seed_demo --clear  # retire uniquement ces données de démonstration
 """
+import random
 from datetime import timedelta
+from math import asin, cos, radians, sin, sqrt
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from django.utils import timezone
 
-from animaux.models import Observation
+from animaux.models import Observation, Partenaire, SuiviAnimal
 from evenements.models import Evenement
-from infrastructures.models import Signalement
+from infrastructures.models import Equipe, Signalement, Suivi
 from marketplace.models import Produit
-from mobilite.models import Reservation, Station, Transport
+from mobilite.models import Panne, Reservation, Station, Transport
+
+# Historique de trajets pour les statistiques et le bilan écologique (comptes « demo_… »).
+CITOYENS_DEMO = [
+    ("amine", "Amine", "Ben Youssef"), ("sarra", "Sarra", "Trabelsi"), ("youssef", "Youssef", "Gharbi"), ("mariem", "Mariem", "Jaziri"),
+    ("hamza", "Hamza", "Ayari"), ("ines", "Ines", "Ben Salah"), ("oussama", "Oussama", "Chaouch"), ("rania", "Rania", "Mabrouk"),
+    ("khalil", "Khalil", "Haddad"), ("nour", "Nour", "Hammami"), ("skander", "Skander", "Mejri"), ("yasmine", "Yasmine", "Ferchichi"),
+    ("aziz", "Aziz", "Bouazizi"), ("emna", "Emna", "Sassi"), ("wassim", "Wassim", "Riahi"), ("salma", "Salma", "Khelifi"),
+    ("mehdi", "Mehdi", "Kammoun"), ("hela", "Hela", "Zouari"), ("bilel", "Bilel", "Ben Ammar"), ("asma", "Asma", "Dridi"),
+]
+# (départ, arrivée, poids) : les trajets domicile-travail reviennent le plus souvent.
+TRAJETS_FAVORIS = [
+    ("La Marsa", "Le Lac", 9), ("Le Lac", "La Marsa", 8), ("Tunis Centre", "Le Lac", 8), ("Le Lac", "Tunis Centre", 7),
+    ("Carthage", "La Marsa", 6), ("La Marsa", "Carthage", 5), ("Gammarth", "La Marsa", 5), ("La Marsa", "Gammarth", 4),
+    ("La Goulette", "Carthage", 4), ("Tunis Centre", "La Goulette", 3), ("Carthage", "Tunis Centre", 3), ("La Goulette", "Le Lac", 2),
+]
+POIDS_HEURE = [0, 0, 0, 0, 0, 1, 2, 6, 10, 5, 3, 3, 4, 4, 3, 3, 4, 9, 10, 5, 3, 2, 1, 0]  # pointes à 8h et 17-18h
+POIDS_JOUR = [10, 10, 10, 10, 11, 7, 6]  # lundi → dimanche
+POIDS_TYPE = {"velo": 5, "trottinette": 3, "scooter": 1, "bus": 2}
+VITESSE = {"velo": 15, "trottinette": 20, "scooter": 35, "bus": 30}
+RISQUE_PANNE = {"velo": 0.05, "trottinette": 0.09, "scooter": 0.06}
+POIDS_PROBLEME = {"frein": 35, "pneu": 30, "chaine": 20, "batterie": 25, "eclairage": 15, "autre": 5}
+JOURS_HISTORIQUE = 180
 
 # (nom, adresse, latitude, longitude, {type: unités approuvées})
 STATIONS = [
@@ -24,32 +49,54 @@ STATIONS = [
     ("Le Lac", "Les Berges du Lac 1", 36.8325, 10.2330, {"velo": 10, "trottinette": 8}),
     ("Tunis Centre", "Avenue Habib Bourguiba", 36.8002, 10.1858, {"velo": 12, "bus": 30}),
 ]
+# (nom, responsable, téléphone, catégories traitées)
+EQUIPES = [
+    ("Équipe Éclairage", "Karim Trabelsi", "71 000 101", ["eclairage"]),
+    ("Équipe Voirie", "Leïla Ben Salah", "71 000 102", ["voirie", "mobilier"]),
+    ("Équipe Eau", "Mehdi Jaziri", "71 000 103", ["eau"]),
+    ("Équipe Propreté", "Amira Chaouch", "71 000 104", ["dechets", "autre"]),
+]
+# (titre, catégorie, description, adresse, statut, priorité, latitude, longitude, message de l'administration)
 SIGNALEMENTS = [
-    ("Lampadaire en panne", "eclairage", "Le lampadaire devant l'école ne s'allume plus depuis trois jours.", "Rue des Écoles", "ouvert"),
-    ("Nid-de-poule dangereux", "voirie", "Un trou profond au milieu de la chaussée, juste après le pont.", "Avenue du Pont", "en_cours"),
-    ("Banc cassé au parc", "mobilier", "Une latte du banc est arrachée, près de l'étang.", "Parc des Tilleuls", "resolu"),
-    ("Passage piéton effacé", "voirie", "Le marquage au sol n'est presque plus visible.", "Place de la Gare", "ouvert"),
-    ("Poubelle débordante", "autre", "La corbeille n'a pas été vidée depuis le week-end.", "Rue des Arts", "en_cours"),
+    ("Lampadaire en panne", "eclairage", "Le lampadaire devant l'école ne s'allume plus depuis trois jours.", "Rue Hédi Nouira, La Marsa", "ouvert", "moyenne", 36.8812, 10.3221, ""),
+    ("Nid-de-poule dangereux", "voirie", "Un trou profond au milieu de la chaussée, les voitures font des écarts.", "Avenue de la République, Carthage", "en_cours", "urgente", 36.8556, 10.3262, "Une équipe de voirie interviendra cette semaine."),
+    ("Banc cassé au parc", "mobilier", "Une latte du banc est arrachée, près de l'aire de jeux.", "Parc du Belvédère, Tunis", "resolu", "basse", 36.8236, 10.1772, "Le banc a été réparé. Merci pour votre signalement !"),
+    ("Fuite d'eau sur le trottoir", "eau", "De l'eau coule en continu depuis une bouche sous le trottoir.", "Rue du Lac Biwa, Les Berges du Lac", "ouvert", "urgente", 36.8352, 10.2398, ""),
+    ("Poubelles débordantes", "dechets", "Les conteneurs n'ont pas été vidés depuis le week-end.", "Avenue Franklin Roosevelt, La Goulette", "en_cours", "moyenne", 36.8160, 10.3045, "Le passage du camion a été demandé."),
 ]
-EVENEMENTS = [  # (titre, description, lieu, décalage en jours, heure)
-    ("Concert au théâtre", "Une soirée jazz avec des musiciens de la région. Entrée libre.", "Théâtre de My City", 3, 20),
-    ("Marché des producteurs", "Fruits, légumes, miel et pain : les producteurs locaux vous attendent.", "Place du marché", 6, 9),
-    ("Balade nature guidée", "Deux heures de marche pour découvrir les oiseaux du parc.", "Parc des Tilleuls", 10, 10),
-    ("Atelier réparation de vélos", "Apportez votre vélo, repartez avec un vélo qui roule.", "Station Gare centrale", 15, 14),
-    ("Fête des voisins", "Un grand repas partagé entre habitants du quartier.", "Rue des Écoles", -12, 19),
+EVENEMENTS = [  # (titre, description, lieu, catégorie, décalage en jours, heure, lat, lng)
+    ("Concert au théâtre", "Une soirée jazz avec des musiciens de la région. Entrée libre.", "Théâtre de My City", "culture", 3, 20, 36.8005, 10.1830),
+    ("Marché des producteurs", "Fruits, légumes, miel et pain : les producteurs locaux vous attendent.", "Place du marché, La Marsa", "marche", 6, 9, 36.8775, 10.3253),
+    ("Balade nature guidée", "Deux heures de marche pour découvrir les oiseaux du parc.", "Parc du Belvédère, Tunis", "nature", 10, 10, 36.8236, 10.1772),
+    ("Atelier réparation de vélos", "Apportez votre vélo, repartez avec un vélo qui roule.", "Station La Marsa", "atelier", 15, 14, 36.8782, 10.3247),
+    ("Course solidaire du lac", "5 km autour du lac. Inscription libre, ravitaillement offert.", "Les Berges du Lac", "sport", 20, 8, 36.8325, 10.2330),
+    ("Fête des voisins", "Un grand repas partagé entre habitants du quartier.", "Rue des Écoles, La Goulette", "autre", -12, 19, 36.8183, 10.3050),
 ]
+# (nom, responsable, téléphone, cas traités)
+PARTENAIRES = [
+    ("Vétérinaire de garde", "Dr Nadia Gharbi", "71 000 201", ["blesse"]),
+    ("Association protection animale", "Youssef Mabrouk", "71 000 202", ["errant", "danger"]),
+    ("Service d'hygiène", "Hichem Ayari", "71 000 203", ["mort"]),
+    ("Service environnement", "Rim Haddad", "71 000 204", []),
+]
+# (espèce, cas, animal, nombre, description, lieu, lat, lng, statut, résultat, message)
 OBSERVATIONS = [
-    ("Hérisson", "observation", "Vu au crépuscule le long de la haie.", "Parc des Tilleuls"),
-    ("Cigogne blanche", "observation", "Un couple posé sur le toit de la mairie.", "Hôtel de Ville"),
-    ("Chat blessé", "soin", "Boite de la patte arrière, reste près des poubelles.", "Rue des Arts"),
-    ("Canards colverts", "observation", "Une famille avec six canetons sur l'étang.", "Étang du parc"),
+    ("Chat blessé à la patte", "blesse", "chat", 1, "Il boite de la patte arrière et reste caché près des poubelles.", "Rue Hédi Nouira, La Marsa", 36.8798, 10.3236, "en_cours", "", "Le vétérinaire passe cet après-midi."),
+    ("Chiens errants", "errant", "chien", 3, "Trois chiens errants près de l'arrêt de bus, ils aboient sur les passants.", "Avenue Habib Bourguiba, Tunis", 36.8008, 10.1820, "ouvert", "", ""),
+    ("Tortue sur la route", "danger", "tortue", 1, "Une tortue traverse la route principale, risque d'être écrasée.", "Route de la Corniche, Gammarth", 36.9080, 10.2905, "resolu", "relache", "Tortue déplacée dans le jardin voisin et relâchée. Merci !"),
+    ("Flamants roses", "observation", "oiseau", 25, "Un groupe de flamants roses en train de se nourrir au bord du lac.", "Lac de Tunis, Les Berges du Lac", 36.8310, 10.2280, "ouvert", "", ""),
+    ("Hérisson", "observation", "petit", 1, "Vu au crépuscule le long de la haie du parc.", "Parc du Belvédère, Tunis", 36.8248, 10.1760, "ouvert", "", ""),
+    ("Cigognes blanches", "observation", "oiseau", 2, "Un couple posé sur un lampadaire.", "Carthage Hannibal", 36.8540, 10.3240, "ouvert", "", ""),
 ]
-PRODUITS = [
-    ("Miel de fleurs", "Miel artisanal récolté cet été, pot de 500 g.", "18.00"),
-    ("Panier de légumes", "Légumes de saison cueillis le matin même.", "25.50"),
-    ("Pain au levain", "Pain de campagne cuit au feu de bois.", "4.50"),
-    ("Huile d'olive", "Première pression à froid, bouteille d'un litre.", "32.00"),
-    ("Confiture de figues", "Recette familiale, pot de 350 g.", "9.00"),
+PRODUITS = [  # (titre, description, prix, catégorie, statut, téléphone)
+    ("Composteur en bois", "Composteur artisanal en bois recyclé, idéal pour jardins et balcons.", "35.00", "artisanat", "disponible", "55 123 456"),
+    ("Graines bio locales", "Lot de 10 sachets de graines potagères bio adaptées au climat tunisien.", "12.00", "alimentaire", "disponible", "55 234 567"),
+    ("Nichoir à oiseaux", "Nichoir fait main en bois de récup, pour mésanges et moineaux.", "22.00", "artisanat", "disponible", "55 345 678"),
+    ("Savon naturel olive", "Savon saponifié à froid, huile d'olive locale, zéro déchet.", "8.50", "artisanat", "vendu", "55 456 789"),
+    ("Tote bag coton recyclé", "Sac en coton recyclé imprimé « Protégeons nos espèces ».", "15.00", "vetements", "disponible", ""),
+    ("Atelier plantation d'arbres", "Participer à une journée de plantation dans le parc municipal.", "0.00", "services", "disponible", "55 567 890"),
+    ("Miel bio du Belvédère", "Miel récolté par un apiculteur urbain du parc du Belvédère.", "20.00", "alimentaire", "disponible", "55 678 901"),
+    ("Kit hôtel à insectes", "Kit DIY pour construire un refuge à insectes pollinisateurs.", "28.00", "artisanat", "disponible", "55 789 012"),
 ]
 
 
@@ -79,15 +126,47 @@ class Command(BaseCommand):
         marsa = Station.objects.get(nom="La Marsa")
         # Une proposition de citoyen en attente, pour montrer l'approbation par l'administrateur.
         Transport.objects.get_or_create(station=marsa, type="bus", propose_par=citizen, defaults={"unites_disponibles": 12})
-        for i, (titre, cat, desc, adresse, statut) in enumerate(SIGNALEMENTS):
-            Signalement.objects.get_or_create(titre=titre, defaults={"user": citizen if i % 2 == 0 else admin, "categorie": cat, "description": desc, "adresse": adresse, "statut": statut})
-        for titre, desc, lieu, days, hour in EVENEMENTS:
+        for nom, resp, tel, cats in EQUIPES:
+            Equipe.objects.get_or_create(nom=nom, defaults={"responsable": resp, "telephone": tel, "categories": cats})
+        for i, (titre, cat, desc, adresse, statut, prio, lat, lng, msg) in enumerate(SIGNALEMENTS):
+            auteur = citizen  # seuls les citoyens signalent
+            s, created = Signalement.objects.get_or_create(
+                titre=titre,
+                defaults={"user": auteur, "categorie": cat, "description": desc, "adresse": adresse, "statut": statut, "priorite": prio, "latitude": lat, "longitude": lng, "equipe": Equipe.pour_categorie(cat)},
+            )
+            if created:
+                Suivi.objects.create(signalement=s, statut="ouvert", equipe=s.equipe, auteur=auteur)
+                if statut in ("en_cours", "resolu"):
+                    Suivi.objects.create(signalement=s, statut="en_cours", equipe=s.equipe, auteur=admin, commentaire="" if statut == "resolu" else msg)
+                if statut == "resolu":
+                    Suivi.objects.create(signalement=s, statut="resolu", auteur=admin, commentaire=msg)
+        # Signalements de démonstration du compte admin : rendus au citoyen (l'administration ne signale pas).
+        Signalement.objects.filter(titre__in=[s[0] for s in SIGNALEMENTS], user=admin).update(user=citizen)
+        for titre, desc, lieu, cat, days, hour, lat, lng in EVENEMENTS:
             date = (now + timedelta(days=days)).replace(hour=hour, minute=0, second=0, microsecond=0)
-            Evenement.objects.get_or_create(titre=titre, defaults={"organisateur": admin, "description": desc, "lieu": lieu, "date": date})
-        for i, (espece, type_, desc, lieu) in enumerate(OBSERVATIONS):
-            Observation.objects.get_or_create(espece=espece, lieu=lieu, defaults={"user": citizen if i % 2 == 0 else admin, "type": type_, "description": desc})
-        for i, (titre, desc, prix) in enumerate(PRODUITS):
-            Produit.objects.get_or_create(titre=titre, defaults={"vendeur": admin if i % 2 == 0 else citizen, "description": desc, "prix": prix})
+            evt, created = Evenement.objects.get_or_create(
+                titre=titre,
+                defaults={"organisateur": citizen if days > 5 else admin, "description": desc, "lieu": lieu, "categorie": cat, "date": date, "latitude": lat, "longitude": lng},
+            )
+            if created and days > 0:
+                evt.participants.add(citizen)
+        for nom, resp, tel, cas in PARTENAIRES:
+            Partenaire.objects.get_or_create(nom=nom, defaults={"responsable": resp, "telephone": tel, "categories": cas})
+        for i, (espece, cas, animal, nb, desc, lieu, lat, lng, statut, resultat, msg) in enumerate(OBSERVATIONS):
+            o, created = Observation.objects.get_or_create(
+                espece=espece,
+                defaults={"user": citizen, "cas": cas, "animal": animal, "nombre": nb, "description": desc, "lieu": lieu, "latitude": lat, "longitude": lng, "statut": statut, "resultat": resultat, "vu_le": now - timedelta(hours=2 + i * 5)},
+            )
+            if created and o.urgence:
+                o.priorite, o.partenaire = o.priorite_initiale(), Partenaire.pour_cas(cas)
+                o.save()
+                SuiviAnimal.objects.create(observation=o, statut="ouvert", partenaire=o.partenaire, auteur=citizen)
+                if statut in ("en_cours", "resolu"):
+                    SuiviAnimal.objects.create(observation=o, statut="en_cours", auteur=admin, commentaire="" if statut == "resolu" else msg)
+                if statut == "resolu":
+                    SuiviAnimal.objects.create(observation=o, statut="resolu", auteur=admin, commentaire=msg)
+        for i, (titre, desc, prix, cat, statut, tel) in enumerate(PRODUITS):
+            Produit.objects.get_or_create(titre=titre, defaults={"vendeur": admin if i % 2 == 0 else citizen, "description": desc, "prix": prix, "categorie": cat, "statut": statut, "telephone": tel})
 
         if not Reservation.objects.filter(user=citizen).exists():
             gammarth = Station.objects.get(nom="Gammarth")
@@ -97,13 +176,73 @@ class Command(BaseCommand):
             Reservation.objects.create(user=citizen, depart=marsa, arrivee=gammarth, transport=velo, nombre=1, date_depart=(now + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0))
             Reservation.objects.create(user=citizen, depart=centre, arrivee=marsa, transport=bus, nombre=2, statut="annulee", date_depart=(now - timedelta(days=4)).replace(hour=17, minute=30, second=0, microsecond=0))
 
+        n = self.historique_mobilite(now)
+        if n:
+            self.stdout.write(f"Historique de mobilité : {n} trajets sur {JOURS_HISTORIQUE} jours.")
+
         self.stdout.write(self.style.SUCCESS("Données de démonstration ajoutées."))
+
+    @transaction.atomic
+    def historique_mobilite(self, now):
+        """Six mois de trajets passés (de plus en plus nombreux) pour les statistiques et le bilan écologique.
+
+        Les réservations sont créées directement : le stock actuel des stations ne change pas.
+        """
+        User = get_user_model()
+        if User.objects.filter(username__startswith="demo_").exists():
+            return 0
+        rng = random.Random(2026)  # mêmes données à chaque installation
+        users = [User.objects.create_user(f"demo_{slug}", first_name=prenom, last_name=nom) for slug, prenom, nom in CITOYENS_DEMO]
+        absents = users[:3]  # ces trois-là oublient souvent leurs réservations
+        stations = {s.nom: s for s in Station.objects.all()}
+        stock = {}
+        for t in Transport.stock():
+            stock.setdefault(t.station_id, {})[t.type] = t
+        trajets = [(stations[a], stations[b], w) for a, b, w in TRAJETS_FAVORIS if a in stations and b in stations and stock.get(stations[a].pk)]
+        if not trajets:
+            return 0
+
+        def distance_km(a, b):
+            h = sin(radians(b.latitude - a.latitude) / 2) ** 2 + cos(radians(a.latitude)) * cos(radians(b.latitude)) * sin(radians(b.longitude - a.longitude) / 2) ** 2
+            return 12742 * asin(sqrt(h))
+
+        creees = 0
+        for jours in range(JOURS_HISTORIQUE, 0, -1):
+            jour = timezone.localtime(now - timedelta(days=jours))
+            # De ~1,5 trajet par jour il y a six mois à ~5 aujourd'hui : l'usage progresse.
+            moyenne = (1.5 + 3.5 * (JOURS_HISTORIQUE - jours) / JOURS_HISTORIQUE) * POIDS_JOUR[jour.weekday()] / 9.3
+            for _ in range(max(0, round(rng.gauss(moyenne, moyenne / 3)))):
+                depart, arrivee, _w = rng.choices(trajets, weights=[w for *_, w in trajets])[0]
+                types = list(stock[depart.pk])
+                type_ = rng.choices(types, weights=[POIDS_TYPE.get(t, 1) for t in types])[0]
+                heure = rng.choices(range(24), weights=POIDS_HEURE)[0]
+                date = jour.replace(hour=heure, minute=rng.randrange(0, 60, 5), second=0, microsecond=0)
+                nombre = rng.choices([1, 2, 3], weights=[85, 12, 3])[0]
+                tirage = rng.random()
+                statut = "annulee" if tirage < 0.07 else "confirmee" if tirage < 0.15 else "terminee"
+                user = rng.choice(absents) if statut == "confirmee" and rng.random() < 0.6 else rng.choice(users)
+                r = Reservation(user=user, depart=depart, arrivee=arrivee, transport=stock[depart.pk][type_], date_depart=date, nombre=nombre, statut=statut)
+                if statut == "terminee":
+                    minutes = distance_km(depart, arrivee) * 1.3 / VITESSE[type_] * 60 * rng.uniform(0.9, 1.4) + rng.randint(0, 4)
+                    r.debut = date + timedelta(minutes=rng.uniform(-5, 12))
+                    r.fin = r.debut + timedelta(minutes=max(3, minutes))
+                r.save()
+                creees += 1
+                if statut == "terminee" and rng.random() < RISQUE_PANNE.get(type_, 0):
+                    possibles = Panne.PAR_TYPE[type_]
+                    problemes = sorted(set(rng.choices(possibles, weights=[POIDS_PROBLEME[p] for p in possibles], k=rng.choice([1, 1, 2]))))
+                    p = Panne.objects.create(reservation=r, station=arrivee, type=type_, problemes=problemes, statut="reparee", reparee_le=r.fin + timedelta(days=1))
+                    Panne.objects.filter(pk=p.pk).update(created_at=r.fin)
+        return creees
 
     def clear(self):
         stations = Station.objects.filter(nom__in=[s[0] for s in STATIONS])
         n = stations.delete()[0]  # retire aussi leurs transports et leurs réservations
         n += Signalement.objects.filter(titre__in=[s[0] for s in SIGNALEMENTS]).delete()[0]
+        n += Equipe.objects.filter(nom__in=[e[0] for e in EQUIPES]).delete()[0]
         n += Evenement.objects.filter(titre__in=[e[0] for e in EVENEMENTS]).delete()[0]
         n += Observation.objects.filter(espece__in=[o[0] for o in OBSERVATIONS]).delete()[0]
+        n += Partenaire.objects.filter(nom__in=[p[0] for p in PARTENAIRES]).delete()[0]
         n += Produit.objects.filter(titre__in=[p[0] for p in PRODUITS]).delete()[0]
+        n += get_user_model().objects.filter(username__startswith="demo_").delete()[0]  # et leurs trajets
         self.stdout.write(self.style.SUCCESS(f"{n} élément(s) de démonstration retiré(s)."))
