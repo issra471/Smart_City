@@ -4,10 +4,10 @@ import { router, usePage } from "@inertiajs/react";
 import { ThumbsUp } from "lucide-react";
 import { cn } from "../lib/ui";
 
-export default function SupportButton({ r, size = "sm", className }) {
+export default function SupportButton({ r, size = "sm", className, label = "Moi aussi", doneLabel = "Soutenu", title = "Je suis aussi gêné par ce problème" }) {
   const { auth, urls } = usePage().props;
   const [busy, setBusy] = useState(false);
-  if (r.mine || r.status === "resolu") return null;
+  if (r.mine || r.status === "resolu" || r.status === "rejete") return null;
   const go = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -20,7 +20,7 @@ export default function SupportButton({ r, size = "sm", className }) {
       onClick={go}
       disabled={busy}
       aria-pressed={r.supported}
-      title={r.supported ? "Retirer mon soutien" : "Je suis aussi gêné par ce problème"}
+      title={r.supported ? "Retirer" : title}
       className={cn(
         "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border font-semibold transition disabled:opacity-60",
         size === "sm" ? "px-3 py-1.5 text-[13px]" : "px-5 py-3 text-sm",
@@ -29,7 +29,7 @@ export default function SupportButton({ r, size = "sm", className }) {
       )}
     >
       <ThumbsUp className={cn("size-3.5", r.supported && "fill-current")} />
-      {r.supported ? "Soutenu" : "Moi aussi"}
+      {r.supported ? doneLabel : label}
       <span className={cn("rounded-full px-1.5 text-[11px]", r.supported ? "bg-paper/20" : "bg-ink/5")}>{r.supports}</span>
     </button>
   );

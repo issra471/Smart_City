@@ -2,7 +2,7 @@
 // actions de l'auteur (modifier, supprimer) et panneau de gestion pour l'administrateur.
 import { isValidElement, lazy, Suspense, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
-import { ArrowLeft, Check, Clock3, HardHat, LoaderCircle, MapPin, MessageSquareText, Pencil, ShieldCheck, Trash2, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowLeft, Check, Clock3, HardHat, LoaderCircle, MapPin, MessageSquareText, MessagesSquare, Pencil, ShieldCheck, Trash2, TriangleAlert, UserRound } from "lucide-react";
 import DjangoForm from "../../components/DjangoForm";
 import SupportButton from "../../components/SupportButton";
 import { adminLayout, appLayout } from "../../layouts/AppShell";
@@ -30,7 +30,7 @@ function Timeline({ steps, status, team }) {
               {done ? <Check className="size-4" /> : <span className="text-xs font-bold">{i + 1}</span>}
             </span>
             <div className="pt-1">
-              <p className={cn("font-semibold", !done && "text-muted")}>{s.key === "en_cours" && team ? `Pris en charge par ${team}` : STEP_TEXT[s.key] || s.label}</p>
+              <p className={cn("font-semibold", !done && "text-muted")}>{s.key === "en_cours" && team && done ? `Pris en charge par ${team}` : STEP_TEXT[s.key] || s.label}</p>
               <p className="text-xs text-muted">{s.date && done ? fmtDateTime(s.date) : "En attente"}</p>
             </div>
           </li>
@@ -40,7 +40,24 @@ function Timeline({ steps, status, team }) {
   );
 }
 
-export default function SignalementDetail({ report: r, steps, messages, can_edit, can_delete, can_support, edit_url, delete_url, list_url, manage }) {
+/** « Discuter dans le groupe » : envoie le signalement dans le salon du quartier (ou ouvre la discussion existante). */
+function DiscussButton({ d }) {
+  const [busy, setBusy] = useState(false);
+  if (!d.allowed)
+    return (
+      <Link href={d.follow_url} className="inline-flex items-center gap-2 rounded-full border border-dashed border-line px-4 py-2.5 text-sm text-muted hover:border-ink/30 hover:text-ink">
+        <MessagesSquare className="size-4" /> Suivez {d.district} pour en discuter avec vos voisins
+      </Link>
+    );
+  return (
+    <Btn size="lg" variant="dark" icon={busy ? undefined : MessagesSquare} disabled={busy} onClick={() => router.post(d.share_url, {}, { onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>
+      {busy && <LoaderCircle className="size-4 animate-spin" />}
+      {d.replies != null ? `Discussion du groupe · ${d.replies} réponse${d.replies > 1 ? "s" : ""}` : `Discuter dans le groupe de ${d.district}`}
+    </Btn>
+  );
+}
+
+export default function SignalementDetail({ report: r, steps, messages, can_edit, can_delete, can_support, edit_url, delete_url, list_url, manage, discussion }) {
   const Icon = REPORT_ICONS[r.category] || TriangleAlert;
   const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -88,6 +105,7 @@ export default function SignalementDetail({ report: r, steps, messages, can_edit
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {can_support && <SupportButton r={r} size="lg" />}
+          {discussion && <DiscussButton d={discussion} />}
           {!can_support && r.supports > 0 && (
             <span className="rounded-full bg-mint px-4 py-2.5 text-sm font-semibold text-green">
               {r.supports} citoyen{r.supports > 1 ? "s" : ""} gêné{r.supports > 1 ? "s" : ""} aussi

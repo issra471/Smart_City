@@ -50,6 +50,7 @@ class Signalement(models.Model):
     priorite = models.CharField("Priorité", max_length=20, choices=PRIORITES, default="moyenne")
     equipe = models.ForeignKey(Equipe, on_delete=models.SET_NULL, null=True, blank=True, related_name="signalements", verbose_name="Équipe")
     soutiens = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="signalements_soutenus")
+    quartier = models.ForeignKey("core.Quartier", on_delete=models.SET_NULL, null=True, blank=True, related_name="signalements")  # déduit de la position
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -58,6 +59,12 @@ class Signalement(models.Model):
 
     def __str__(self):
         return self.titre
+
+    def save(self, *args, **kwargs):
+        from core.models import Quartier
+
+        self.quartier = Quartier.pour_position(self.latitude, self.longitude)
+        super().save(*args, **kwargs)
 
     JOURS_RETARD = 3  # un signalement encore « Ouvert » après ce délai est en retard
 

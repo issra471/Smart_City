@@ -1,9 +1,59 @@
-// Tableau de gestion de la mobilité : stock des stations, alertes, réservations à venir.
-import { Head, Link, router } from "@inertiajs/react";
-import { AlertTriangle, ArrowRight, ArrowUpRight, Bike, CalendarCheck, Inbox, MapPin, Plus, Wrench } from "lucide-react";
+// Tableau de gestion de la mobilité : trajets en cours, stock des stations, alertes, réservations à venir.
+import { useState } from "react";
+import { Head, Link, router, usePoll } from "@inertiajs/react";
+import { AlertTriangle, ArrowRight, ArrowUpRight, Bike, CalendarCheck, ChartColumn, Inbox, Leaf, MapPin, Plus, QrCode, TriangleAlert, Wrench } from "lucide-react";
+import { AlertReporter, AlertRow } from "../../components/Alertes";
+import FinishTrip from "../../components/FinishTrip";
+import PanneList from "../../components/PanneList";
 import StationMap from "../../components/StationMap";
 import { adminLayout } from "../../layouts/AppShell";
-import { Badge, Btn, Card, EmptyState, PageHeader, STATION_ICONS, cn, fmtDateTime, fmtRelative } from "../../lib/ui";
+import { Badge, Btn, Card, Elapsed, EmptyState, PageHeader, STATION_ICONS, cn, fmtDateTime, fmtRelative } from "../../lib/ui";
+
+function LiveTrips({ trips }) {
+  return (
+    <Card className="mb-6 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3">
+        <h2 className="flex items-center gap-2.5 font-serif text-2xl">
+          <span className="relative flex size-3">
+            {trips.length > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-green opacity-60" />}
+            <span className={cn("relative inline-flex size-3 rounded-full", trips.length ? "bg-green" : "bg-ink/20")} />
+          </span>
+          En route maintenant
+          <span className="font-sans text-sm text-muted">({trips.length})</span>
+        </h2>
+        <span className="text-xs text-muted">Mis à jour automatiquement</span>
+      </div>
+      {trips.length === 0 ? (
+        <p className="flex items-center gap-2 px-6 pb-6 text-sm text-muted">
+          <QrCode className="size-4" /> Aucun trajet en cours. Un trajet apparaît ici dès qu'une borne déverrouille un véhicule.
+        </p>
+      ) : (
+        <ul className="divide-y divide-line/70">
+          {trips.map((r) => {
+            const Icon = STATION_ICONS[r.type] || Bike;
+            return (
+              <li key={r.id} className="flex flex-wrap items-center gap-4 px-6 py-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-lime text-deep">
+                  <Icon className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">
+                    {r.from} → {r.to}
+                  </p>
+                  <p className="truncate text-xs text-muted">
+                    {r.user} · {r.units} {r.type_label.toLowerCase()}
+                  </p>
+                </div>
+                <Elapsed since={r.started} className="font-serif text-3xl leading-none text-green" />
+                <FinishTrip r={r} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}
 
 const LEVEL = {
   vide: { label: "Vide", tone: "coral", bar: "bg-coral" },
@@ -11,7 +61,60 @@ const LEVEL = {
   ok: { label: "OK", tone: "green", bar: "bg-green" },
 };
 
-export default function AdminMobilite({ stations, kpis, next, low_threshold, urls }) {
+function TrafficCard({ stations, alertes, alerte_url, alert_types, alert_durations }) {
+  const [reporting, setReporting] = useState(false);
+  const [pos, setPos] = useState(null);
+  const close = () => (setReporting(false), setPos(null));
+  const byCitizens = alertes.filter((a) => !a.by_admin).length;
+
+  return (
+    <Card className="mb-6 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3">
+        <div>
+          <h2 className="flex items-center gap-2.5 font-serif text-2xl">
+            <TriangleAlert className="size-5 text-[#b4532f]" /> Alertes trafic
+            <span className="font-sans text-sm text-muted">({alertes.length})</span>
+          </h2>
+          <p className="text-xs text-muted">
+            {byCitizens} signalée{byCitizens > 1 ? "s" : ""} par les citoyens · disparaissent seules si personne ne les confirme
+          </p>
+        </div>
+        {!reporting && (
+          <Btn size="sm" icon={Plus} onClick={() => setReporting(true)}>
+            Créer une alerte
+          </Btn>
+        )}
+      </div>
+      <div className="grid gap-4 px-6 pb-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="overflow-hidden rounded-2xl border border-line">
+          <StationMap
+            stations={stations}
+            alertes={alertes}
+            onMapClick={reporting ? (lat, lng) => setPos({ lat, lng }) : undefined}
+            marker={reporting ? pos : null}
+            markerLabel="Alerte ici"
+            className="h-80"
+          />
+        </div>
+        <div className="flex flex-col gap-3">
+          {reporting && <AlertReporter position={pos} types={alert_types} durations={alert_durations} url={alerte_url} onClose={close} />}
+          {alertes.length === 0 ? (
+            <p className="rounded-2xl bg-pale p-4 text-sm text-muted">Aucune alerte en cours. Les bouchons, accidents et routes fermées signalés apparaissent ici en direct.</p>
+          ) : (
+            <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto">
+              {alertes.map((a) => (
+                <AlertRow key={a.id} a={a} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+export default function AdminMobilite({ stations, kpis, next, ongoing, pannes, low_threshold, urls, alertes, alerte_url, alert_types, alert_durations }) {
+  usePoll(10000, { preserveState: true, preserveScroll: true });
   const alerts = stations.filter((s) => s.level !== "ok");
   const max = Math.max(1, ...stations.map((s) => s.units));
   const tiles = [
@@ -25,6 +128,12 @@ export default function AdminMobilite({ stations, kpis, next, low_threshold, url
     <>
       <Head title="Gestion mobilité" />
       <PageHeader eyebrow="Gestion" title="Mobilité" subtitle={`${kpis.stations} stations · ${kpis.upcoming} réservation${kpis.upcoming > 1 ? "s" : ""} à venir · ${kpis.maintenance} unité${kpis.maintenance > 1 ? "s" : ""} en maintenance`} icon={Bike}>
+        <Btn href={urls.stats} variant="ghost" icon={ChartColumn}>
+          Statistiques
+        </Btn>
+        <Btn href={urls.bilan} variant="ghost" icon={Leaf}>
+          Bilan écologique
+        </Btn>
         <Btn href={urls.transport_create} variant="ghost" icon={Plus}>
           Ajouter un transport
         </Btn>
@@ -51,6 +160,21 @@ export default function AdminMobilite({ stations, kpis, next, low_threshold, url
           return href ? <Link key={label} href={href} className={cls}>{inner}</Link> : <div key={label} className={cls}>{inner}</div>;
         })}
       </div>
+
+      <LiveTrips trips={ongoing} />
+
+      <TrafficCard stations={stations} alertes={alertes} alerte_url={alerte_url} alert_types={alert_types} alert_durations={alert_durations} />
+
+      {pannes.length > 0 && (
+        <Card className="mb-6 border-coral/30 p-6">
+          <h2 className="mb-1 flex items-center gap-2.5 font-serif text-2xl">
+            <Wrench className="size-5 text-[#b4532f]" /> À réparer
+            <span className="rounded-full bg-coral/15 px-2 py-0.5 font-sans text-xs font-bold text-[#b4532f]">{pannes.length}</span>
+          </h2>
+          <p className="mb-4 text-sm text-muted">Signalé par les citoyens en fin de trajet. Le véhicule est en maintenance jusqu'à la réparation.</p>
+          <PanneList pannes={pannes} showStation />
+        </Card>
+      )}
 
       {alerts.length > 0 && (
         <div className="mb-6 rounded-[1.5rem] border border-coral/30 bg-coral/10 p-4">

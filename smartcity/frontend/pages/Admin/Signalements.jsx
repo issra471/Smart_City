@@ -1,7 +1,7 @@
 // Tableau de gestion des signalements (administration) : carte, file d'attente triée, actions rapides.
 import { lazy, Suspense, useMemo, useState } from "react";
-import { Head, Link, router } from "@inertiajs/react";
-import { AlarmClock, ArrowUpRight, Flame, HardHat, Inbox, LoaderCircle, Search, ThumbsUp, TriangleAlert, UserX, Wrench } from "lucide-react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
+import { AlarmClock, ArrowUpRight, ChartColumn, Flame, HardHat, Inbox, Landmark, LoaderCircle, Megaphone, Search, ThumbsUp, TriangleAlert, UserX, Wrench } from "lucide-react";
 import { adminLayout } from "../../layouts/AppShell";
 import { Badge, Btn, Chips, EmptyState, PageHeader, REPORT_COLORS, REPORT_ICONS, cn, fmtRelative } from "../../lib/ui";
 
@@ -87,7 +87,11 @@ function Row({ r, rank, selected, onSelect, statuses, priorities, teams }) {
   );
 }
 
-export default function AdminSignalements({ reports, categories, statuses, priorities, teams, teams_url, late_days }) {
+const NO_SPOTS = [];
+
+export default function AdminSignalements({ reports, categories, statuses, priorities, teams, teams_url, late_days, hotspots }) {
+  const { urls } = usePage().props;
+  const [showSpots, setShowSpots] = useState(true);
   const [view, setView] = useState("todo"); // todo | urgent | late | noteam | all | resolu
   const [team, setTeam] = useState("");
   const [category, setCategory] = useState("");
@@ -127,6 +131,15 @@ export default function AdminSignalements({ reports, categories, statuses, prior
     <>
       <Head title="Gestion des signalements" />
       <PageHeader eyebrow="Gestion" title="Signalements" subtitle="Les plus importants d'abord : urgents, puis les plus soutenus par les citoyens, puis les plus anciens." icon={TriangleAlert}>
+        <Btn href={urls.admin_reports_stats} variant="ghost" icon={ChartColumn} size="lg">
+          Statistiques
+        </Btn>
+        <Btn href={urls.admin_reports_bilan} variant="ghost" icon={Landmark} size="lg">
+          Bilan citoyen
+        </Btn>
+        <Btn href={`${urls.admin_quartiers}#message`} variant="ghost" icon={Megaphone} size="lg">
+          Message aux quartiers
+        </Btn>
         <Btn href={teams_url} icon={HardHat} size="lg">
           Équipes
         </Btn>
@@ -176,8 +189,31 @@ export default function AdminSignalements({ reports, categories, statuses, prior
         <div className="xl:sticky xl:top-6">
           <div className="overflow-hidden rounded-[1.75rem] border border-line bg-paper p-2">
             <Suspense fallback={<div className="h-[22rem] animate-pulse rounded-[1.4rem] bg-pale xl:h-[38rem]" />}>
-              <ReportMap reports={shown} selectedId={selected} onSelect={setSelected} className="h-[22rem] rounded-[1.4rem] xl:h-[38rem]" />
+              <ReportMap reports={shown} selectedId={selected} onSelect={setSelected} hotspots={showSpots ? hotspots : NO_SPOTS} className="h-[22rem] rounded-[1.4rem] xl:h-[38rem]" />
             </Suspense>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 pt-3 pb-1 text-xs text-muted">
+              <button
+                type="button"
+                aria-pressed={showSpots}
+                onClick={() => setShowSpots((v) => !v)}
+                className={cn("flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold transition", showSpots ? "border-coral bg-coral/10 text-[#b4532f]" : "border-line hover:border-ink/30")}
+              >
+                <Flame className="size-3.5" /> Points noirs ({hotspots.length})
+              </button>
+              {showSpots && (
+                <>
+                  <span className="flex items-center gap-1.5">
+                    <i className="size-2.5 rounded-full bg-[#d99a16]" /> 3
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <i className="size-2.5 rounded-full bg-[#e07b2a]" /> 4-5
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <i className="size-2.5 rounded-full bg-[#d6452b]" /> 6 et plus
+                  </span>
+                </>
+              )}
+            </div>
           </div>
         </div>
 

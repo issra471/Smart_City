@@ -3,8 +3,9 @@ import { useMemo, useState } from "react";
 import { Head, Link } from "@inertiajs/react";
 import { ArrowLeft, ArrowRight, Bike, CalendarCheck, Search } from "lucide-react";
 import CancelWithReason from "../../components/CancelWithReason";
+import FinishTrip from "../../components/FinishTrip";
 import { adminLayout } from "../../layouts/AppShell";
-import { Badge, Card, Chips, EmptyState, PageHeader, STATION_ICONS, STATUS_TONE, cn, fmtDateTime, fmtRelative } from "../../lib/ui";
+import { Badge, Card, Chips, Elapsed, EmptyState, PageHeader, STATION_ICONS, STATUS_TONE, cn, fmtDateTime, fmtRelative } from "../../lib/ui";
 
 const SELECT = "w-full cursor-pointer rounded-full border border-line bg-paper px-4 py-2.5 text-sm outline-none focus:border-green focus:ring-4 focus:ring-green/10";
 
@@ -17,8 +18,9 @@ export default function AdminReservations({ reservations, stations, today, back_
   const isToday = (r) => r.date.slice(0, 10) === today;
   const PERIODS = [
     { value: "today", label: "Aujourd'hui", test: isToday },
+    { value: "ongoing", label: "En route", test: (r) => r.ongoing },
     { value: "upcoming", label: "À venir", test: (r) => r.upcoming },
-    { value: "past", label: "Passées", test: (r) => !r.upcoming && r.status === "confirmee" },
+    { value: "past", label: "Passées", test: (r) => !r.upcoming && (r.status === "confirmee" || r.status === "terminee") },
     { value: "all", label: "Toutes", test: () => true },
   ];
   const current = PERIODS.find((p) => p.value === period);
@@ -59,6 +61,8 @@ export default function AdminReservations({ reservations, stations, today, back_
         <select className={SELECT} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filtrer par statut">
           <option value="">Tous les statuts</option>
           <option value="confirmee">Confirmées</option>
+          <option value="en_cours">En cours</option>
+          <option value="terminee">Terminées</option>
           <option value="annulee">Annulées</option>
         </select>
         <label className="relative">
@@ -90,12 +94,15 @@ export default function AdminReservations({ reservations, stations, today, back_
                     {r.upcoming && <span className="text-green"> · {fmtRelative(r.date)}</span>}
                   </p>
                   {r.reason && <p className="mt-1 text-[13px] text-[#b4532f]">Annulée par l'administration : {r.reason}</p>}
+                  {r.ongoing && <p className="mt-1 text-[13px] text-green">En route depuis <Elapsed since={r.started} className="font-semibold" /></p>}
+                  {r.duration && <p className="mt-1 text-[13px] text-green">Trajet terminé en {r.duration} min</p>}
                 </div>
                 {r.upcoming && (
                   <div className="w-full sm:w-auto">
                     <CancelWithReason url={r.cancel_url} />
                   </div>
                 )}
+                {r.ongoing && <FinishTrip r={r} />}
               </div>
             );
           })}

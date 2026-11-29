@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
 import { AlertCircle, ArrowLeft, Check, HardHat, LoaderCircle } from "lucide-react";
 import { adminLayout } from "../../layouts/AppShell";
-import { Btn, Card, REPORT_ICONS, cn } from "../../lib/ui";
+import { Btn, Card, cn } from "../../lib/ui";
+import { TEAM_ICON, TEAM_TEXTS, categoryIcon } from "./Equipes";
 
 const INPUT = "mt-2 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-[15px] font-normal outline-none transition placeholder:text-muted/60 focus:border-green focus:ring-4 focus:ring-green/10";
 
@@ -15,7 +16,9 @@ function Err({ list }) {
   ));
 }
 
-export default function EquipeForm({ form, editing, categories, selected, list_url, action }) {
+export default function EquipeForm({ form, editing, categories, selected, list_url, action, texts }) {
+  const T = { ...TEAM_TEXTS, ...texts };
+  const TeamIcon = TEAM_ICON[T.icon] || HardHat;
   const f = Object.fromEntries(form.fields.map((x) => [x.name, x]));
   const [nom, setNom] = useState(f.nom.value);
   const [responsable, setResponsable] = useState(f.responsable.value);
@@ -31,19 +34,19 @@ export default function EquipeForm({ form, editing, categories, selected, list_u
 
   return (
     <>
-      <Head title={editing ? "Modifier l'équipe" : "Nouvelle équipe"} />
+      <Head title={editing ? T.edit : T.new} />
       <Link href={list_url} className="mb-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted hover:bg-mint hover:text-ink">
-        <ArrowLeft className="size-4" /> Équipes
+        <ArrowLeft className="size-4" /> {T.back}
       </Link>
       <form onSubmit={submit} noValidate className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
         <Card className="p-6 sm:p-8">
           <p className="mb-1.5 text-xs font-semibold tracking-[0.14em] text-green uppercase">Gestion</p>
-          <h1 className="font-serif text-4xl leading-[1.05] font-medium tracking-tight">{editing ? "Modifier l'équipe" : "Nouvelle équipe"}</h1>
+          <h1 className="font-serif text-4xl leading-[1.05] font-medium tracking-tight">{editing ? T.edit : T.new}</h1>
           <Err list={form.errors} />
 
           <label className="mt-7 block text-sm font-semibold">
-            Nom de l'équipe <span className="text-coral">*</span>
-            <input value={nom} onChange={(e) => setNom(e.target.value)} maxLength={100} placeholder="Ex. Équipe Éclairage" className={cn(INPUT, f.nom.errors.length > 0 && "border-coral")} />
+            {T.name} <span className="text-coral">*</span>
+            <input value={nom} onChange={(e) => setNom(e.target.value)} maxLength={100} placeholder={T.name_placeholder} className={cn(INPUT, f.nom.errors.length > 0 && "border-coral")} />
             <Err list={f.nom.errors} />
           </label>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -59,11 +62,11 @@ export default function EquipeForm({ form, editing, categories, selected, list_u
             </label>
           </div>
 
-          <p className="mt-6 text-sm font-semibold">Catégories traitées</p>
-          <p className="mt-0.5 text-xs text-muted">Les nouveaux signalements de ces catégories seront confiés à cette équipe.</p>
+          <p className="mt-6 text-sm font-semibold">{T.categories}</p>
+          <p className="mt-0.5 text-xs text-muted">{T.categories_help}</p>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {categories.map((c) => {
-              const I = REPORT_ICONS[c.value] || HardHat;
+              const I = categoryIcon(c.value) || TeamIcon;
               const on = cats.includes(c.value);
               return (
                 <button
@@ -87,7 +90,7 @@ export default function EquipeForm({ form, editing, categories, selected, list_u
               Annuler
             </Btn>
             <Btn type="submit" size="lg" arrow={!busy} disabled={busy}>
-              {busy && <LoaderCircle className="size-4 animate-spin" />} {editing ? "Enregistrer" : "Créer l'équipe"}
+              {busy && <LoaderCircle className="size-4 animate-spin" />} {editing ? "Enregistrer" : T.create}
             </Btn>
           </div>
         </Card>
@@ -96,12 +99,12 @@ export default function EquipeForm({ form, editing, categories, selected, list_u
           <div aria-hidden="true" className="absolute -right-16 -bottom-16 size-56 animate-blob rounded-full bg-green/50 blur-3xl" />
           <div className="relative">
             <span className="grid size-14 place-items-center rounded-2xl bg-lime text-deep">
-              <HardHat className="size-7" />
+              <TeamIcon className="size-7" />
             </span>
             <h2 className="mt-6 font-serif text-3xl leading-tight">
-              Affectation <em className="text-lime">automatique</em>
+              {T.aside_title} <em className="text-lime">automatique</em>
             </h2>
-            <p className="mt-3 text-sm text-paper/70">Quand un citoyen signale un problème, il est confié à l'équipe qui traite sa catégorie. Vous pouvez toujours changer d'équipe depuis le tableau de gestion.</p>
+            <p className="mt-3 text-sm text-paper/70">{T.aside_text}</p>
           </div>
         </aside>
       </form>

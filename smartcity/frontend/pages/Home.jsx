@@ -356,7 +356,7 @@ function Pulse({ stats }) {
     ["Stations de mobilité", stats.stations, Bike],
     ["Événements", stats.evenements, CalendarHeart],
     ["Signalements", stats.signalements, TriangleAlert],
-    ["Observations animales", stats.observations, PawPrint],
+    ["Animaux signalés", stats.observations, PawPrint],
     ["Produits locaux", stats.produits, ShoppingBasket],
   ];
   return (

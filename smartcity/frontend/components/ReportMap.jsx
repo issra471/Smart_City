@@ -1,34 +1,48 @@
 // Carte des signalements (Leaflet + OpenStreetMap).
 // - `reports` : épingles colorées selon le statut, avec l'icône de la catégorie ;
 // - `selectedId` / `onSelect` : épingle mise en avant, la carte s'y déplace ;
-// - `pick` = { pos, onPick } : mode « placer le problème » (clic sur la carte, épingle déplaçable, « Ma position »).
+// - `pick` = { pos, onPick } : mode « placer le problème » (clic sur la carte, épingle déplaçable, « Ma position ») ;
+// - `districts` : quartiers suivis par le citoyen, dessinés en cercle sous les épingles ;
+// - `hotspots` : points noirs (endroits où les problèmes reviennent), en cercles jaune / orange / rouge.
 import { useEffect, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { LoaderCircle, LocateFixed, MapPin } from "lucide-react";
+import { addBaseTiles } from "../lib/tiles";
 import { REPORT_COLORS, REPORT_ICONS } from "../lib/ui";
 import "./report-map.css";
+import "./station-map.css"; // libellés des quartiers (.qt-label)
 
-const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const NONE = [];
+const HOTSPOT_COLOR = { jaune: "#d99a16", orange: "#e07b2a", rouge: "#d6452b" };
+const HOTSPOT_PX = { jaune: 24, orange: 32, rouge: 42 }; // taille fixe à l'écran : visible à tous les zooms, autour des épingles
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
 const TUNIS = [36.835, 10.24];
 
-const svg = {};
-const iconSvg = (cat) => (svg[cat] ??= renderToStaticMarkup((() => { const I = REPORT_ICONS[cat] || MapPin; return <I size={16} strokeWidth={2.4} />; })()));
+const svg = new Map();
+const iconSvg = (Icon) => {
+  if (!svg.has(Icon)) svg.set(Icon, renderToStaticMarkup(<Icon size={16} strokeWidth={2.4} />));
+  return svg.get(Icon);
+};
+// Par défaut : signalements d'infrastructure (icône = catégorie, couleur = statut).
+const defaultIcon = (r) => REPORT_ICONS[r.category] || MapPin;
+const defaultColor = (r) => REPORT_COLORS[r.status] || "#0b2a23";
 
-const reportIcon = (r, selected, faded) =>
+const reportIcon = (r, selected, faded, iconFor, colorFor) =>
   L.divIcon({
     className: "",
     iconSize: [0, 0],
-    html: `<div class="rp-pin${selected ? " rp-pin--on" : ""}${faded ? " rp-pin--faded" : ""}" style="--c:${REPORT_COLORS[r.status] || "#0b2a23"}">${iconSvg(r.category)}</div>`,
+    html: `<div class="rp-pin${selected ? " rp-pin--on" : ""}${faded ? " rp-pin--faded" : ""}" style="--c:${colorFor(r)}">${iconSvg(iconFor(r) || MapPin)}</div>`,
   });
 const pickIcon = L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="rp-new"><span></span></div>` });
 
-export default function ReportMap({ reports = [], selectedId = null, onSelect, pick = null, className = "" }) {
+export default function ReportMap({ reports = [], selectedId = null, onSelect, pick = null, iconFor = defaultIcon, colorFor = defaultColor, districts = NONE, hotspots = NONE, label = "Carte des signalements", className = "" }) {
   const el = useRef(null);
   const map = useRef(null);
   const layer = useRef(null);
+  const zones = useRef(null);
   const pickMarker = useRef(null);
   const cb = useRef({});
   cb.current = { onSelect, onPick: pick?.onPick };
@@ -37,20 +51,39 @@ export default function ReportMap({ reports = [], selectedId = null, onSelect, p
 
   useEffect(() => {
     const m = L.map(el.current, { scrollWheelZoom: false }).setView(TUNIS, 12);
-    // OpenStreetMap refuse les images demandées sans « Referer » ; Django le masque par défaut (same-origin).
-    L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin" }).addTo(m);
+    addBaseTiles(m);
+    zones.current = L.layerGroup().addTo(m);
     layer.current = L.layerGroup().addTo(m);
     m.on("click", (e) => cb.current.onPick?.(e.latlng.lat, e.latlng.lng));
     map.current = m;
     if (pick?.pos) m.setView([pick.pos.lat, pick.pos.lng], 17);
     else {
-      const pts = reports.filter((r) => r.lat != null).map((r) => [r.lat, r.lng]);
-      if (pts.length > 1) m.fitBounds(pts, { padding: [50, 50], maxZoom: 15 });
-      else if (pts.length === 1) m.setView(pts[0], 15);
+      const bounds = L.latLngBounds(reports.filter((r) => r.lat != null).map((r) => [r.lat, r.lng]));
+      for (const d of districts) bounds.extend(L.latLng(d.lat, d.lng).toBounds(d.radius * 2));
+      if (bounds.isValid() && !bounds.getNorthEast().equals(bounds.getSouthWest())) m.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      else if (bounds.isValid()) m.setView(bounds.getCenter(), 15);
     }
     const t = setTimeout(() => m.invalidateSize(), 500);
     return () => (clearTimeout(t), m.remove());
   }, []);
+
+  // Quartiers suivis : cercle en pointillés, nom sous le cercle (les épingles pointent vers le bas : elles ne le cachent pas).
+  useEffect(() => {
+    const g = zones.current;
+    g.clearLayers();
+    for (const d of districts) {
+      L.circle([d.lat, d.lng], { radius: d.radius, color: "#0b2a23", weight: 2.5, dashArray: "8 7", fillColor: "#c8f169", fillOpacity: 0.14, interactive: false }).addTo(g);
+      const bottom = [d.lat - d.radius / 111320, d.lng];
+      L.tooltip({ permanent: true, direction: "bottom", offset: [0, 4], className: "qt-label qt-label--on", interactive: false }).setLatLng(bottom).setContent(`Mon quartier · ${esc(d.name)}`).addTo(g);
+    }
+    // Points noirs : plus il y a de problèmes au même endroit, plus le cercle est grand et rouge.
+    for (const h of hotspots) {
+      const color = HOTSPOT_COLOR[h.level];
+      L.circleMarker([h.lat, h.lng], { radius: HOTSPOT_PX[h.level], color, weight: 3, fillColor: color, fillOpacity: 0.25, className: h.level === "rouge" ? "st-alert" : "" })
+        .bindTooltip(`<b>🔥 ${esc(h.summary)}</b><br>${esc(h.address || "")}${h.district ? ` · ${esc(h.district)}` : ""}`, { sticky: true, className: "st-alert-popup" })
+        .addTo(g);
+    }
+  }, [districts, hotspots]);
 
   // Épingles des signalements.
   useEffect(() => {
@@ -59,7 +92,7 @@ export default function ReportMap({ reports = [], selectedId = null, onSelect, p
     for (const r of reports) {
       if (r.lat == null) continue;
       const on = r.id === selectedId;
-      const mk = L.marker([r.lat, r.lng], { icon: reportIcon(r, on, !!pick && !on), zIndexOffset: on ? 600 : 0, riseOnHover: true, keyboard: false, title: r.title }).addTo(g);
+      const mk = L.marker([r.lat, r.lng], { icon: reportIcon(r, on, !!pick && !on, iconFor, colorFor), zIndexOffset: on ? 600 : 0, riseOnHover: true, keyboard: false, title: r.title }).addTo(g);
       mk.on("click", (e) => (L.DomEvent.stopPropagation(e), cb.current.onSelect?.(r.id)));
     }
   }, [reports, selectedId, !!pick]);
@@ -105,8 +138,9 @@ export default function ReportMap({ reports = [], selectedId = null, onSelect, p
   }
 
   return (
-    <div className={`relative isolate overflow-hidden ${className}`}>
-      <div ref={el} className={`rp-map size-full ${pick ? "cursor-crosshair" : ""}`} role="application" aria-label="Carte des signalements" />
+    <div className={`relative isolate overflow-hidden ${pick ? "rp-picking" : ""} ${className}`}>
+      {/* className fixe : Leaflet y ajoute ses propres classes, React ne doit pas les effacer. */}
+      <div ref={el} className="rp-map size-full" role="application" aria-label={label} />
       {pick && (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-[500] flex flex-col items-end gap-2">
           <button

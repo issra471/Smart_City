@@ -70,6 +70,9 @@
     opacity: 0;
   }
 }
+.rp-picking .leaflet-container {
+  cursor: crosshair;
+}
 .rp-map .leaflet-control-attribution {
   font-size: 10px;
   background: #fffefacc;

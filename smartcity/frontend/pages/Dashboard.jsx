@@ -32,7 +32,7 @@ export default function Dashboard({ modules, city, mine, report_status, next_res
   const myStats = [
     [mine.reservations, "Réservations", CalendarCheck, urls.reservations],
     [mine.reports, "Signalements", TriangleAlert, urls.infrastructures],
-    [mine.observations, "Observations", PawPrint, urls.animaux],
+    [mine.observations, "Animaux signalés", PawPrint, urls.animaux],
     [mine.products, "Produits", ShoppingBasket, urls.marketplace],
   ];
 

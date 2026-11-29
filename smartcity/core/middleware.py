@@ -44,12 +44,22 @@ _ROUTES = {
     "admin_transports": "mobilite:admin_transports",
     "admin_mobilite": "mobilite:admin",
     "admin_bookings": "mobilite:admin_reservations",
+    "admin_mobilite_stats": "mobilite:admin_stats",
+    "admin_bilan": "mobilite:admin_bilan",
+    "notifications": "notifications",
+    "notifications_etat": "notifications_etat",
+    "notifications_tout_lu": "notifications_tout_lu",
+    "notifications_preferences": "notifications_preferences",
+    "admin_quartiers": "admin_quartiers",
+    "salons": "salons",
     "infrastructures": "infrastructures:list",
     "infrastructures_create": "infrastructures:create",
     "evenements": "evenements:list",
     "evenements_create": "evenements:create",
     "animaux": "animaux:list",
     "animaux_create": "animaux:create",
+    "admin_animals": "animaux:admin",
+    "admin_partners": "animaux:partenaires",
     "marketplace": "marketplace:list",
     "marketplace_create": "marketplace:create",
     "admin_dashboard": "accounts:admin_dashboard",
@@ -57,13 +67,23 @@ _ROUTES = {
     "admin_modules": "accounts:admin_modules",
     "admin_reports": "infrastructures:admin",
     "admin_teams": "infrastructures:equipes",
-    "admin_events": "accounts:admin_events",
+    "admin_reports_stats": "infrastructures:statistiques",
+    "admin_reports_bilan": "infrastructures:bilan",
+    "admin_events": "evenements:admin",
+    "admin_marketplace": "marketplace:admin",
     "django_admin": "admin:index",
 }
 
 
 def _urls():
     return {key: reverse(name) for key, name in _ROUTES.items()}
+
+
+def _chat_unread(request):
+    """Messages non lus dans les salons du citoyen (pastille du menu « Mon quartier »)."""
+    from .salons import total_non_lus
+
+    return total_non_lus(request.user)
 
 
 def _flash(request):
@@ -108,6 +128,34 @@ def vite_manifest_reload(get_response):
     return middleware
 
 
+ACCUEIL_LIBRE = ("/bienvenue/", "/compte/", "/static/", "/media/", "/admin/", "/notifications/", "/mobilite/deverrouiller/", "/salon/")
+
+
+def accueil_quartier(get_response):
+    """Premier passage d'un citoyen : « Où habitez-vous ? » avant le reste de l'application (une seule fois)."""
+    from django.shortcuts import redirect
+    from urllib.parse import quote
+
+    def middleware(request):
+        user = request.user
+        if (
+            request.method == "GET"
+            and user.is_authenticated
+            and not user.is_staff
+            and not request.session.get("accueil_ok")
+            and not request.path.startswith(ACCUEIL_LIBRE)
+        ):
+            from .models import Habitant
+
+            if Habitant.objects.filter(user=user, accueil_fait=True).exists():
+                request.session["accueil_ok"] = True
+            else:
+                return redirect(f"{reverse('bienvenue')}?next={quote(request.get_full_path())}")
+        return get_response(request)
+
+    return middleware
+
+
 def inertia_shared_props(get_response):
     def middleware(request):
         share(
@@ -116,6 +164,7 @@ def inertia_shared_props(get_response):
             urls=_urls,
             csrf_token=lambda: get_token(request),
             flash=lambda: _flash(request),
+            chat_unread=lambda: _chat_unread(request),
         )
         return get_response(request)
 

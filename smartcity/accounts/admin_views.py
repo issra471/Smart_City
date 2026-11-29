@@ -136,10 +136,10 @@ class AdminModuleOverviewView(StaffRequiredMixin, InertiaMixin, TemplateView):
     def get_props(self, context):
         rows = [
             ("Signalements", "infrastructures", Signalement.objects.count(), reverse("infrastructures:admin"), False),
-            ("Événements", "evenements", Evenement.objects.count(), reverse("accounts:admin_events"), False),
+            ("Événements", "evenements", Evenement.objects.count(), reverse("evenements:admin"), False),
             ("Mobilité", "mobilite", Station.objects.count(), reverse("mobilite:admin"), False),
-            ("Observations animales", "animaux", Observation.objects.count(), reverse("admin:animaux_observation_changelist"), True),
-            ("Marché local", "marketplace", Produit.objects.count(), reverse("admin:marketplace_produit_changelist"), True),
+            ("Animaux", "animaux", Observation.objects.count(), reverse("animaux:admin"), False),
+            ("Marché local", "marketplace", Produit.objects.count(), reverse("marketplace:admin"), False),
         ]
         return {"modules": [{"label": l, "ns": ns, "count": c, "url": url, "external": ext} for l, ns, c, url, ext in rows]}
 

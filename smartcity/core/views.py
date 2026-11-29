@@ -13,7 +13,7 @@ MODULES = [
     {"label": "Me déplacer", "ns": "mobilite", "desc": "Stations, réservations, trajets. Trouvez une station et préparez votre prochain départ."},
     {"label": "Signaler un problème", "ns": "infrastructures", "desc": "Voirie, éclairage, mobilier. Aidez à repérer les problèmes dans l'espace public."},
     {"label": "Sortir à My City", "ns": "evenements", "desc": "Culture, nature, rencontres. Explorez les événements et retrouvez vos inscriptions."},
-    {"label": "Observer un animal", "ns": "animaux", "desc": "Observations, soin. Signalez une présence et consultez les observations proches."},
+    {"label": "Aider un animal", "ns": "animaux", "desc": "Animal blessé, errant ou en danger : placez-le sur la carte, un partenaire intervient. Partagez aussi vos observations."},
     {"label": "Acheter local", "ns": "marketplace", "desc": "Produits, commandes. Découvrez les produits proposés par le marché local."},
     {"label": "Mon espace vendeur", "ns": "marketplace", "url": "marketplace:create", "desc": "Mes produits. Gérez vos annonces. Accès préservé à titre de producteur."},
 ]
