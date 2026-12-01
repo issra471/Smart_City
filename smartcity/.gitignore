@@ -6,3 +6,4 @@ media/
 .venv-local/
 node_modules/
 frontend_dist/
+.env

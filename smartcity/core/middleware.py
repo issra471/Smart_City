@@ -37,11 +37,15 @@ _ROUTES = {
     "home": "home",
     "dashboard": "dashboard",
     "login": "accounts:login",
+    "face_id_login": "accounts:face_id_login",
+    "face_id_enroll": "accounts:face_id_enroll",
     "signup": "accounts:signup",
     "logout": "accounts:logout",
     "profile": "accounts:profile",
+    "account_delete": "accounts:delete",
     "password_change": "accounts:password_change",
     "password_reset": "accounts:password_reset",
+    "password_reset_resend": "accounts:password_reset_resend",
     "mobilite": "mobilite:list",
     "mobilite_create": "mobilite:create",
     "mobilite_transport_create": "mobilite:transport_create",
@@ -119,6 +123,19 @@ def vite_manifest_reload(get_response):
 
 def inertia_shared_props(get_response):
     def middleware(request):
+        if getattr(request, "user", None) and request.user.is_authenticated:
+            from accounts.models import UserProfile
+            from accounts.views import _ban_message
+            from django.contrib import messages
+            from django.contrib.auth import logout
+            from django.shortcuts import redirect
+
+            profile = UserProfile.objects.filter(user=request.user).first()
+            if profile and profile.is_currently_banned():
+                msg = _ban_message(profile)
+                logout(request)
+                messages.error(request, msg)
+                return redirect("accounts:login")
         share(
             request,
             auth=lambda: _auth(request),

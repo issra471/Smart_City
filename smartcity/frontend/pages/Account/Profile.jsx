@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Head, usePage } from "@inertiajs/react";
+import { Head, router, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion } from "motion/react";
-import { AtSign, Cake, CalendarDays, Check, Home, KeyRound, Mail, MapPin, Pencil, Phone, ShieldCheck, UserRound, X } from "lucide-react";
+import { AtSign, Cake, CalendarDays, Check, Home, KeyRound, Loader2, Mail, MapPin, Pencil, Phone, ScanFace, ShieldCheck, Trash2, TriangleAlert, UserRound, X } from "lucide-react";
 import DjangoForm, { formHasErrors } from "../../components/DjangoForm";
+import FaceIdModal from "../../components/FaceIdModal";
 import { appLayout } from "../../layouts/AppShell";
 import { Avatar, Badge, Btn, Card, ease, fmtDate } from "../../lib/ui";
 
@@ -18,21 +19,54 @@ function Info({ icon: Icon, label, value, empty = "Non renseigné" }) {
 }
 
 export default function Profile({ account, form }) {
-  const { auth, urls } = usePage().props;
+  const { auth, csrf_token, urls } = usePage().props;
   // Si Django renvoie des erreurs, la fenêtre de modification reste ouverte.
   const [editing, setEditing] = useState(() => formHasErrors(form));
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [faceOpen, setFaceOpen] = useState(false);
+  const [disablingFace, setDisablingFace] = useState(false);
   const fullName = [account.first_name, account.last_name].filter(Boolean).join(" ") || account.username;
 
   useEffect(() => {
-    if (!editing) return;
-    const onKey = (e) => e.key === "Escape" && setEditing(false);
+    if (!editing && !confirmDelete) return;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      if (confirmDelete && !deleting) setConfirmDelete(false);
+      else if (editing) setEditing(false);
+    };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [editing]);
+  }, [editing, confirmDelete, deleting]);
+
+  function handleDeleteAccount() {
+    router.post(
+      urls.account_delete,
+      {},
+      {
+        onStart: () => setDeleting(true),
+        onFinish: () => setDeleting(false),
+      },
+    );
+  }
+
+  async function disableFaceId() {
+    setDisablingFace(true);
+    try {
+      await fetch(urls.face_id_enroll, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf_token },
+        body: JSON.stringify({ action: "disable" }),
+      });
+      router.reload({ only: ["account"] });
+    } finally {
+      setDisablingFace(false);
+    }
+  }
 
   return (
     <>
@@ -106,6 +140,40 @@ export default function Profile({ account, form }) {
               Modifier le mot de passe
             </Btn>
           </Card>
+
+          <Card className="p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-3">
+              <span className="grid size-12 place-items-center rounded-2xl bg-deep text-lime">
+                <ScanFace className="size-5" />
+              </span>
+              <Badge tone={account.face_id_enabled ? "green" : "muted"} dot>
+                {account.face_id_enabled ? "Activé" : "Non configuré"}
+              </Badge>
+            </div>
+            <h2 className="mt-4 font-serif text-2xl">Face ID</h2>
+            <p className="mt-1 mb-5 text-sm text-muted">Connectez-vous en un clin d'œil grâce à la reconnaissance faciale par caméra.</p>
+            <div className="flex flex-wrap gap-2.5">
+              <Btn variant="soft" icon={ScanFace} onClick={() => setFaceOpen(true)}>
+                {account.face_id_enabled ? "Mettre à jour" : "Configurer Face ID"}
+              </Btn>
+              {account.face_id_enabled && (
+                <Btn variant="ghost" disabled={disablingFace} onClick={disableFaceId}>
+                  Désactiver
+                </Btn>
+              )}
+            </div>
+          </Card>
+
+          <Card className="border-coral/35 p-6 sm:p-8">
+            <span className="grid size-12 place-items-center rounded-2xl bg-coral/15 text-[#b4532f]">
+              <Trash2 className="size-5" />
+            </span>
+            <h2 className="mt-4 font-serif text-2xl">Supprimer mon compte</h2>
+            <p className="mt-1 mb-5 text-sm text-muted">Cette action est définitive. Votre compte et vos informations personnelles seront supprimés.</p>
+            <Btn variant="danger" icon={Trash2} onClick={() => setConfirmDelete(true)} aria-haspopup="dialog">
+              Supprimer mon compte
+            </Btn>
+          </Card>
         </div>
       </div>
 
@@ -119,9 +187,9 @@ export default function Profile({ account, form }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 40, scale: 0.97 }}
               transition={{ duration: 0.35, ease }}
-              className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[2rem] bg-cream p-6 shadow-2xl sm:rounded-[2rem] sm:p-9"
+              className="no-scrollbar relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[2rem] bg-cream p-6 shadow-2xl sm:rounded-[2rem] sm:p-7"
             >
-              <div className="mb-7 flex items-start justify-between gap-4">
+              <div className="mb-5 flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-deep text-lime">
                     <Pencil className="size-5" />
@@ -135,11 +203,50 @@ export default function Profile({ account, form }) {
                   <X className="size-4" />
                 </button>
               </div>
-              <DjangoForm form={form} columns={2} wide={["email", "address"]} submitLabel="Enregistrer les modifications" onCancel={() => setEditing(false)} onSuccess={() => setEditing(false)} />
+              <DjangoForm form={form} columns={2} wide={["email", "address"]} hideRequired submitLabel="Enregistrer les modifications" onCancel={() => setEditing(false)} onSuccess={() => setEditing(false)} />
             </motion.div>
           </div>
         )}
       </AnimatePresence>
+
+      {/* Fenêtre de confirmation de suppression */}
+      <AnimatePresence>
+        {confirmDelete && (
+          <div className="fixed inset-0 z-[90] grid place-items-end sm:place-items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => !deleting && setConfirmDelete(false)} className="absolute inset-0 bg-deep/60 backdrop-blur-sm" />
+            <motion.div
+              initial={{ opacity: 0, y: 40, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 40, scale: 0.97 }}
+              transition={{ duration: 0.35, ease }}
+              className="relative w-full max-w-md rounded-t-[2rem] bg-cream p-6 shadow-2xl sm:rounded-[2rem] sm:p-8"
+            >
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-coral/15 text-[#b4532f]">
+                  <TriangleAlert className="size-5" />
+                </span>
+                <button type="button" aria-label="Fermer la fenêtre" disabled={deleting} onClick={() => setConfirmDelete(false)} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-ink/5 hover:bg-ink/10 disabled:opacity-50">
+                  <X className="size-4" />
+                </button>
+              </div>
+              <h2 id="delete-title" className="font-serif text-3xl leading-tight">Supprimer votre compte ?</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Êtes-vous sûr de vouloir supprimer définitivement le compte <span className="font-semibold text-ink">{account.username}</span> ? Cette action est irréversible.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center justify-end gap-3">
+                <Btn variant="ghost" disabled={deleting} onClick={() => setConfirmDelete(false)}>
+                  Annuler
+                </Btn>
+                <Btn variant="danger" disabled={deleting} onClick={handleDeleteAccount}>
+                  {deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+                  Confirmer la suppression
+                </Btn>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+      <FaceIdModal open={faceOpen} mode="enroll" onClose={() => setFaceOpen(false)} />
     </>
   );
 }

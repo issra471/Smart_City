@@ -3,9 +3,14 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+from django.views import View
 from django.views.generic import DetailView, ListView, TemplateView, UpdateView
 
+from accounts.models import UserProfile
 from animaux.models import Observation
 from core.inertia_utils import InertiaFormMixin, InertiaMixin, display_name, iso
 from evenements.models import Evenement
@@ -22,6 +27,8 @@ class StaffRequiredMixin(UserPassesTestMixin):
 
 
 def account_payload(u):
+    profile, _ = UserProfile.objects.get_or_create(user=u)
+    banned = profile.is_currently_banned()
     return {
         "id": u.pk,
         "username": u.get_username(),
@@ -30,10 +37,17 @@ def account_payload(u):
         "is_active": u.is_active,
         "is_staff": u.is_staff,
         "is_superuser": u.is_superuser,
+        "is_banned": banned,
+        "ban_permanent": profile.ban_permanent if banned else False,
+        "banned_until": iso(profile.banned_until) if banned else None,
+        "ban_reason": profile.ban_reason if banned else "",
+        "banned_at": iso(profile.banned_at) if banned else None,
+        "connections_count": u.connection_logs.count(),
         "date_joined": iso(u.date_joined),
         "last_login": iso(u.last_login),
         "detail_url": reverse("accounts:admin_user_detail", args=[u.pk]),
         "edit_url": reverse("accounts:admin_user_edit", args=[u.pk]),
+        "ban_url": reverse("accounts:admin_user_ban", args=[u.pk]),
     }
 
 
@@ -62,13 +76,27 @@ class AdminDashboardView(StaffRequiredMixin, InertiaMixin, TemplateView):
         }
 
 
+USER_SORTS = {
+    "name_asc": ("first_name", "last_name", "username"),
+    "name_desc": ("-first_name", "-last_name", "-username"),
+    "email_asc": ("email", "username"),
+    "email_desc": ("-email", "username"),
+    "date_desc": ("-date_joined",),
+    "date_asc": ("date_joined",),
+    "last_login_desc": ("-last_login", "username"),
+}
+
+
 class AdminUserListView(StaffRequiredMixin, InertiaMixin, ListView):
     model = get_user_model()
     component = "Admin/Users"
     paginate_by = 20
 
     def get_queryset(self):
-        queryset = super().get_queryset().order_by("username")
+        sort_key = self.request.GET.get("sort", "name_asc")
+        if sort_key not in USER_SORTS:
+            sort_key = "name_asc"
+        queryset = super().get_queryset().select_related("profile").order_by(*USER_SORTS[sort_key])
         query = self.request.GET.get("q", "").strip()
         if query:
             queryset = queryset.filter(
@@ -81,9 +109,13 @@ class AdminUserListView(StaffRequiredMixin, InertiaMixin, ListView):
 
     def get_props(self, context):
         page = context["page_obj"]
+        sort_key = self.request.GET.get("sort", "name_asc")
+        if sort_key not in USER_SORTS:
+            sort_key = "name_asc"
         return {
             "users": [account_payload(u) for u in page.object_list],
             "query": self.request.GET.get("q", ""),
+            "sort": sort_key,
             "page": {"number": page.number, "pages": page.paginator.num_pages, "count": page.paginator.count},
         }
 
@@ -103,7 +135,79 @@ class AdminUserDetailView(StaffRequiredMixin, InertiaMixin, DetailView):
                 "events": Evenement.objects.filter(organisateur=u).count(),
                 "products": Produit.objects.filter(vendeur=u).count(),
             },
+            "connections": [
+                {
+                    "id": c.pk,
+                    "logged_in_at": iso(c.logged_in_at),
+                    "ip_address": c.ip_address or "—",
+                    "user_agent": c.user_agent or "—",
+                }
+                for c in u.connection_logs.all()[:50]
+            ],
         }
+
+
+class AdminUserBanView(StaffRequiredMixin, View):
+    """Bannit (définitivement ou temporairement) ou débannit un utilisateur."""
+
+    def post(self, request, pk):
+        target = get_object_or_404(get_user_model(), pk=pk)
+        next_url = request.POST.get("next") or reverse("accounts:admin_user_detail", args=[pk])
+
+        if target.pk == request.user.pk:
+            messages.error(request, "Vous ne pouvez pas bannir votre propre compte.")
+            return redirect(next_url)
+
+        if target.is_superuser and not request.user.is_superuser:
+            messages.error(request, "Seul un super-administrateur peut bannir ce compte.")
+            return redirect(next_url)
+
+        profile, _ = UserProfile.objects.get_or_create(user=target)
+        action = request.POST.get("action", "ban")
+
+        if action == "unban":
+            profile.is_banned = False
+            profile.ban_permanent = False
+            profile.banned_until = None
+            profile.ban_reason = ""
+            profile.banned_at = None
+            profile.save()
+            messages.success(request, f"Le compte @{target.get_username()} a été débanni.")
+            return redirect(next_url)
+
+        ban_type = request.POST.get("ban_type", "partial")
+        reason = (request.POST.get("reason") or "").strip()[:255]
+
+        if ban_type == "permanent":
+            profile.is_banned = True
+            profile.ban_permanent = True
+            profile.banned_until = None
+            profile.ban_reason = reason
+            profile.banned_at = timezone.now()
+            profile.save()
+            messages.success(request, f"Le compte @{target.get_username()} a été banni définitivement.")
+            return redirect(next_url)
+
+        raw_until = (request.POST.get("banned_until") or "").strip()
+        until = parse_datetime(raw_until) if raw_until else None
+        if until and timezone.is_naive(until):
+            until = timezone.make_aware(until, timezone.get_current_timezone())
+
+        if not until or until <= timezone.now():
+            messages.error(request, "Veuillez indiquer une date et heure de fin future pour un bannissement partiel.")
+            return redirect(next_url)
+
+        profile.is_banned = True
+        profile.ban_permanent = False
+        profile.banned_until = until
+        profile.ban_reason = reason
+        profile.banned_at = timezone.now()
+        profile.save()
+        messages.success(
+            request,
+            f"@{target.get_username()} est suspendu jusqu'au {timezone.localtime(until).strftime('%d/%m/%Y à %H:%M')}.",
+        )
+        return redirect(next_url)
 
 
 class AdminUserUpdateView(StaffRequiredMixin, InertiaFormMixin, UpdateView):

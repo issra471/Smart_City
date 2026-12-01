@@ -105,7 +105,7 @@ function NavContent({ admin, onNavigate }) {
         </span>
       </Link>
 
-      <nav aria-label={admin ? "Navigation d'administration" : "Navigation citoyenne"} className="-mx-1 flex-1 overflow-y-auto px-1">
+      <nav aria-label={admin ? "Navigation d'administration" : "Navigation citoyenne"} className="no-scrollbar -mx-1 flex-1 overflow-y-auto px-1">
         {groups.map((g) => (
           <div key={g.title} className="mb-5">
             <p className="mb-2 px-3 text-[11px] font-semibold tracking-[0.14em] text-paper/40 uppercase">{g.title}</p>

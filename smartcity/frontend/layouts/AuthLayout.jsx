@@ -12,7 +12,7 @@ const VISUALS = {
   walk: { src: "/static/images/walk.jpg", alt: "Promenade collective dans un parc" },
 };
 
-export default function AuthLayout({ children, visual = "bench", quote = "Calme, utile, tout près.", caption = "Un espace unique pour organiser vos services de proximité." }) {
+export default function AuthLayout({ children, visual = "bench", wide = false, quote = "Calme, utile, tout près.", caption = "Un espace unique pour organiser vos services de proximité." }) {
   const { urls } = usePage().props;
   const img = VISUALS[visual];
   const chips = [
@@ -36,7 +36,7 @@ export default function AuthLayout({ children, visual = "bench", quote = "Calme,
             <ArrowLeft className="size-4" /> Retour à la ville
           </Link>
         </div>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className={`mx-auto flex w-full ${wide ? "max-w-xl" : "max-w-md"} flex-1 flex-col justify-center py-10`}>
           {children}
         </motion.div>
       </div>

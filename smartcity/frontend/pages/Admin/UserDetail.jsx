@@ -1,10 +1,15 @@
-import { Head, Link, usePage } from "@inertiajs/react";
-import { ArrowLeft, CalendarCheck, CalendarHeart, Clock, Mail, PawPrint, Pencil, ShoppingBasket, TriangleAlert, UserPlus } from "lucide-react";
+import { useState } from "react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
+import { ArrowLeft, Ban, CalendarCheck, CalendarHeart, CheckCircle2, Clock, Globe, History, Mail, Monitor, PawPrint, Pencil, ShoppingBasket, TriangleAlert, UserPlus } from "lucide-react";
+import BanUserModal from "../../components/BanUserModal";
 import { adminLayout } from "../../layouts/AppShell";
-import { Avatar, Badge, Btn, Card, fmtShort } from "../../lib/ui";
+import { Avatar, Badge, Btn, Card, EmptyState, fmtShort } from "../../lib/ui";
 
-export default function UserDetail({ account, activity }) {
-  const { urls } = usePage().props;
+export default function UserDetail({ account, activity, connections = [] }) {
+  const { auth, urls } = usePage().props;
+  const [banOpen, setBanOpen] = useState(false);
+  const isSelf = auth.user?.username === account.username;
+
   const rows = [
     [Mail, "E-mail", account.email || "Non renseigné"],
     [UserPlus, "Inscription", fmtShort(account.date_joined)],
@@ -17,6 +22,14 @@ export default function UserDetail({ account, activity }) {
     [activity.events, "Événements", CalendarHeart],
     [activity.products, "Produits", ShoppingBasket],
   ];
+
+  const unban = () => {
+    router.post(
+      account.ban_url,
+      { action: "unban", next: window.location.pathname },
+      { preserveScroll: true },
+    );
+  };
 
   return (
     <>
@@ -34,15 +47,37 @@ export default function UserDetail({ account, activity }) {
             <h1 className="mt-1 font-serif text-4xl leading-tight font-medium sm:text-5xl">{account.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-sm text-paper/65">@{account.username}</span>
-              <Badge tone={account.is_active ? "lime" : "muted"} className={account.is_active ? "bg-lime text-deep" : "bg-white/15 text-paper"} dot>
-                {account.is_active ? "Actif" : "Désactivé"}
-              </Badge>
+              {account.is_banned ? (
+                <Badge tone="coral" className="bg-coral text-deep" dot>
+                  {account.ban_permanent ? "Banni (permanent)" : `Suspendu jusqu'au ${fmtShort(account.banned_until)}`}
+                </Badge>
+              ) : (
+                <Badge tone={account.is_active ? "lime" : "muted"} className={account.is_active ? "bg-lime text-deep" : "bg-white/15 text-paper"} dot>
+                  {account.is_active ? "Actif" : "Désactivé"}
+                </Badge>
+              )}
               <Badge className="bg-white/15 text-paper">{account.is_superuser ? "Super-administrateur" : account.is_staff ? "Administrateur" : "Citoyen"}</Badge>
             </div>
+            {account.is_banned && account.ban_reason && (
+              <p className="mt-2 text-sm text-coral">Motif : {account.ban_reason}</p>
+            )}
           </div>
-          <Btn href={account.edit_url} variant="lime" size="lg" icon={Pencil}>
-            Modifier
-          </Btn>
+          <div className="flex flex-wrap items-center gap-3">
+            {!isSelf && (
+              account.is_banned ? (
+                <Btn variant="soft" size="lg" icon={CheckCircle2} onClick={unban}>
+                  Débannir
+                </Btn>
+              ) : (
+                <Btn variant="danger" size="lg" icon={Ban} onClick={() => setBanOpen(true)}>
+                  Bannir
+                </Btn>
+              )
+            )}
+            <Btn href={account.edit_url} variant="lime" size="lg" icon={Pencil}>
+              Modifier
+            </Btn>
+          </div>
         </div>
       </section>
 
@@ -73,6 +108,60 @@ export default function UserDetail({ account, activity }) {
           </div>
         </Card>
       </div>
+
+      <Card className="mt-6 p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-serif text-2xl">Historique des connexions</h2>
+            <p className="mt-1 text-sm text-muted">Les 50 dernières connexions enregistrées pour ce compte.</p>
+          </div>
+          <Badge tone="green">{connections.length} connexion{connections.length > 1 ? "s" : ""}</Badge>
+        </div>
+
+        {connections.length === 0 ? (
+          <div className="mt-5">
+            <EmptyState icon={History} title="Aucune connexion enregistrée" text="L'historique apparaîtra dès que l'utilisateur se connectera." />
+          </div>
+        ) : (
+          <div className="mt-5 overflow-x-auto">
+            <table className="w-full min-w-[540px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-line text-xs tracking-wide text-muted uppercase">
+                  <th className="py-3 pr-4 font-semibold">Date &amp; heure</th>
+                  <th className="px-4 py-3 font-semibold">Adresse IP</th>
+                  <th className="py-3 pl-4 font-semibold">Appareil / Navigateur</th>
+                </tr>
+              </thead>
+              <tbody>
+                {connections.map((c) => (
+                  <tr key={c.id} className="border-b border-line/60 last:border-0">
+                    <td className="py-3 pr-4 font-medium whitespace-nowrap">
+                      <span className="inline-flex items-center gap-2">
+                        <Clock className="size-3.5 text-green" />
+                        {fmtShort(c.logged_in_at)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-muted whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Globe className="size-3.5" />
+                        {c.ip_address}
+                      </span>
+                    </td>
+                    <td className="py-3 pl-4 text-muted">
+                      <span className="inline-flex items-center gap-1.5 break-all">
+                        <Monitor className="size-3.5 shrink-0" />
+                        <span className="line-clamp-1" title={c.user_agent}>{c.user_agent}</span>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <BanUserModal user={banOpen ? account : null} onClose={() => setBanOpen(false)} />
     </>
   );
 }

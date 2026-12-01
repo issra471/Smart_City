@@ -154,7 +154,7 @@ function Control({ field, value, set }) {
 
 const WIDE = new Set(["textarea", "file"]);
 
-export default function DjangoForm({ form, action, submitLabel = "Enregistrer", cancelHref, onCancel, onSuccess, columns = 1, wide = [], labels = {}, placeholders = {}, footer }) {
+export default function DjangoForm({ form, action, submitLabel = "Enregistrer", cancelHref, onCancel, onSuccess, columns = 1, wide = [], labels = {}, placeholders = {}, hideRequired = false, extraData = {}, footer }) {
   const page = usePage();
   const [values, setValues] = useState(() => Object.fromEntries(form.fields.map((f) => [f.name, f.type === "file" ? null : f.value])));
   const [busy, setBusy] = useState(false);
@@ -168,7 +168,7 @@ export default function DjangoForm({ form, action, submitLabel = "Enregistrer", 
 
   function submit(e) {
     e.preventDefault();
-    const data = {};
+    const data = { ...extraData };
     for (const f of form.fields) {
       const v = values[f.name];
       if (f.type === "checkbox") {
@@ -210,7 +210,7 @@ export default function DjangoForm({ form, action, submitLabel = "Enregistrer", 
             <div key={f.name} className={cn(columns === 2 && (WIDE.has(f.type) || wide.includes(f.name)) && "sm:col-span-2", inline && "flex items-center justify-between gap-4 rounded-2xl border border-line bg-paper px-4 py-3")}>
               <label id={`l-${f.name}`} htmlFor={`f-${f.name}`} className={cn("block text-sm font-semibold", !inline && "mb-2")}>
                 {labels[f.name] || f.label}
-                {f.required && !inline && <span className="ml-1 text-coral">*</span>}
+                {!hideRequired && f.required && !inline && <span className="ml-1 text-coral">*</span>}
                 {inline && f.help && <span className="mt-0.5 block text-xs font-normal text-muted">{f.help}</span>}
               </label>
               <Control field={field} value={values[f.name]} set={set(f.name)} />
