@@ -88,18 +88,24 @@ def _send_reset_code_for_email(email):
         code=code,
         expires_at=timezone.now() + timedelta(minutes=10),
     )
-    send_mail(
-        subject="Smart City — Code de réinitialisation",
-        message=(
-            f"Bonjour {user.first_name or user.get_username()},\n\n"
-            f"Voici votre code de vérification pour réinitialiser votre mot de passe : {code}\n"
-            "Ce code est valable pendant 10 minutes.\n\n"
-            "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
-        ),
-        from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
-        recipient_list=[user.email],
-        fail_silently=False,
-    )
+    try:
+        send_mail(
+            subject="Smart City — Code de réinitialisation",
+            message=(
+                f"Bonjour {user.first_name or user.get_username()},\n\n"
+                f"Voici votre code de vérification pour réinitialiser votre mot de passe : {code}\n"
+                "Ce code est valable pendant 10 minutes.\n\n"
+                "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
+            ),
+            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+    except Exception as exc:
+        if settings.DEBUG:
+            print(f"[SMTP FALLBACK] Impossible d'envoyer à {user.email} ({exc}). Code : {code}")
+        else:
+            raise
 
 
 class PasswordResetView(InertiaFormMixin, FormView):
