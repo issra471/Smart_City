@@ -5,9 +5,9 @@ import { NotifRow, useOpenNotification } from "../../components/NotificationBell
 import { appLayout } from "../../layouts/AppShell";
 import { Btn, Card, EmptyState, PageHeader } from "../../lib/ui";
 
-export default function NotificationsList({ notifications, unread, districts, urls }) {
+export default function NotificationsList({ notifications, unread, districts, actions }) {
   const open = useOpenNotification();
-  const allRead = () => router.post(urls.all_read, {}, { preserveScroll: true });
+  const allRead = () => router.post(actions.all_read, {}, { preserveScroll: true });
 
   return (
     <>
@@ -18,7 +18,7 @@ export default function NotificationsList({ notifications, unread, districts, ur
             Tout marquer comme lu
           </Btn>
         )}
-        <Btn href={urls.preferences} icon={Settings2}>
+        <Btn href={actions.preferences} icon={Settings2}>
           Mes quartiers et réglages
         </Btn>
       </PageHeader>
@@ -37,7 +37,7 @@ export default function NotificationsList({ notifications, unread, districts, ur
         ) : (
           <>
             Vous ne suivez aucun quartier.{" "}
-            <Link href={urls.preferences} className="font-semibold text-green hover:underline">
+            <Link href={actions.preferences} className="font-semibold text-green hover:underline">
               Choisir mon quartier
             </Link>
           </>

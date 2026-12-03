@@ -74,6 +74,7 @@ _ROUTES = {
     "marketplace_panier": "marketplace:panier",
     "admin_dashboard": "accounts:admin_dashboard",
     "admin_users": "accounts:admin_users",
+    "admin_users_stats": "accounts:admin_users_stats",
     "admin_modules": "accounts:admin_modules",
     "admin_reports": "infrastructures:admin",
     "admin_teams": "infrastructures:equipes",

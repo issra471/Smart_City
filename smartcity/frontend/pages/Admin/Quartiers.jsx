@@ -114,10 +114,10 @@ function Announce({ quartiers, url }) {
   );
 }
 
-export default function AdminQuartiers({ quartiers, annonces, citizens, urls }) {
+export default function AdminQuartiers({ quartiers, annonces, citizens, actions }) {
   const [draft, setDraft] = useState(null);
   const edit = (q) => setDraft({ id: q.id, original: q.name, name: q.name, lat: q.lat, lng: q.lng, radius: q.radius, url: q.edit_url });
-  const create = () => setDraft({ id: null, name: "", lat: null, lng: null, radius: 1500, url: urls.create });
+  const create = () => setDraft({ id: null, name: "", lat: null, lng: null, radius: 1500, url: actions.create });
   const followed = quartiers.reduce((n, q) => n + q.followers, 0);
 
   return (
@@ -148,7 +148,7 @@ export default function AdminQuartiers({ quartiers, annonces, citizens, urls }) 
       </div>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
-        <Announce quartiers={quartiers} url={urls.announce} />
+        <Announce quartiers={quartiers} url={actions.announce} />
         <Card className="p-6">
           <h2 className="font-serif text-2xl">Messages envoyés</h2>
           {annonces.length === 0 ? (

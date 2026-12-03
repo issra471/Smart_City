@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpDown, Ban, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Search, Users as UsersIcon } from "lucide-react";
+import { ArrowUpDown, Ban, ChartColumn, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Printer, Search, Users as UsersIcon } from "lucide-react";
 import BanUserModal from "../../components/BanUserModal";
 import { adminLayout } from "../../layouts/AppShell";
 import { Avatar, Badge, Btn, Card, EmptyState, PageHeader, cn, ease, fmtDate, fmtShort } from "../../lib/ui";
@@ -128,7 +128,7 @@ export default function Users({ users, query, sort = "name_asc", page }) {
     <>
       <Head title="Utilisateurs" />
       <PageHeader eyebrow="Gestion" title="Utilisateurs" subtitle={`${page.count} compte${page.count > 1 ? "s" : ""} ${query ? "trouvé" + (page.count > 1 ? "s" : "") : "au total"}.`} icon={UsersIcon}>
-        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto print:hidden">
           <label className="relative min-w-0 flex-1 sm:w-72">
             <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" />
             <input
@@ -141,6 +141,12 @@ export default function Users({ users, query, sort = "name_asc", page }) {
             />
           </label>
           <SortMenu value={sort} onChange={(nextSort) => fetchList(q, nextSort)} />
+          <Btn href={urls.admin_users_stats} variant="ghost" icon={ChartColumn}>
+            Statistiques
+          </Btn>
+          <Btn variant="soft" icon={Printer} onClick={() => window.print()}>
+            Exporter PDF
+          </Btn>
         </div>
       </PageHeader>
 
@@ -158,7 +164,7 @@ export default function Users({ users, query, sort = "name_asc", page }) {
                   <th className="px-4 py-4 font-semibold">Rôle</th>
                   <th className="px-4 py-4 font-semibold">Dernière connexion</th>
                   <th className="px-4 py-4 font-semibold">Inscription</th>
-                  <th className="px-6 py-4 text-right font-semibold">Actions</th>
+                  <th className="px-6 py-4 text-right font-semibold print:hidden">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -193,7 +199,7 @@ export default function Users({ users, query, sort = "name_asc", page }) {
                       <td className="px-4 py-3.5">{u.is_staff ? <Badge tone="ink">Staff</Badge> : <span className="text-muted">Citoyen</span>}</td>
                       <td className="px-4 py-3.5 text-muted">{u.last_login ? fmtShort(u.last_login) : "Jamais"}</td>
                       <td className="px-4 py-3.5 text-muted">{fmtDate(u.date_joined)}</td>
-                      <td className="relative z-10 px-6 py-3.5 text-right">
+                      <td className="relative z-10 px-6 py-3.5 text-right print:hidden">
                         {!isSelf && (
                           u.is_banned ? (
                             <Btn variant="soft" size="sm" icon={CheckCircle2} onClick={() => unban(u)}>
@@ -213,7 +219,7 @@ export default function Users({ users, query, sort = "name_asc", page }) {
             </table>
           </div>
           {page.pages > 1 && (
-            <div className="flex items-center justify-between border-t border-line px-6 py-4 text-sm">
+            <div className="flex items-center justify-between border-t border-line px-6 py-4 text-sm print:hidden">
               <span className="text-muted">
                 Page {page.number} sur {page.pages}
               </span>

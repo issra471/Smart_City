@@ -127,7 +127,7 @@ class MesNotifications(LoginRequiredMixin, InertiaMixin, TemplateView):
             "notifications": [notification_payload(n) for n in user.notifications.all()[:100]],
             "unread": user.notifications.filter(lu=False).count(),
             "districts": quartiers,
-            "urls": {"all_read": reverse("notifications_tout_lu"), "preferences": reverse("notifications_preferences")},
+            "actions": {"all_read": reverse("notifications_tout_lu"), "preferences": reverse("notifications_preferences")},
         }
 
 
@@ -182,7 +182,7 @@ class AdminQuartiers(StaffRequiredMixin, InertiaMixin, TemplateView):
                 for a in Annonce.objects.select_related("quartier", "auteur")[:10]
             ],
             "citizens": Habitant.objects.filter(user__is_staff=False).count(),
-            "urls": {"create": reverse("quartier_creer"), "announce": reverse("annonce_envoyer")},
+            "actions": {"create": reverse("quartier_creer"), "announce": reverse("annonce_envoyer")},
         }
 
 

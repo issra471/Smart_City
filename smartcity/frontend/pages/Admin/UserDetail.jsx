@@ -1,14 +1,38 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
-import { ArrowLeft, Ban, CalendarCheck, CalendarHeart, CheckCircle2, Clock, Globe, History, Mail, Monitor, PawPrint, Pencil, ShoppingBasket, TriangleAlert, UserPlus } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowLeft, Ban, Cake, CalendarCheck, CalendarHeart, CheckCircle2, Clock, Eye, Globe, History, Home, Mail, MapPin, Monitor, PawPrint, Phone, ScanFace, ShoppingBasket, TriangleAlert, UserPlus, UserRound, X } from "lucide-react";
 import BanUserModal from "../../components/BanUserModal";
 import { adminLayout } from "../../layouts/AppShell";
-import { Avatar, Badge, Btn, Card, EmptyState, fmtShort } from "../../lib/ui";
+import { Avatar, Badge, Btn, Card, EmptyState, ease, fmtDate, fmtShort } from "../../lib/ui";
+
+function InspectInfo({ icon: Icon, label, value, empty = "Non renseigné" }) {
+  return (
+    <div className="rounded-2xl bg-pale p-4">
+      <dt className="flex items-center gap-2 text-xs font-medium text-muted">
+        <Icon className="size-3.5" /> {label}
+      </dt>
+      <dd className={`mt-1.5 font-medium break-words ${value ? "" : "text-muted/70 italic"}`}>{value || empty}</dd>
+    </div>
+  );
+}
 
 export default function UserDetail({ account, activity, connections = [] }) {
   const { auth, urls } = usePage().props;
   const [banOpen, setBanOpen] = useState(false);
+  const [inspectOpen, setInspectOpen] = useState(false);
   const isSelf = auth.user?.username === account.username;
+
+  useEffect(() => {
+    if (!inspectOpen) return;
+    const onKey = (e) => e.key === "Escape" && setInspectOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [inspectOpen]);
 
   const rows = [
     [Mail, "E-mail", account.email || "Non renseigné"],
@@ -74,8 +98,8 @@ export default function UserDetail({ account, activity, connections = [] }) {
                 </Btn>
               )
             )}
-            <Btn href={account.edit_url} variant="lime" size="lg" icon={Pencil}>
-              Modifier
+            <Btn variant="lime" size="lg" icon={Eye} onClick={() => setInspectOpen(true)} aria-haspopup="dialog">
+              Inspecter
             </Btn>
           </div>
         </div>
@@ -162,6 +186,57 @@ export default function UserDetail({ account, activity, connections = [] }) {
       </Card>
 
       <BanUserModal user={banOpen ? account : null} onClose={() => setBanOpen(false)} />
+
+      {/* Fenêtre d'inspection (lecture seule) */}
+      <AnimatePresence>
+        {inspectOpen && (
+          <div className="fixed inset-0 z-[90] grid place-items-end sm:place-items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="inspect-title">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setInspectOpen(false)} className="absolute inset-0 bg-deep/60 backdrop-blur-sm" />
+            <motion.div
+              initial={{ opacity: 0, y: 40, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 40, scale: 0.97 }}
+              transition={{ duration: 0.35, ease }}
+              className="no-scrollbar relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[2rem] bg-cream p-6 shadow-2xl sm:rounded-[2rem] sm:p-8"
+            >
+              <div className="mb-6 flex items-start justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-deep text-lime">
+                    <Eye className="size-5" />
+                  </span>
+                  <div>
+                    <h2 id="inspect-title" className="font-serif text-3xl leading-tight">Profil de {account.name}</h2>
+                    <p className="text-sm text-muted">Informations saisies par l'utilisateur (lecture seule).</p>
+                  </div>
+                </div>
+                <button type="button" aria-label="Fermer la fenêtre" onClick={() => setInspectOpen(false)} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-ink/5 hover:bg-ink/10">
+                  <X className="size-4" />
+                </button>
+              </div>
+
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <InspectInfo icon={UserRound} label="Prénom" value={account.first_name} />
+                <InspectInfo icon={UserRound} label="Nom" value={account.last_name} />
+                <InspectInfo icon={Mail} label="Adresse électronique" value={account.email} empty="Non renseignée" />
+                <InspectInfo icon={Phone} label="Téléphone" value={account.phone_number} />
+                <InspectInfo icon={Cake} label="Date de naissance" value={account.date_of_birth && fmtDate(account.date_of_birth)} empty="Non renseignée" />
+                <InspectInfo icon={MapPin} label="Ville / Commune" value={account.city} empty="Non renseignée" />
+                <div className="sm:col-span-2">
+                  <InspectInfo icon={Home} label="Adresse complète" value={account.address} empty="Non renseignée" />
+                </div>
+                <InspectInfo icon={ScanFace} label="Face ID" value={account.face_id_enabled ? "Activé" : "Non configuré"} />
+                <InspectInfo icon={Clock} label="Dernière connexion" value={account.last_login ? fmtShort(account.last_login) : "Jamais"} />
+              </dl>
+
+              <div className="mt-6 flex items-center justify-end">
+                <Btn variant="ghost" onClick={() => setInspectOpen(false)}>
+                  Fermer
+                </Btn>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

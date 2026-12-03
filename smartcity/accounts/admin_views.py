@@ -1,8 +1,11 @@
 """Espace d'administration du site (frontend/pages/Admin/*). Réservé au staff."""
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import UserPassesTestMixin
-from django.db.models import Q
+from django.db.models import Count, Q
+from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -10,7 +13,7 @@ from django.utils.dateparse import parse_datetime
 from django.views import View
 from django.views.generic import DetailView, ListView, TemplateView, UpdateView
 
-from accounts.models import UserProfile
+from accounts.models import ConnectionLog, UserProfile
 from animaux.models import Observation
 from core.inertia_utils import InertiaFormMixin, InertiaMixin, display_name, iso
 from evenements.models import Evenement
@@ -33,7 +36,14 @@ def account_payload(u):
         "id": u.pk,
         "username": u.get_username(),
         "name": display_name(u),
+        "first_name": u.first_name,
+        "last_name": u.last_name,
         "email": u.email,
+        "phone_number": profile.phone_number,
+        "date_of_birth": iso(profile.date_of_birth),
+        "address": profile.address,
+        "city": profile.city,
+        "face_id_enabled": profile.face_id_enabled,
         "is_active": u.is_active,
         "is_staff": u.is_staff,
         "is_superuser": u.is_superuser,
@@ -210,28 +220,157 @@ class AdminUserBanView(StaffRequiredMixin, View):
         return redirect(next_url)
 
 
-class AdminUserUpdateView(StaffRequiredMixin, InertiaFormMixin, UpdateView):
-    model = get_user_model()
-    fields = ["first_name", "last_name", "email", "is_active", "is_staff"]
-    component = "Admin/UserForm"
+PERIOD_DAYS = {"7j": 7, "30j": 30, "90j": 90, "tout": None}
+PERIOD_CHOICES = [
+    {"value": "7j", "label": "7 derniers jours"},
+    {"value": "30j", "label": "30 derniers jours"},
+    {"value": "90j", "label": "90 derniers jours"},
+    {"value": "tout", "label": "Depuis le début"},
+]
+DAY_NAMES = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
 
-    def get_success_url(self):
-        return reverse("accounts:admin_user_detail", kwargs={"pk": self.object.pk})
 
-    def get_form(self, form_class=None):
-        form = super().get_form(form_class)
-        if not self.request.user.is_superuser:
-            form.fields.pop("is_staff", None)
-        return form
-
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        messages.success(self.request, "Utilisateur mis à jour.")
-        return response
+class AdminUserStatsView(StaffRequiredMixin, InertiaMixin, TemplateView):
+    component = "Admin/UsersStats"
 
     def get_props(self, context):
-        # Relu en base : après une saisie invalide, self.object porte les valeurs non enregistrées.
-        return {**super().get_props(context), "account": account_payload(get_user_model().objects.get(pk=self.object.pk))}
+        period = self.request.GET.get("periode", "30j")
+        if period not in PERIOD_DAYS:
+            period = "30j"
+
+        days_count = PERIOD_DAYS[period]
+        now = timezone.now()
+        since = (now - timedelta(days=days_count)) if days_count else None
+
+        User = get_user_model()
+        all_users = User.objects.select_related("profile")
+        total_users = all_users.count()
+
+        new_users_qs = all_users.filter(date_joined__gte=since) if since else all_users
+        logs_qs = ConnectionLog.objects.filter(logged_in_at__gte=since) if since else ConnectionLog.objects.all()
+
+        banned_perm = 0
+        banned_temp = 0
+        face_enabled = 0
+        active_clean = 0
+        disabled_count = 0
+        city_counts = {}
+
+        for u in all_users:
+            p, _ = UserProfile.objects.get_or_create(user=u)
+            is_banned = p.is_currently_banned()
+            if is_banned:
+                if p.ban_permanent:
+                    banned_perm += 1
+                else:
+                    banned_temp += 1
+            elif not u.is_active:
+                disabled_count += 1
+            else:
+                active_clean += 1
+
+            if p.face_id_enabled:
+                face_enabled += 1
+
+            city_label = (p.city or "").strip() or "Non renseignée"
+            city_counts[city_label] = city_counts.get(city_label, 0) + 1
+
+        staff_count = all_users.filter(is_staff=True).count()
+        citizen_count = total_users - staff_count
+
+        # Timeline (daily buckets for 7j/30j/90j, or last 14 days for "tout" if sparse)
+        bucket_days = days_count if days_count and days_count <= 30 else 14
+        start_day = timezone.localdate(now) - timedelta(days=bucket_days - 1)
+        signup_by_day = dict(
+            all_users.filter(date_joined__date__gte=start_day)
+            .annotate(d=TruncDate("date_joined"))
+            .values("d")
+            .annotate(c=Count("id"))
+            .values_list("d", "c")
+        )
+        login_by_day = dict(
+            ConnectionLog.objects.filter(logged_in_at__date__gte=start_day)
+            .annotate(d=TruncDate("logged_in_at"))
+            .values("d")
+            .annotate(c=Count("id"))
+            .values_list("d", "c")
+        )
+        timeline = []
+        for i in range(bucket_days):
+            day = start_day + timedelta(days=i)
+            timeline.append({
+                "label": day.strftime("%d/%m"),
+                "signups": signup_by_day.get(day, 0),
+                "logins": login_by_day.get(day, 0),
+            })
+
+        # Heatmap 7 days x 24 hours
+        heatmap = [[0] * 24 for _ in range(7)]
+        for dt in logs_qs.values_list("logged_in_at", flat=True):
+            local_dt = timezone.localtime(dt)
+            heatmap[local_dt.weekday()][local_dt.hour] += 1
+
+        cities = sorted(
+            [{"label": k, "count": v} for k, v in city_counts.items()],
+            key=lambda x: (-x["count"], x["label"]),
+        )[:6]
+
+        top_users = [
+            {
+                "id": u.pk,
+                "username": u.get_username(),
+                "name": display_name(u),
+                "email": u.email,
+                "connections": u.conn_count,
+                "last_login": iso(u.last_login),
+                "detail_url": reverse("accounts:admin_user_detail", args=[u.pk]),
+            }
+            for u in User.objects.annotate(conn_count=Count("connection_logs")).order_by("-conn_count", "-last_login")[:5]
+        ]
+
+        return {
+            "period": period,
+            "periods": PERIOD_CHOICES,
+            "kpis": {
+                "total": total_users,
+                "new_users": new_users_qs.count(),
+                "active": active_clean,
+                "banned": banned_perm + banned_temp,
+                "face_id": face_enabled,
+                "connections": logs_qs.count(),
+            },
+            "breakdown": {
+                "status": [
+                    {"label": "Actifs", "count": active_clean},
+                    {"label": "Suspendus (temporaire)", "count": banned_temp},
+                    {"label": "Bannis (permanent)", "count": banned_perm},
+                    {"label": "Désactivés", "count": disabled_count},
+                ],
+                "roles": [
+                    {"label": "Citoyens", "count": citizen_count},
+                    {"label": "Administrateurs / Staff", "count": staff_count},
+                ],
+                "security": [
+                    {"label": "Face ID activé", "count": face_enabled},
+                    {"label": "Mot de passe uniquement", "count": max(0, total_users - face_enabled)},
+                ],
+            },
+            "timeline": timeline,
+            "heatmap": heatmap,
+            "days": DAY_NAMES,
+            "cities": cities,
+            "top_users": top_users,
+        }
+
+
+class AdminUserUpdateView(StaffRequiredMixin, View):
+    """Les informations personnelles sont en lecture seule pour l'administrateur."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if not self.test_func():
+            return self.handle_no_permission()
+        messages.info(request, "Les informations personnelles des utilisateurs sont en lecture seule.")
+        return redirect("accounts:admin_user_detail", pk=kwargs["pk"])
 
 
 class AdminModuleOverviewView(StaffRequiredMixin, InertiaMixin, TemplateView):

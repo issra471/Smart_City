@@ -45,7 +45,8 @@ function useNav(admin) {
         title: "Administration",
         items: [
           { label: "Tableau de bord", href: urls.admin_dashboard, icon: LayoutDashboard, exact: true },
-          { label: "Utilisateurs", href: urls.admin_users, icon: Users },
+          { label: "Utilisateurs", href: urls.admin_users, icon: Users, exact: true },
+          { label: "Stats utilisateurs", href: urls.admin_users_stats, icon: ChartColumn },
           { label: "Modules", href: urls.admin_modules, icon: LayoutGrid },
           { label: "Signalements", href: urls.admin_reports, icon: TriangleAlert, exact: true },
           { label: "Stats signalements", href: urls.admin_reports_stats, icon: ChartColumn },
