@@ -23,7 +23,15 @@
   --animate-float: float 6s ease-in-out infinite;
   --animate-ping-slow: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
   --animate-blob: blob 18s ease-in-out infinite;
+  --animate-bell: bell 1.2s ease-in-out 2;
 
+  @keyframes bell {
+    0%, 100% { transform: rotate(0); }
+    15% { transform: rotate(14deg); }
+    30% { transform: rotate(-12deg); }
+    45% { transform: rotate(8deg); }
+    60% { transform: rotate(-5deg); }
+  }
   @keyframes marquee {
     to { transform: translateX(-50%); }
   }

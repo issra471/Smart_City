@@ -21,8 +21,12 @@ from inertia import render as inertia_render
 
 from accounts.admin_views import StaffRequiredMixin
 from core.inertia_utils import InertiaFormMixin, InertiaMixin, display_name, iso, serialize_form
+from core.notifications import nouveau_signalement, suivi_signalement
+from core.salons import partager as partager_dans_salon, peut_ecrire, publier_statut
 from .forms import EquipeForm, GestionForm, SignalementForm
 from .models import Equipe, Signalement, Suivi
+from .points_noirs import points_noirs
+from .stats import PERIODES, bilan, bilan_csv_rows, statistiques
 
 
 def supported_ids(user):
@@ -47,6 +51,7 @@ def report_payload(o, user, supported=None):
         "late": o.en_retard,
         "description": o.description,
         "address": o.adresse,
+        "district": o.quartier.nom if o.quartier_id else None,
         "lat": o.latitude,
         "lng": o.longitude,
         "photo": o.photo.url if o.photo else None,
@@ -67,8 +72,16 @@ def options():
     }
 
 
+def my_districts(user):
+    """Quartiers suivis par le citoyen, dessinés en cercle sur sa carte."""
+    from core.models import Habitant
+
+    h = Habitant.objects.filter(user=user).first() if user.is_authenticated and not user.is_staff else None
+    return [{"id": q.pk, "name": q.nom, "lat": q.latitude, "lng": q.longitude, "radius": q.rayon} for q in h.quartiers.all()] if h else []
+
+
 def reports_qs():
-    return Signalement.objects.select_related("user", "equipe").annotate(nb_soutiens=Count("soutiens"))
+    return Signalement.objects.select_related("user", "equipe", "quartier").annotate(nb_soutiens=Count("soutiens"))
 
 
 def appliquer_gestion(o, avant, user, commentaire=""):
@@ -77,6 +90,8 @@ def appliquer_gestion(o, avant, user, commentaire=""):
     equipe_change = o.equipe_id != avant["equipe_id"] and o.equipe_id is not None
     if statut_change or equipe_change or commentaire:
         Suivi.objects.create(signalement=o, statut=o.statut, commentaire=commentaire, equipe=o.equipe if equipe_change else None, auteur=user)
+    suivi_signalement(o, avant["statut"], user, commentaire)
+    publier_statut(o, avant["statut"])
 
 
 def safe_next(request, fallback):
@@ -104,6 +119,7 @@ class ItemList(InertiaMixin, ListView):
             # L'administration ne signale pas : elle gère depuis son tableau de bord.
             "create_url": None if user.is_staff else reverse("infrastructures:create"),
             "manage_url": reverse("infrastructures:admin") if user.is_staff else None,
+            "my_districts": my_districts(user),
         }
 
 
@@ -131,6 +147,7 @@ class FormPageMixin(InertiaFormMixin):
             **super().get_props(context),
             **options(),
             "nearby": [report_payload(o, user, mine) for o in nearby],
+            "my_districts": my_districts(user),
             "editing": editing,
             "current_photo": self.object.photo.url if editing and self.object.photo else None,
             "action": self.request.path,
@@ -148,7 +165,11 @@ class ItemCreate(LoginRequiredMixin, CitizenOnlyMixin, FormPageMixin, CreateView
         form.instance.equipe = Equipe.pour_categorie(form.cleaned_data["categorie"])
         response = super().form_valid(form)
         Suivi.objects.create(signalement=self.object, statut="ouvert", equipe=self.object.equipe, auteur=self.request.user)
-        messages.success(self.request, "Signalement envoyé. Merci, il sera suivi par les équipes.")
+        texte = "Signalement envoyé. Merci, il sera suivi par les équipes."
+        prevenus = nouveau_signalement(self.object)
+        if prevenus:
+            texte += f" Vos voisins de {self.object.quartier.nom} sont prévenus ({prevenus})."
+        messages.success(self.request, texte)
         return response
 
     def get_success_url(self):
@@ -210,11 +231,27 @@ class ItemDetail(InertiaMixin, DetailView):
             "delete_url": reverse("infrastructures:delete", args=[o.pk]),
             "list_url": reverse("infrastructures:admin") if user.is_staff else reverse("infrastructures:list"),
             "manage": None,
+            "discussion": self.discussion(o, user),
         }
         if user.is_staff:
             form = gestion_form or GestionForm(instance=o)
             props["manage"] = {"form": serialize_form(form), "url": reverse("infrastructures:gerer", args=[o.pk])}
         return props
+
+
+    @staticmethod
+    def discussion(o, user):
+        """Bouton « Discuter dans le groupe » : ouvre (ou crée) la discussion de ce signalement dans le salon du quartier."""
+        if not o.quartier_id or not user.is_authenticated:
+            return None
+        partage = o.messages.filter(type="signalement", quartier=o.quartier).first()
+        return {
+            "district": o.quartier.nom,
+            "allowed": peut_ecrire(user, o.quartier),
+            "share_url": reverse("infrastructures:partager", args=[o.pk]),
+            "replies": partage.reponses.filter(supprime=False).count() if partage else None,
+            "follow_url": reverse("notifications_preferences"),
+        }
 
 
 class ItemManage(LoginRequiredMixin, ItemDetail):
@@ -249,6 +286,19 @@ def supprimer(request, pk):
     o.delete()
     messages.success(request, "Signalement supprimé.")
     return redirect("infrastructures:admin" if request.user.is_staff else "infrastructures:list")
+
+
+@login_required
+@require_POST
+def partager(request, pk):
+    """Envoie le signalement dans le salon de son quartier (une seule fois), puis ouvre la discussion dessus."""
+    o = get_object_or_404(Signalement.objects.select_related("quartier"), pk=pk)
+    if not o.quartier or not peut_ecrire(request.user, o.quartier):
+        raise PermissionDenied
+    message, cree = partager_dans_salon(o, request.user)
+    if cree:
+        messages.success(request, f"Signalement partagé dans le groupe de {o.quartier.nom}. Vos voisins peuvent en discuter.")
+    return redirect(f"{reverse('salon', args=[o.quartier_id])}?msg={message.pk}")
 
 
 @login_required
@@ -298,6 +348,8 @@ class AdminReports(StaffRequiredMixin, InertiaMixin, ListView):
             "teams": [{"value": e.pk, "label": e.nom, "active": e.actifs} for e in teams],
             "teams_url": reverse("infrastructures:equipes"),
             "late_days": Signalement.JOURS_RETARD,
+            # Zones où les problèmes reviennent (6 derniers mois) : cercles sur la carte.
+            "hotspots": points_noirs("6"),
         }
 
 
@@ -320,6 +372,45 @@ def rapide(request, pk):
     appliquer_gestion(o, avant, request.user)
     messages.success(request, f"« {o.titre} » mis à jour.")
     return redirect(safe_next(request, reverse("infrastructures:admin")))
+
+
+class AdminStatistiques(StaffRequiredMixin, InertiaMixin, ListView):
+    """Statistiques des signalements (frontend/pages/Admin/SignalementsStats.jsx)."""
+
+    component = "Admin/SignalementsStats"
+    model = Signalement
+
+    def get_props(self, context):
+        periode = self.request.GET.get("periode", "30")
+        periode = periode if periode in dict(PERIODES) else "30"
+        return {**statistiques(periode), "period": periode, "urls": {"back": reverse("infrastructures:admin"), "bilan": reverse("infrastructures:bilan")}}
+
+
+class AdminBilan(StaffRequiredMixin, InertiaMixin, ListView):
+    """Bilan citoyen du mois, pour le conseil municipal (frontend/pages/Admin/BilanCitoyen.jsx)."""
+
+    component = "Admin/BilanCitoyen"
+    model = Signalement
+
+    def get_props(self, context):
+        return {**bilan(self.request.GET.get("mois")), "urls": {"export": reverse("infrastructures:bilan_csv"), "stats": reverse("infrastructures:statistiques")}}
+
+
+@login_required
+def bilan_csv(request):
+    if not request.user.is_staff:
+        raise PermissionDenied
+    import csv
+
+    from django.http import HttpResponse
+
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="bilan-citoyen.csv"'
+    response.write("﻿")  # Excel reconnaît l'UTF-8 (accents)
+    writer = csv.writer(response, delimiter=";")
+    for row in bilan_csv_rows():
+        writer.writerow([str(v).replace(".", ",") if isinstance(v, float) else v for v in row])
+    return response
 
 
 def equipe_payload(e):

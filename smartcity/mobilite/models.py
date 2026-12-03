@@ -1,5 +1,17 @@
+import secrets
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+
+
+CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sans O/0 ni I/1 : lisible si on le tape à la main
+
+
+def nouveau_code():
+    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(8))
 
 
 class Station(models.Model):
@@ -19,10 +31,9 @@ class Station(models.Model):
     SEUIL_BAS = 3  # « bientôt vide » à partir de ce nombre d'unités disponibles ou moins
 
     def reservations_a_venir(self):
-        from django.db.models import Q
-        from django.utils import timezone
-
-        return Reservation.objects.filter(Q(depart=self) | Q(arrivee=self), statut="confirmee", date_depart__gte=timezone.now())
+        """Réservations confirmées à venir et trajets en cours qui passent par cette station."""
+        actives = Q(statut="confirmee", date_depart__gte=timezone.now()) | Q(statut="en_cours")
+        return Reservation.objects.filter(Q(depart=self) | Q(arrivee=self)).filter(actives)
 
 
 class Transport(models.Model):
@@ -67,7 +78,11 @@ class Transport(models.Model):
 class Reservation(models.Model):
     """Une balade : d'une station de départ vers une autre station, avec un transport de la station de départ."""
 
-    STATUTS = [("confirmee", "Confirmée"), ("annulee", "Annulée")]
+    STATUTS = [("confirmee", "Confirmée"), ("en_cours", "En cours"), ("terminee", "Terminée"), ("annulee", "Annulée")]
+    # Créneau pendant lequel le QR du citoyen déverrouille le véhicule à la borne de départ.
+    AVANCE = timedelta(minutes=30)
+    RETARD = timedelta(minutes=30)
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reservations")
     depart = models.ForeignKey(Station, on_delete=models.CASCADE, related_name="departs")
     arrivee = models.ForeignKey(Station, on_delete=models.CASCADE, related_name="arrivees")
@@ -76,10 +91,48 @@ class Reservation(models.Model):
     nombre = models.PositiveIntegerField(default=1)
     statut = models.CharField(max_length=20, choices=STATUTS, default="confirmee")
     motif_annulation = models.TextField("Motif de l'annulation", blank=True)  # renseigné quand l'administration annule
+    code = models.CharField(max_length=8, unique=True, default=nouveau_code, editable=False)  # contenu du QR du citoyen
+    debut = models.DateTimeField("Début du trajet", null=True, blank=True)  # QR scanné par la borne de départ
+    fin = models.DateTimeField("Fin du trajet", null=True, blank=True)  # « Terminer mon trajet » dans l'app
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-date_depart"]
+
+    def ouverture(self):
+        return self.date_depart - self.AVANCE
+
+    def fermeture(self):
+        return self.date_depart + self.RETARD
+
+    def demarrer(self):
+        self.statut, self.debut = "en_cours", timezone.now()
+        self.save()
+
+    def terminer(self, en_panne=0):
+        """Clôt le trajet et range les véhicules à la station d'arrivée ; ceux en panne y passent en maintenance.
+        À appeler dans une transaction."""
+        self.statut, self.fin = "terminee", timezone.now()
+        self.save()
+        type_ = self.transport.type
+        dispo = self.nombre - en_panne
+        stock = Transport.stock().select_for_update().filter(station=self.arrivee_id, type=type_).first()
+        if stock:
+            Transport.objects.filter(pk=stock.pk).update(unites_disponibles=models.F("unites_disponibles") + dispo, en_maintenance=models.F("en_maintenance") + en_panne)
+        else:
+            Transport.objects.create(station=self.arrivee, type=type_, unites_disponibles=dispo, en_maintenance=en_panne, statut="approuve")
+
+    def duree_minutes(self):
+        if self.debut and self.fin:
+            return max(1, round((self.fin - self.debut).total_seconds() / 60))
+        return None
+
+    def stock_actuel(self):
+        """Ligne de stock actuelle de ce type dans la station (l'originale a pu être fusionnée ou retirée)."""
+        t = self.transport
+        if t.statut == "approuve" and not t.fusionne:
+            return t
+        return Transport.stock().filter(station=t.station_id, type=t.type).first()
 
     def annuler(self, motif=""):
         """Annule et remet les unités dans le stock de la station de départ. À appeler dans une transaction."""
@@ -88,12 +141,118 @@ class Reservation(models.Model):
         self.statut = "annulee"
         self.motif_annulation = motif
         self.save()
-        t = self.transport
-        # La ligne d'origine a pu être fusionnée ou retirée : on rend les unités au stock actuel de ce type.
-        stock = t if t.statut == "approuve" and not t.fusionne else Transport.stock().filter(station=t.station_id, type=t.type).first()
+        stock = self.stock_actuel()
         if stock:
             Transport.objects.filter(pk=stock.pk).update(unites_disponibles=models.F("unites_disponibles") + self.nombre)
         return True
 
     def __str__(self):
         return f"{self.user} : {self.depart} → {self.arrivee} ({self.date_depart:%d/%m/%Y %H:%M})"
+
+
+class Alerte(models.Model):
+    """Problème de circulation temporaire (bouchon, accident…) signalé par un citoyen ou la ville : à éviter maintenant.
+
+    Différent d'un Signalement d'infrastructure, qui est un problème durable à réparer par une équipe.
+    """
+
+    TYPES = [("bouchon", "Embouteillage"), ("accident", "Accident"), ("travaux", "Route fermée / travaux"), ("piste", "Piste cyclable bloquée")]
+    NIVEAUX = [("ralenti", "Ralenti"), ("bloque", "Bloqué")]  # utilisé pour l'embouteillage
+    # Véhicules gênés : un bouchon bloque le bus mais pas le vélo, une piste bloquée gêne le vélo mais pas le bus.
+    GENE = {"bouchon": ["bus", "scooter"], "accident": ["velo", "trottinette", "scooter", "bus"], "travaux": ["bus", "scooter"], "piste": ["velo", "trottinette"]}
+    RETARD = {"bouchon": {"ralenti": 5, "bloque": 15}, "accident": 10, "travaux": 10, "piste": 5}  # minutes en plus
+    RAYON = {"bouchon": 300, "accident": 200, "travaux": 250, "piste": 150}  # mètres
+    DUREE = {"bouchon": 45, "accident": 60, "travaux": 360, "piste": 60}  # minutes avant disparition sans confirmation
+    PROLONGATION = timedelta(minutes=30)  # chaque « toujours là »
+    VOTES_FIN = 2  # « c'est fini » nécessaires pour la retirer
+
+    type = models.CharField(max_length=12, choices=TYPES)
+    niveau = models.CharField(max_length=10, choices=NIVEAUX, default="bloque")
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    rayon = models.PositiveIntegerField("Rayon (m)")
+    auteur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="alertes")
+    par_admin = models.BooleanField(default=False)
+    active = models.BooleanField(default=True)
+    expire_le = models.DateTimeField()
+    confirmee_par = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="alertes_confirmees")
+    finie_par = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="alertes_finies")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @classmethod
+    def actives(cls):
+        return cls.objects.filter(active=True, expire_le__gt=timezone.now())
+
+    def retard(self, mode):
+        if mode not in self.GENE[self.type]:
+            return 0
+        r = self.RETARD[self.type]
+        return r[self.niveau] if isinstance(r, dict) else r
+
+    def confirmer(self, user):
+        self.finie_par.remove(user)
+        self.confirmee_par.add(user)
+        self.expire_le = max(self.expire_le, timezone.now() + self.PROLONGATION)
+        self.save(update_fields=["expire_le"])
+
+    def voter_fin(self, user):
+        """« C'est fini » : l'auteur ou deux citoyens suffisent à retirer l'alerte."""
+        self.confirmee_par.remove(user)
+        self.finie_par.add(user)
+        if user == self.auteur or self.finie_par.count() >= self.VOTES_FIN:
+            self.active = False
+            self.save(update_fields=["active"])
+
+    def __str__(self):
+        return f"{self.get_type_display()} ({self.latitude:.4f}, {self.longitude:.4f})"
+
+
+class Panne(models.Model):
+    """Problème signalé par le citoyen en terminant son trajet : le véhicule reste en maintenance jusqu'à réparation."""
+
+    PROBLEMES = [("frein", "Frein"), ("pneu", "Pneu"), ("chaine", "Chaîne"), ("batterie", "Batterie"), ("eclairage", "Éclairage"), ("autre", "Autre")]
+    # Le bus est conduit par la ville : le citoyen ne signale que les véhicules qu'il conduit lui-même.
+    PAR_TYPE = {
+        "velo": ["frein", "pneu", "chaine", "eclairage", "autre"],
+        "trottinette": ["frein", "pneu", "batterie", "eclairage", "autre"],
+        "scooter": ["frein", "pneu", "batterie", "eclairage", "autre"],
+    }
+    STATUTS = [("a_reparer", "À réparer"), ("reparee", "Réparée")]
+
+    reservation = models.OneToOneField(Reservation, on_delete=models.CASCADE, related_name="panne")
+    station = models.ForeignKey(Station, on_delete=models.CASCADE, related_name="pannes")  # où le véhicule a été garé
+    type = models.CharField(max_length=20, choices=Transport.TYPES)
+    problemes = models.JSONField(default=list)
+    commentaire = models.CharField(max_length=300, blank=True)
+    statut = models.CharField(max_length=12, choices=STATUTS, default="a_reparer")
+    created_at = models.DateTimeField(auto_now_add=True)
+    reparee_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @classmethod
+    def options(cls, type_):
+        labels = dict(cls.PROBLEMES)
+        return [{"value": p, "label": labels[p]} for p in cls.PAR_TYPE.get(type_, [])]
+
+    def libelles(self):
+        labels = dict(self.PROBLEMES)
+        return [labels.get(p, p) for p in self.problemes]
+
+    def reparer(self):
+        """Le véhicule réparé redevient réservable. À appeler dans une transaction."""
+        stock = Transport.stock().select_for_update().filter(station=self.station_id, type=self.type).first()
+        # L'admin a pu remettre l'unité en stock à la main entre-temps : on ne descend pas sous zéro.
+        if stock and stock.en_maintenance > 0:
+            stock.en_maintenance -= 1
+            stock.unites_disponibles += 1
+            stock.save()
+        self.statut, self.reparee_le = "reparee", timezone.now()
+        self.save()
+
+    def __str__(self):
+        return f"{self.get_type_display()} · {self.station} : {', '.join(self.libelles())}"

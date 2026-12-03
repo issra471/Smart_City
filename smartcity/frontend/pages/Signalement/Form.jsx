@@ -42,7 +42,7 @@ function Err({ list }) {
   ));
 }
 
-export default function SignalementForm({ form, categories, nearby, editing, current_photo, action, cancel_url }) {
+export default function SignalementForm({ form, categories, nearby, my_districts, editing, current_photo, action, cancel_url }) {
   const init = Object.fromEntries(form.fields.map((f) => [f.name, f.value]));
   const serverErrors = Object.fromEntries(form.fields.map((f) => [f.name, f.errors]));
   const [step, setStep] = useState(0);
@@ -177,7 +177,7 @@ export default function SignalementForm({ form, categories, nearby, editing, cur
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
             <div className="overflow-hidden rounded-[1.75rem] border border-line bg-paper p-2">
               <Suspense fallback={<div className="h-[24rem] animate-pulse rounded-[1.4rem] bg-pale sm:h-[32rem]" />}>
-                <ReportMap reports={nearby} pick={{ pos, onPick: pick }} className="h-[24rem] rounded-[1.4rem] sm:h-[32rem]" />
+                <ReportMap reports={nearby} pick={{ pos, onPick: pick }} districts={my_districts} className="h-[24rem] rounded-[1.4rem] sm:h-[32rem]" />
               </Suspense>
             </div>
 

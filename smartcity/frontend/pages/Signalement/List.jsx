@@ -63,8 +63,8 @@ function ReportCard({ r, selected, onSelect }) {
   );
 }
 
-export default function SignalementList({ reports, categories, statuses, create_url, manage_url }) {
-  const { auth } = usePage().props;
+export default function SignalementList({ reports, categories, statuses, create_url, manage_url, my_districts = [] }) {
+  const { auth, urls } = usePage().props;
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
   const [mineOnly, setMineOnly] = useState(false);
@@ -160,8 +160,23 @@ export default function SignalementList({ reports, categories, statuses, create_
             <div className="lg:sticky lg:top-6">
               <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-paper p-2">
                 <Suspense fallback={<div className="h-[22rem] animate-pulse rounded-[1.4rem] bg-pale sm:h-[34rem]" />}>
-                  <ReportMap reports={shown} selectedId={selected} onSelect={setSelected} className="h-[22rem] rounded-[1.4rem] sm:h-[34rem]" />
+                  <ReportMap reports={shown} selectedId={selected} onSelect={setSelected} districts={my_districts} className="h-[22rem] rounded-[1.4rem] sm:h-[34rem]" />
                 </Suspense>
+                {auth.user && !auth.user.is_staff && (
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pt-3 pb-1 text-xs text-muted">
+                    <span className="inline-block size-3 rounded-full border-2 border-dashed border-deep bg-lime/30" />
+                    {my_districts.length ? (
+                      <>
+                        Mon quartier : <b className="text-ink">{my_districts.map((d) => d.name).join(", ")}</b>
+                      </>
+                    ) : (
+                      "Aucun quartier suivi"
+                    )}
+                    <Link href={urls.notifications_preferences} className="font-semibold text-green hover:underline">
+                      {my_districts.length ? "Changer" : "Choisir mon quartier"}
+                    </Link>
+                  </p>
+                )}
                 {sel && (
                   <div className="absolute inset-x-5 bottom-5 z-[500] flex items-center gap-3 rounded-2xl bg-paper/95 p-3 shadow-xl backdrop-blur">
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl text-paper" style={{ background: REPORT_COLORS[sel.status] }}>

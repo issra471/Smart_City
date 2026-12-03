@@ -6,17 +6,23 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowUpRight,
+  Bell,
   Bike,
   Building2,
   CalendarCheck,
   CalendarHeart,
+  ChartColumn,
   HandHeart,
   HardHat,
   Inbox,
   LayoutDashboard,
+  Landmark,
   LayoutGrid,
+  Leaf,
   LogOut,
+  MapPinned,
   Menu,
+  MessagesSquare,
   PawPrint,
   ShieldCheck,
   ShoppingBasket,
@@ -27,11 +33,12 @@ import {
   X,
 } from "lucide-react";
 import LogoMark from "../components/LogoMark";
+import NotificationBell from "../components/NotificationBell";
 import Toasts from "../components/Toasts";
 import { Avatar, cn, ease } from "../lib/ui";
 
 function useNav(admin) {
-  const { auth, urls } = usePage().props;
+  const { auth, urls, chat_unread } = usePage().props;
   if (admin)
     return [
       {
@@ -41,12 +48,18 @@ function useNav(admin) {
           { label: "Utilisateurs", href: urls.admin_users, icon: Users },
           { label: "Modules", href: urls.admin_modules, icon: LayoutGrid },
           { label: "Signalements", href: urls.admin_reports, icon: TriangleAlert, exact: true },
+          { label: "Stats signalements", href: urls.admin_reports_stats, icon: ChartColumn },
+          { label: "Bilan citoyen", href: urls.admin_reports_bilan, icon: Landmark },
           { label: "Équipes", href: urls.admin_teams, icon: HardHat },
+          { label: "Quartiers", href: urls.admin_quartiers, icon: MapPinned },
+          { label: "Salons", href: urls.salons, icon: MessagesSquare, also: "/quartiers/", not: "/quartiers/gestion/" },
           { label: "Animaux", href: urls.admin_animals, icon: PawPrint, exact: true },
           { label: "Partenaires", href: urls.admin_partners, icon: HandHeart },
           { label: "Événements", href: urls.admin_events, icon: CalendarHeart },
           { label: "Marché local", href: urls.admin_marketplace, icon: ShoppingBasket },
           { label: "Mobilité", href: urls.admin_mobilite, icon: Bike, exact: true, also: "/mobilite/gestion/stations/" },
+          { label: "Statistiques", href: urls.admin_mobilite_stats, icon: ChartColumn },
+          { label: "Bilan écologique", href: urls.admin_bilan, icon: Leaf },
           { label: "Réservations", href: urls.admin_bookings, icon: CalendarCheck },
           { label: "Propositions", href: urls.admin_transports, icon: Inbox },
         ],
@@ -69,6 +82,7 @@ function useNav(admin) {
         { label: "Événements", href: urls.evenements, icon: CalendarHeart },
         { label: "Animaux", href: urls.animaux, icon: PawPrint },
         { label: "Marché local", href: urls.marketplace, icon: ShoppingBasket, not: urls.marketplace_panier },
+        ...(auth.user && !auth.user.is_staff ? [{ label: "Mon quartier", href: urls.salons, icon: MessagesSquare, also: "/quartiers/", badge: chat_unread }] : []),
       ],
     },
     {
@@ -76,6 +90,7 @@ function useNav(admin) {
       items: [
         ...(auth.user?.is_staff ? [] : [{ label: "Mes réservations", href: urls.reservations, icon: CalendarCheck }]),
         ...(auth.user?.is_staff ? [] : [{ label: "Mon panier", href: urls.marketplace_panier, icon: ShoppingCart, badge: auth.user?.panier_count || 0 }]),
+        ...(auth.user && !auth.user.is_staff ? [{ label: "Notifications", href: urls.notifications, icon: Bell }] : []),
         { label: "Mon profil", href: urls.profile, icon: UserRound, also: urls.password_change },
         ...(auth.user?.is_staff ? [{ label: "Administration", href: urls.admin_dashboard, icon: ShieldCheck }] : []),
         { label: "La ville en 3D", href: urls.home, icon: Building2, exact: true },
@@ -122,7 +137,7 @@ function NavContent({ admin, onNavigate }) {
                     <it.icon className="relative size-[18px] shrink-0" />
                     <span className="relative flex-1">{it.label}</span>
                     {it.badge > 0 && (
-                      <span className={cn("relative rounded-full px-2 py-0.5 text-[11px] font-bold", on ? "bg-deep text-lime" : "bg-lime text-deep")}>
+                      <span className={cn("relative rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums", on ? "bg-deep text-lime" : "bg-lime text-deep")}>
                         {it.badge}
                       </span>
                     )}
@@ -181,7 +196,7 @@ export default function AppShell({ children, admin = false }) {
   return (
     <div className="min-h-screen bg-cream">
       {/* Menu latéral (ordinateur) */}
-      <aside className="grain fixed inset-y-3 left-3 z-40 hidden w-[17rem] overflow-hidden rounded-[2rem] bg-deep p-4 text-paper lg:block">
+      <aside className="grain fixed inset-y-3 left-3 z-40 hidden w-[17rem] overflow-hidden rounded-[2rem] bg-deep p-4 text-paper lg:block print:hidden!">
         <div aria-hidden="true" className="absolute -top-24 -right-24 size-64 rounded-full bg-green/40 blur-3xl" />
         <div className="relative h-full">
           <NavContent admin={admin} />
@@ -189,7 +204,7 @@ export default function AppShell({ children, admin = false }) {
       </aside>
 
       {/* Barre du haut (mobile) */}
-      <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-line/70 bg-cream/85 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-line/70 bg-cream/85 px-4 py-3 backdrop-blur-xl lg:hidden print:hidden">
         <Link href={props.urls.home} className="group flex items-center gap-2.5">
           <LogoMark />
           <b className="font-semibold tracking-tight">Smart City</b>
@@ -221,11 +236,17 @@ export default function AppShell({ children, admin = false }) {
       </AnimatePresence>
 
       {/* Contenu : chaque changement de page glisse en douceur */}
-      <div className="lg:pl-[18.5rem]">
-        <motion.main key={url.split("?")[0]} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} className="mx-auto max-w-6xl px-4 pt-24 pb-20 sm:px-8 lg:pt-10">
+      <div className="lg:pl-[18.5rem] print:pl-0!">
+        <motion.main key={url.split("?")[0]} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} className="mx-auto max-w-6xl px-4 pt-24 pb-20 sm:px-8 lg:pt-10 print:max-w-none print:p-0!">
           {children}
         </motion.main>
       </div>
+      {/* Cloche du citoyen : dans la barre du haut (mobile), dans le coin du menu (ordinateur). Une seule instance. */}
+      {props.auth.user && !props.auth.user.is_staff && (
+        <div className="fixed top-3 right-[4.25rem] z-[45] lg:top-6 lg:right-auto lg:left-[14.75rem] print:hidden">
+          <NotificationBell />
+        </div>
+      )}
       <Toasts />
     </div>
   );

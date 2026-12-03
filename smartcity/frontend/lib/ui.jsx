@@ -1,4 +1,5 @@
 // Composants et outils partagés par toutes les pages de l'application.
+import { useEffect, useState } from "react";
 import { Link } from "@inertiajs/react";
 import { Apple, Armchair, ArrowRight, Bike, Binoculars, Bird, Briefcase, Bus, CalendarHeart, Cat, CircleHelp, Construction, Dog, Droplets, Dumbbell, Footprints, HeartOff, HeartPulse, Leaf, Lightbulb, Moped, Palette, PawPrint, Scooter, Shirt, ShoppingBasket, Siren, Sparkles, Squirrel, Store, Trash2, TriangleAlert, Turtle, Wrench } from "lucide-react";
 
@@ -70,6 +71,20 @@ export function fmtRelative(iso) {
   return "";
 }
 
+/** Chrono qui défile depuis `since` : « 4:07 », « 1:02:15 ». */
+export function Elapsed({ since, className }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const s = Math.max(0, Math.floor((now - new Date(since)) / 1000));
+  const pad = (n) => String(n).padStart(2, "0");
+  const h = Math.floor(s / 3600);
+  const text = h ? `${h}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  return <span className={cn("tabular-nums", className)}>{text}</span>;
+}
+
 /* ----------------------------- Boutons ----------------------------- */
 
 const BTN = {
@@ -113,7 +128,7 @@ const TONES = {
   muted: "bg-ink/5 text-muted",
   paper: "bg-paper/90 text-ink backdrop-blur",
 };
-export const STATUS_TONE = { ouvert: "coral", en_cours: "amber", resolu: "green", confirmee: "green", annulee: "muted", en_attente: "amber", approuve: "green", refuse: "coral", rejete: "muted", retire: "muted", avenir: "green", passe: "muted", disponible: "green", vendu: "muted" };
+export const STATUS_TONE = { ouvert: "coral", en_cours: "amber", resolu: "green", confirmee: "green", annulee: "muted", en_attente: "amber", approuve: "green", refuse: "coral", rejete: "muted", retire: "muted", avenir: "green", passe: "muted", disponible: "green", vendu: "muted", terminee: "lime" };
 
 export function Badge({ tone = "green", dot, className, children }) {
   return (

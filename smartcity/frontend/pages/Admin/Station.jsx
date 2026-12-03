@@ -1,8 +1,10 @@
 // Gestion d'une station : stock par type (disponibles, maintenance), retrait d'un type, réservations à venir.
 import { useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
-import { ArrowLeft, Bike, CalendarCheck, Inbox, LoaderCircle, MapPin, Minus, Pencil, Plus, Trash2, Wrench } from "lucide-react";
+import { ArrowLeft, Bike, CalendarCheck, Inbox, LoaderCircle, MapPin, Minus, Pencil, Plus, ScanLine, Trash2, Wrench } from "lucide-react";
 import CancelWithReason from "../../components/CancelWithReason";
+import FinishTrip from "../../components/FinishTrip";
+import PanneList from "../../components/PanneList";
 import StationMap from "../../components/StationMap";
 import { adminLayout } from "../../layouts/AppShell";
 import { Badge, Btn, Card, STATION_ICONS, cn, fmtDateTime } from "../../lib/ui";
@@ -77,7 +79,7 @@ function StockRow({ t }) {
   );
 }
 
-export default function AdminStation({ station: s, stock, missing_types, add_url, upcoming, upcoming_count, pending, urls }) {
+export default function AdminStation({ station: s, stock, missing_types, add_url, upcoming, upcoming_count, pending, pannes, urls }) {
   const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const remove = () => router.post(s.delete_url, {}, { onStart: () => setDeleting(true), onFinish: () => (setDeleting(false), setConfirm(false)) });
@@ -107,6 +109,9 @@ export default function AdminStation({ station: s, stock, missing_types, add_url
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Btn href={s.borne_url} variant="dark" icon={ScanLine}>
+            Ouvrir la borne
+          </Btn>
           <Btn href={s.edit_url} variant="ghost" icon={Pencil}>
             Modifier / déplacer
           </Btn>
@@ -164,14 +169,15 @@ export default function AdminStation({ station: s, stock, missing_types, add_url
                 {upcoming.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-pale p-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">
+                      <p className="flex items-center gap-2 truncate text-sm font-semibold">
                         {r.from} → {r.to}
+                        {r.ongoing && <Badge tone="lime" dot>En route</Badge>}
                       </p>
                       <p className="truncate text-xs text-muted">
                         {r.user} · {r.units} {r.type_label.toLowerCase()} · {fmtDateTime(r.date)}
                       </p>
                     </div>
-                    <CancelWithReason url={r.cancel_url} />
+                    {r.ongoing ? <FinishTrip r={r} /> : <CancelWithReason url={r.cancel_url} />}
                   </li>
                 ))}
               </ul>
@@ -183,6 +189,14 @@ export default function AdminStation({ station: s, stock, missing_types, add_url
           <Card className="overflow-hidden p-2">
             <StationMap stations={[s]} className="h-64 rounded-[1.4rem]" />
           </Card>
+          {pannes.length > 0 && (
+            <Card className="border-coral/30 p-6">
+              <h2 className="mb-3 flex items-center gap-2 font-serif text-xl">
+                <Wrench className="size-5 text-[#b4532f]" /> À réparer ({pannes.length})
+              </h2>
+              <PanneList pannes={pannes} />
+            </Card>
+          )}
           {pending.length > 0 && (
             <Card className="p-6">
               <h2 className="flex items-center gap-2 font-serif text-xl">
