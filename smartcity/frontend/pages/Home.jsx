@@ -380,6 +380,23 @@ function Pulse({ stats }) {
             </Reveal>
           ))}
         </div>
+
+        {/* Compteur dynamique d'impact des événements */}
+        <Reveal delay={0.2} className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border border-lime/25 bg-white/[0.06] px-7 py-5 backdrop-blur">
+          <p className="font-serif text-xl font-medium text-paper sm:text-2xl">
+            <span className="text-lime">Ensemble,</span> nous avons collecté{" "}
+            <span className="text-lime">
+              {stats.impact_dechets_kg >= 1000
+                ? `${(stats.impact_dechets_kg / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} tonne${stats.impact_dechets_kg >= 2000 ? "s" : ""}`
+                : `${Number(stats.impact_dechets_kg || 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} kg`}
+            </span>{" "}
+            de déchets !
+          </p>
+          <div className="flex flex-wrap items-center gap-5 text-sm text-paper/75">
+            <span><strong className="text-lime">{stats.impact_arbres || 0}</strong> arbres plantés</span>
+            <span><strong className="text-lime">{stats.impact_personnes || 0}</strong> personnes sensibilisées</span>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

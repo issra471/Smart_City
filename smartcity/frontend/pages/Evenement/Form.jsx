@@ -47,6 +47,12 @@ export default function EvenementForm({ form, categories, editing, current_image
   const [pos, setPos] = useState(init.latitude && init.longitude ? { lat: Number(init.latitude), lng: Number(init.longitude) } : null);
   const [date, setDate] = useState(toLocal(init.date) || "");
   const [dateFin, setDateFin] = useState(toLocal(init.date_fin) || "");
+  const [dateRepli, setDateRepli] = useState(toLocal(init.date_repli) || "");
+  const [capacite, setCapacite] = useState(init.capacite ?? "");
+  const [materielFourni, setMaterielFourni] = useState(init.materiel_fourni || "");
+  const [materielAApporter, setMaterielAApporter] = useState(init.materiel_a_apporter || "");
+  const [famille, setFamille] = useState(Boolean(init.famille_enfants_bienvenus));
+  const [pmr, setPmr] = useState(Boolean(init.accessible_pmr));
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -91,7 +97,12 @@ export default function EvenementForm({ form, categories, editing, current_image
       categorie, titre, description, lieu, adresse,
       latitude: pos ? pos.lat.toFixed(6) : "",
       longitude: pos ? pos.lng.toFixed(6) : "",
-      date, date_fin: dateFin,
+      date, date_fin: dateFin, date_repli: dateRepli,
+      capacite: capacite === "" ? "" : String(capacite),
+      materiel_fourni: materielFourni,
+      materiel_a_apporter: materielAApporter,
+      famille_enfants_bienvenus: famille ? "on" : "",
+      accessible_pmr: pmr ? "on" : "",
     };
     if (image) data.image = image;
     router.post(action, data, { forceFormData: true, preserveScroll: true, preserveState: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
@@ -173,6 +184,78 @@ export default function EvenementForm({ form, categories, editing, current_image
                 Date de fin <span className="text-xs font-normal text-muted">(facultatif)</span>
                 <input type="datetime-local" value={dateFin} onChange={(e) => (setDateFin(e.target.value), touch("date_fin"))} className={INPUT} />
                 <Err list={errors.date_fin} />
+              </label>
+            </div>
+
+            {/* Capacité + Date de repli */}
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block text-sm font-semibold">
+                Capacité maximale <span className="text-xs font-normal text-muted">(facultatif)</span>
+                <input
+                  type="number"
+                  min={1}
+                  value={capacite}
+                  onChange={(e) => (setCapacite(e.target.value), touch("capacite"))}
+                  placeholder="Illimitée si vide"
+                  className={cn(INPUT, errors.capacite?.length && "border-coral")}
+                />
+                <Err list={errors.capacite} />
+              </label>
+              <label className="block text-sm font-semibold">
+                Date de repli météo <span className="text-xs font-normal text-muted">(facultatif)</span>
+                <input
+                  type="datetime-local"
+                  value={dateRepli}
+                  onChange={(e) => (setDateRepli(e.target.value), touch("date_repli"))}
+                  className={cn(INPUT, errors.date_repli?.length && "border-coral")}
+                />
+                <Err list={errors.date_repli} />
+              </label>
+            </div>
+
+            {/* Matériel */}
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block text-sm font-semibold">
+                Matériel fourni par l'organisateur
+                <textarea
+                  rows={2}
+                  value={materielFourni}
+                  onChange={(e) => (setMaterielFourni(e.target.value), touch("materiel_fourni"))}
+                  placeholder="Ex. Gants, sacs poubelle, gilets…"
+                  className={cn(INPUT, "resize-y")}
+                />
+              </label>
+              <label className="block text-sm font-semibold">
+                Matériel à apporter
+                <textarea
+                  rows={2}
+                  value={materielAApporter}
+                  onChange={(e) => (setMaterielAApporter(e.target.value), touch("materiel_a_apporter"))}
+                  placeholder="Ex. Bouteille d'eau, chaussures fermées…"
+                  className={cn(INPUT, "resize-y")}
+                />
+              </label>
+            </div>
+
+            {/* Public et accessibilité */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-pale/60 px-4 py-3 text-sm font-semibold transition hover:border-green/50">
+                <input
+                  type="checkbox"
+                  checked={famille}
+                  onChange={(e) => (setFamille(e.target.checked), touch("famille_enfants_bienvenus"))}
+                  className="size-4 accent-green"
+                />
+                Famille / enfants bienvenus
+              </label>
+              <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-pale/60 px-4 py-3 text-sm font-semibold transition hover:border-green/50">
+                <input
+                  type="checkbox"
+                  checked={pmr}
+                  onChange={(e) => (setPmr(e.target.checked), touch("accessible_pmr"))}
+                  className="size-4 accent-green"
+                />
+                Accessible PMR
               </label>
             </div>
 

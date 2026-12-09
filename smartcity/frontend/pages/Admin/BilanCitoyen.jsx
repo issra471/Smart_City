@@ -2,6 +2,7 @@
 import { Head, Link, router } from "@inertiajs/react";
 import { ArrowDownRight, ArrowUpRight, ChartColumn, CircleCheck, Download, HardHat, Landmark, MessagesSquare, Printer, Timer, TriangleAlert, Users, Vote } from "lucide-react";
 import { GroupedBars, HBar } from "../../components/Charts";
+import AnimauxBadgesSection from "../../components/AnimauxBadgesSection";
 import { adminLayout } from "../../layouts/AppShell";
 import { Btn, Card, REPORT_ICONS, cn } from "../../lib/ui";
 
@@ -39,7 +40,7 @@ function Hero({ icon: Icon, value, unit, label, change }) {
   );
 }
 
-export default function BilanCitoyen({ month, month_label, months, totals, changes, series, categories, fastest_team, most_active, urls }) {
+export default function BilanCitoyen({ month, month_label, months, totals, changes, series, categories, fastest_team, most_active, animaux_bilan, urls }) {
   const setMonth = (m) => router.get(window.location.pathname, { mois: m }, { preserveScroll: true, preserveState: true, replace: true });
   const maxCat = Math.max(1, ...categories.map((c) => c.count));
   const moisNom = month_label.split(" ")[0].toLowerCase();
@@ -160,6 +161,8 @@ export default function BilanCitoyen({ month, month_label, months, totals, chang
           .
         </p>
       </section>
+
+      {animaux_bilan && <AnimauxBadgesSection bilan={animaux_bilan} />}
     </>
   );
 }

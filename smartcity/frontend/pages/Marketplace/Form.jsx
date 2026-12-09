@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
-import { AlertCircle, ArrowLeft, ImagePlus, LoaderCircle, ShoppingBasket, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, ImagePlus, Leaf, LoaderCircle, ShoppingBasket, X } from "lucide-react";
 import { appLayout } from "../../layouts/AppShell";
 import { Btn, Card, MARKET_ICONS, cn } from "../../lib/ui";
 
@@ -24,6 +24,7 @@ export default function MarketplaceForm({ form, categories, unites, editing, cur
   const [prix, setPrix] = useState(init.prix ?? "");
   const [quantite, setQuantite] = useState(init.quantite ?? "1");
   const [unite, setUnite] = useState(init.unite || "piece");
+  const [estBio, setEstBio] = useState(Boolean(init.est_bio));
   const [telephone, setTelephone] = useState(init.telephone ?? "");
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -93,7 +94,7 @@ export default function MarketplaceForm({ form, categories, unites, editing, cur
   function submit(e) {
     e.preventDefault();
     setCharHints({});
-    const data = { categorie, titre, description, prix, quantite, unite, telephone };
+    const data = { categorie, titre, description, prix, quantite, unite, est_bio: estBio ? "on" : "", telephone };
     if (image) data.image = image;
     router.post(action, data, {
       forceFormData: true,
@@ -213,6 +214,21 @@ export default function MarketplaceForm({ form, categories, unites, editing, cur
                 <Err list={errors.unite} />
               </label>
             </div>
+
+            {/* Produit bio */}
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-pale/60 px-4 py-3.5 transition hover:border-green/50">
+              <input
+                type="checkbox"
+                checked={estBio}
+                onChange={(e) => (setEstBio(e.target.checked), touch("est_bio"))}
+                className="size-4 accent-green"
+              />
+              <Leaf className="size-4 shrink-0 text-green" />
+              <span className="text-sm font-semibold text-ink">
+                Produit bio
+                <span className="ml-2 text-xs font-normal text-muted">(issu de l'agriculture biologique ou écologique)</span>
+              </span>
+            </label>
 
             {/* Image */}
             <div>

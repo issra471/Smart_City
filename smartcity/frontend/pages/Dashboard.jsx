@@ -3,6 +3,7 @@ import { Head, Link, usePage } from "@inertiajs/react";
 import { motion } from "motion/react";
 import { ArrowUpRight, Bike, Building2, CalendarCheck, CalendarHeart, PawPrint, Plus, ShoppingBasket, Sparkles, Store, TriangleAlert } from "lucide-react";
 import { appLayout } from "../layouts/AppShell";
+import AnimauxBadgesSection from "../components/AnimauxBadgesSection";
 import { Btn, Card, MODULES, STATION_ICONS, STATUS_TONE, cn, ease, fmtDateTime, fmtDay, fmtMonth, fmtRelative, fmtTime } from "../lib/ui";
 
 const BAR = { coral: "bg-coral", amber: "bg-[#f4c95d]", green: "bg-green" };
@@ -15,7 +16,7 @@ function Tile({ children, className, delay = 0 }) {
   );
 }
 
-export default function Dashboard({ modules, city, mine, report_status, next_reservation, events }) {
+export default function Dashboard({ modules, city, mine, report_status, next_reservation, events, animaux_bilan }) {
   const { auth, urls } = usePage().props;
   const hour = new Date().getHours();
   const hello = hour < 5 || hour >= 18 ? "Bonsoir" : "Bonjour";
@@ -223,6 +224,8 @@ export default function Dashboard({ modules, city, mine, report_status, next_res
           </div>
         </Tile>
       </div>
+
+      {animaux_bilan && <AnimauxBadgesSection bilan={animaux_bilan} />}
     </>
   );
 }

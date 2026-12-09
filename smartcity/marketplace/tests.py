@@ -4,8 +4,20 @@ from django.contrib.messages import get_messages
 from django.test import TestCase
 from django.urls import reverse
 
+from core.models import Habitant
+
 from .forms import ProduitForm
-from .models import Panier, PanierItem, Produit
+from .models import (
+    AvisVendeur,
+    Commande,
+    Favori,
+    HistoriqueAdminMarketplace,
+    Panier,
+    PanierItem,
+    Produit,
+    SignalementProduit,
+)
+from .services import stats_vendeurs
 
 User = get_user_model()
 
@@ -14,6 +26,8 @@ class MarketplacePanierTests(TestCase):
     def setUp(self):
         self.vendeur = User.objects.create_user(username="vendeur", password="Password123!")
         self.citoyen = User.objects.create_user(username="citoyen", password="Password123!")
+        Habitant.objects.create(user=self.vendeur, accueil_fait=True)
+        Habitant.objects.create(user=self.citoyen, accueil_fait=True)
         self.staff = User.objects.create_user(username="admin", password="Password123!", is_staff=True)
         self.produit = Produit.objects.create(
             vendeur=self.vendeur,
@@ -131,7 +145,7 @@ class MarketplacePanierTests(TestCase):
         self.produit.refresh_from_db()
         self.assertEqual(self.produit.quantite, 0)
         self.assertTrue(self.produit.en_rupture)
-        self.assertEqual(self.produit.statut, "disponible")
+        self.assertEqual(self.produit.statut, "vendu")
         self.assertEqual(PanierItem.objects.filter(panier__citoyen=self.citoyen).count(), 0)
 
         # Produit en rupture de stock ne peut plus être ajouté au panier
@@ -175,3 +189,178 @@ class MarketplacePanierTests(TestCase):
         ]:
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 200, f"Unexpected status {resp.status_code} for {url}")
+
+
+class MarketplaceExtensionsTests(TestCase):
+    def setUp(self):
+        self.vendeur1 = User.objects.create_user(username="vendeur1", password="Password123!")
+        self.vendeur2 = User.objects.create_user(username="vendeur2", password="Password123!")
+        self.acheteur = User.objects.create_user(username="acheteur", password="Password123!")
+        for u in (self.vendeur1, self.vendeur2, self.acheteur):
+            Habitant.objects.create(user=u, accueil_fait=True)
+        self.staff = User.objects.create_user(username="admin_mkt", password="Password123!", is_staff=True)
+        self.p1 = Produit.objects.create(
+            vendeur=self.vendeur1,
+            titre="Miel bio de thym",
+            description="Miel récolté sans traitement.",
+            categorie="alimentaire",
+            prix=Decimal("20.00"),
+            quantite=4,
+            unite="piece",
+            est_bio=True,
+        )
+        self.p2 = Produit.objects.create(
+            vendeur=self.vendeur2,
+            titre="Panier osier",
+            description="Panier artisanal tressé main.",
+            categorie="artisanat",
+            prix=Decimal("15.00"),
+            quantite=3,
+            unite="piece",
+            est_bio=False,
+        )
+
+    def test_multi_vendor_checkout_delivery_and_cancellation_restores_stock(self):
+        self.client.force_login(self.acheteur)
+        self.client.post(reverse("marketplace:add_to_cart", args=[self.p1.pk]), {"quantite": 2})
+        self.client.post(reverse("marketplace:add_to_cart", args=[self.p2.pk]), {"quantite": 3})
+
+        # Livraison sans adresse -> refusé
+        self.client.post(
+            reverse("marketplace:passer_commande"),
+            {"mode_remise": "livraison", "adresse_livraison": ""},
+        )
+        self.assertEqual(Commande.objects.count(), 0)
+
+        # Livraison avec adresse -> 2 commandes (1 par vendeur)
+        self.client.post(
+            reverse("marketplace:passer_commande"),
+            {"mode_remise": "livraison", "adresse_livraison": "12 Rue des Oliviers, Tunis"},
+        )
+        self.assertEqual(Commande.objects.count(), 2)
+        self.p1.refresh_from_db()
+        self.p2.refresh_from_db()
+        self.assertEqual(self.p1.quantite, 2)
+        self.assertEqual(self.p2.quantite, 0)
+        self.assertEqual(self.p2.statut, "vendu")
+
+        cmd_v2 = Commande.objects.get(vendeur=self.vendeur2)
+        self.assertEqual(cmd_v2.mode_remise, "livraison")
+        self.assertEqual(cmd_v2.adresse_livraison, "12 Rue des Oliviers, Tunis")
+
+        # L'acheteur annule la commande chez vendeur2 -> stock restitué et produit redevient disponible
+        self.client.post(reverse("marketplace:annuler_commande", args=[cmd_v2.pk]))
+        cmd_v2.refresh_from_db()
+        self.p2.refresh_from_db()
+        self.assertEqual(cmd_v2.statut, "annulee")
+        self.assertEqual(self.p2.quantite, 3)
+        self.assertEqual(self.p2.statut, "disponible")
+
+    def test_avis_only_on_remise_and_trusted_seller_badge(self):
+        # Créer 5 commandes entre acheteur et vendeur1
+        cmds = []
+        for _ in range(5):
+            cmds.append(
+                Commande.objects.create(
+                    acheteur=self.acheteur,
+                    vendeur=self.vendeur1,
+                    statut="en_attente",
+                    total=Decimal("20.00"),
+                )
+            )
+
+        # Avis refusé tant que statut != remise
+        self.client.force_login(self.acheteur)
+        self.client.post(reverse("marketplace:laisser_avis", args=[cmds[0].pk]), {"note": 5})
+        self.assertEqual(AvisVendeur.objects.count(), 0)
+
+        # Vendeur confirme puis marque remise les 5 commandes
+        self.client.force_login(self.vendeur1)
+        for c in cmds:
+            self.client.post(reverse("marketplace:confirmer_commande", args=[c.pk]))
+            self.client.post(reverse("marketplace:remettre_commande", args=[c.pk]))
+
+        # Acheteur note 5/5 sur les 4 premières, et 4/5 sur la 5e -> badge Vendeur de confiance
+        self.client.force_login(self.acheteur)
+        for c in cmds[:4]:
+            self.client.post(reverse("marketplace:laisser_avis", args=[c.pk]), {"note": 5, "commentaire": "Top"})
+        self.client.post(reverse("marketplace:laisser_avis", args=[cmds[4].pk]), {"note": 4})
+
+        # Doublon refusé
+        self.client.post(reverse("marketplace:laisser_avis", args=[cmds[0].pk]), {"note": 1})
+        self.assertEqual(AvisVendeur.objects.count(), 5)
+
+        st = stats_vendeurs([self.vendeur1.pk])[self.vendeur1.pk]
+        self.assertTrue(st["vendeur_confiance"])
+        self.assertGreaterEqual(st["note_moyenne"], 4.0)
+
+        # Si une nouvelle commande remise reçoit 1 étoile -> moyenne passe sous 4.0 -> badge retiré
+        c6 = Commande.objects.create(acheteur=self.acheteur, vendeur=self.vendeur1, statut="remise", total=Decimal("20.00"))
+        # 5*4 + 4 + 1 = 25 / 6 = 4.16 -> encore 2 notes de 1 pour passer sous 4.0
+        AvisVendeur.objects.create(commande=c6, auteur=self.acheteur, vendeur=self.vendeur1, note=1)
+        c7 = Commande.objects.create(acheteur=self.acheteur, vendeur=self.vendeur1, statut="remise", total=Decimal("20.00"))
+        AvisVendeur.objects.create(commande=c7, auteur=self.acheteur, vendeur=self.vendeur1, note=1)
+        st2 = stats_vendeurs([self.vendeur1.pk])[self.vendeur1.pk]
+        self.assertFalse(st2["vendeur_confiance"])
+
+    def test_favoris_uniqueness_and_retired_hidden(self):
+        self.client.force_login(self.acheteur)
+        self.client.post(reverse("marketplace:toggle_favori", args=[self.p1.pk]))
+        self.assertTrue(Favori.objects.filter(utilisateur=self.acheteur, produit=self.p1).exists())
+
+        # Si p1 est retiré par l'admin, il n'apparaît plus dans Mes favoris
+        self.p1.statut = "retire"
+        self.p1.save()
+        resp = self.client.get(reverse("marketplace:mes_favoris"), HTTP_X_INERTIA="true")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(len(resp.json()["props"]["items"]), 0)
+
+        # Toggle retire le favori s'il est disponible
+        self.client.post(reverse("marketplace:toggle_favori", args=[self.p2.pk]))
+        self.assertEqual(Favori.objects.filter(utilisateur=self.acheteur, produit=self.p2).count(), 1)
+        self.client.post(reverse("marketplace:toggle_favori", args=[self.p2.pk]))
+        self.assertEqual(Favori.objects.filter(utilisateur=self.acheteur, produit=self.p2).count(), 0)
+
+    def test_signalements_admin_history_stats_and_csv(self):
+        # Vendeur ne peut pas signaler son propre produit
+        self.client.force_login(self.vendeur1)
+        self.client.post(reverse("marketplace:signaler_produit", args=[self.p1.pk]), {"motif": "faux_bio"})
+        self.assertEqual(SignalementProduit.objects.count(), 0)
+
+        # Acheteur signale p1 une seule fois
+        self.client.force_login(self.acheteur)
+        self.client.post(
+            reverse("marketplace:signaler_produit", args=[self.p1.pk]),
+            {"motif": "faux_bio", "commentaire": "Pas certifié"},
+        )
+        self.client.post(reverse("marketplace:signaler_produit", args=[self.p1.pk]), {"motif": "prix_abusif"})
+        self.assertEqual(SignalementProduit.objects.count(), 1)
+        sig = SignalementProduit.objects.first()
+
+        # Citoyen bloqué sur les routes admin
+        for admin_url in [
+            reverse("marketplace:admin_signalements"),
+            reverse("marketplace:admin_historique"),
+            reverse("marketplace:admin_stats"),
+            reverse("marketplace:export_produits_csv"),
+            reverse("marketplace:export_commandes_csv"),
+        ]:
+            self.assertEqual(self.client.get(admin_url).status_code, 403)
+
+        # Admin traite le signalement en retirant le produit -> journalisé dans l'historique
+        self.client.force_login(self.staff)
+        self.client.post(
+            reverse("marketplace:traiter_signalement", args=[sig.pk]),
+            {"decision": "retirer", "motif": "Absence de justificatif bio"},
+        )
+        sig.refresh_from_db()
+        self.p1.refresh_from_db()
+        self.assertEqual(sig.statut, "traite")
+        self.assertEqual(self.p1.statut, "retire")
+        self.assertEqual(HistoriqueAdminMarketplace.objects.filter(action="retrait_signalement").count(), 1)
+
+        # Export CSV avec BOM UTF-8
+        csv_resp = self.client.get(reverse("marketplace:export_produits_csv"))
+        self.assertEqual(csv_resp.status_code, 200)
+        content = csv_resp.content.decode("utf-8")
+        self.assertTrue(content.startswith("\ufeffID;Titre;Catégorie"))

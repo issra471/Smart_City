@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, CheckCircle2, Clock3, Edit3, Minus, Package, Phone, Plus, ShoppingCart, Tag, Trash2, Undo2, User, X } from "lucide-react";
+import { ArrowLeft, Award, CheckCircle2, Clock3, Edit3, Flag, Heart, Leaf, Minus, Package, Phone, Plus, ShoppingCart, Star, Tag, Trash2, Undo2, User, X } from "lucide-react";
 import { appLayout } from "../../layouts/AppShell";
-import { Badge, Btn, Card, STATUS_TONE, fmtDate, fmtRelative } from "../../lib/ui";
+import { Badge, Btn, Card, STATUS_TONE, cn, fmtDate, fmtRelative } from "../../lib/ui";
 
 function unitLabel(label, qty = 1) {
   if (!label || label === "Kg") return label || "";
@@ -156,12 +156,103 @@ function AddToCartModal({ product: p, inCartQty, addToCartUrl, panierUrl, onClos
   );
 }
 
+function ReportModal({ motifs, reportUrl, onClose }) {
+  const [motif, setMotif] = useState(motifs?.[0]?.value || "faux_bio");
+  const [commentaire, setCommentaire] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  function submit(e) {
+    e.preventDefault();
+    router.post(
+      reportUrl,
+      { motif, commentaire },
+      {
+        forceFormData: true,
+        preserveScroll: true,
+        onStart: () => setBusy(true),
+        onFinish: () => {
+          setBusy(false);
+          onClose();
+        },
+      },
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-deep/60 p-4 backdrop-blur-sm"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="w-full max-w-md rounded-[1.75rem] bg-paper p-7 shadow-2xl"
+      >
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.14em] text-[#b4532f] uppercase">Signaler ce produit</p>
+            <h2 className="mt-1 font-serif text-2xl font-medium">Motif du signalement</h2>
+          </div>
+          <button type="button" aria-label="Fermer" onClick={onClose} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-ink/5 hover:bg-ink/10">
+            <X className="size-4" />
+          </button>
+        </div>
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            {(motifs || []).map((m) => (
+              <label
+                key={m.value}
+                className={cn(
+                  "flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-semibold transition",
+                  motif === m.value ? "border-coral bg-coral/10 text-[#b4532f]" : "border-line bg-paper hover:border-ink/30",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="motif"
+                  value={m.value}
+                  checked={motif === m.value}
+                  onChange={() => setMotif(m.value)}
+                  className="accent-[#b4532f]"
+                />
+                {m.label}
+              </label>
+            ))}
+          </div>
+          <label className="block text-sm font-semibold">
+            Commentaire <span className="text-xs font-normal text-muted">(optionnel)</span>
+            <textarea
+              rows={3}
+              value={commentaire}
+              onChange={(e) => setCommentaire(e.target.value)}
+              placeholder="Précisez la raison du signalement…"
+              className="mt-2 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-sm font-normal outline-none focus:border-green"
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <Btn variant="ghost" onClick={onClose} disabled={busy}>Annuler</Btn>
+            <Btn type="submit" variant="danger" icon={Flag} disabled={busy}>Envoyer le signalement</Btn>
+          </div>
+        </form>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export default function MarketplaceDetail({
   product: p,
   can_edit,
   can_delete,
   can_contact,
   can_add_to_cart,
+  can_report,
+  already_reported,
+  report_url,
+  motifs_signalement = [],
   in_cart_qty = 0,
   add_to_cart_url,
   edit_url,
@@ -173,6 +264,7 @@ export default function MarketplaceDetail({
   const [confirmDel, setConfirmDel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showCart, setShowCart] = useState(false);
+  const [showReport, setShowReport] = useState(false);
 
   const sold = p.status === "vendu";
   const retired = p.status === "retire";
@@ -204,12 +296,30 @@ export default function MarketplaceDetail({
                 <Badge tone={STATUS_TONE[p.status]} dot>{p.status_label}</Badge>
               )}
               <Badge tone="muted">{p.category_label}</Badge>
+              {p.est_bio && (
+                <Badge tone="green">
+                  <Leaf className="size-3" /> Bio
+                </Badge>
+              )}
               {p.mine && <Badge tone="lime">Mon annonce</Badge>}
+              {p.vendeur_confiance && (
+                <Badge tone="lime">
+                  <Award className="size-3" /> Vendeur de confiance
+                </Badge>
+              )}
               {retired && <Badge tone="coral">Retiré par l'administration</Badge>}
             </div>
             <h1 className="font-serif text-4xl leading-[1.05] font-medium tracking-tight sm:text-5xl">{p.title}</h1>
-            <div className="flex items-center gap-4 text-sm text-muted">
-              <span className="flex items-center gap-1"><User className="size-4" />{p.author}</span>
+            <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
+              <Link href={p.vendeur_url} className="flex items-center gap-1 font-medium text-ink hover:underline">
+                <User className="size-4" />{p.author}
+              </Link>
+              {p.vendeur_nb_avis > 0 && (
+                <span className="flex items-center gap-1 font-medium text-ink">
+                  <Star className="size-4 fill-amber-400 text-amber-400" />
+                  {p.vendeur_note} / 5 ({p.vendeur_nb_avis} avis)
+                </span>
+              )}
               <span className="flex items-center gap-1"><Clock3 className="size-4" />{fmtRelative(p.date)}</span>
             </div>
           </motion.header>
@@ -289,7 +399,17 @@ export default function MarketplaceDetail({
               )}
               <div className="flex items-start gap-3">
                 <User className="mt-0.5 size-4 shrink-0 text-green" />
-                <div><dt className="text-xs text-muted">Vendeur</dt><dd className="font-medium">{p.author}</dd></div>
+                <div>
+                  <dt className="text-xs text-muted">Vendeur</dt>
+                  <dd className="font-medium">
+                    <Link href={p.vendeur_url} className="hover:underline">{p.author}</Link>
+                    {p.vendeur_nb_avis > 0 && (
+                      <span className="ml-2 inline-flex items-center gap-0.5 text-xs text-muted">
+                        <Star className="size-3 fill-amber-400 text-amber-400" /> {p.vendeur_note} ({p.vendeur_nb_avis})
+                      </span>
+                    )}
+                  </dd>
+                </div>
               </div>
               <div className="flex items-start gap-3">
                 <Clock3 className="mt-0.5 size-4 shrink-0 text-green" />
@@ -324,6 +444,32 @@ export default function MarketplaceDetail({
             <Btn href={`tel:${p.phone}`} external icon={Phone} size="lg" className="w-full">
               Appeler le vendeur
             </Btn>
+          )}
+
+          {/* Favori */}
+          {auth.user && !auth.user.is_staff && !retired && (
+            <Btn
+              onClick={() => router.post(p.favori_url, {}, { preserveScroll: true })}
+              variant={p.is_favori ? "soft" : "ghost"}
+              icon={Heart}
+              size="lg"
+              className="w-full"
+            >
+              {p.is_favori ? "Retirer des favoris" : "Ajouter aux favoris"}
+            </Btn>
+          )}
+
+          {/* Signaler */}
+          {can_report && (
+            already_reported ? (
+              <p className="rounded-2xl border border-line bg-pale px-4 py-3 text-center text-xs font-medium text-muted">
+                Vous avez déjà signalé ce produit.
+              </p>
+            ) : (
+              <Btn onClick={() => setShowReport(true)} variant="danger" icon={Flag} size="md" className="w-full">
+                Signaler ce produit
+              </Btn>
+            )
           )}
 
           {/* Actions vendeur */}
@@ -370,6 +516,13 @@ export default function MarketplaceDetail({
             addToCartUrl={add_to_cart_url}
             panierUrl={urls.marketplace_panier}
             onClose={() => setShowCart(false)}
+          />
+        )}
+        {showReport && (
+          <ReportModal
+            motifs={motifs_signalement}
+            reportUrl={report_url}
+            onClose={() => setShowReport(false)}
           />
         )}
       </AnimatePresence>

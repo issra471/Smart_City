@@ -1,7 +1,8 @@
 from django import forms
 from django.utils import timezone
 
-from .models import Evenement
+from core.validators import validate_image_upload
+from .models import Evenement, PhotoEvenement
 
 MAX_PHOTO = 8 * 1024 * 1024
 
@@ -12,8 +13,43 @@ class EvenementForm(forms.ModelForm):
 
     class Meta:
         model = Evenement
-        fields = ["categorie", "titre", "description", "lieu", "adresse", "latitude", "longitude", "date", "date_fin", "image"]
+        fields = [
+            "categorie",
+            "titre",
+            "description",
+            "lieu",
+            "adresse",
+            "latitude",
+            "longitude",
+            "date",
+            "date_fin",
+            "date_repli",
+            "capacite",
+            "materiel_fourni",
+            "materiel_a_apporter",
+            "famille_enfants_bienvenus",
+            "accessible_pmr",
+            "image",
+        ]
         error_messages = {"categorie": {"required": "Choisissez une catégorie."}}
+
+    def clean_capacite(self):
+        cap = self.cleaned_data.get("capacite")
+        if cap is not None:
+            if cap < 1:
+                raise forms.ValidationError("La capacité doit être d'au moins 1 participant.")
+            if self.instance.pk and cap < self.instance.participants.count():
+                raise forms.ValidationError(
+                    f"La capacité ne peut pas être inférieure au nombre actuel d'inscrits ({self.instance.participants.count()})."
+                )
+        return cap
+
+    def clean_date_repli(self):
+        repli = self.cleaned_data.get("date_repli")
+        debut = self.cleaned_data.get("date")
+        if repli and debut and repli <= debut:
+            raise forms.ValidationError("La date de repli doit être postérieure à la date initiale.")
+        return repli
 
     def clean_titre(self):
         t = self.cleaned_data["titre"].strip()
@@ -42,6 +78,35 @@ class EvenementForm(forms.ModelForm):
 
     def clean_image(self):
         img = self.cleaned_data.get("image")
-        if img and getattr(img, "size", 0) > MAX_PHOTO:
-            raise forms.ValidationError("L'image est trop lourde (8 Mo maximum).")
+        if img:
+            validate_image_upload(img)
         return img
+
+    def clean(self):
+        cleaned = super().clean()
+        lat = cleaned.get("latitude")
+        lng = cleaned.get("longitude")
+        if (lat is None) != (lng is None):
+            if lat is None:
+                self.add_error("latitude", "Indiquez aussi la latitude.")
+            else:
+                self.add_error("longitude", "Indiquez aussi la longitude.")
+        return cleaned
+
+
+class ImpactEvenementForm(forms.ModelForm):
+    class Meta:
+        model = Evenement
+        fields = ["dechets_kg", "arbres_plantes", "personnes_sensibilisees", "impact_description"]
+
+
+class PhotoEvenementForm(forms.ModelForm):
+    class Meta:
+        model = PhotoEvenement
+        fields = ["image", "type_photo", "est_concours"]
+
+    def clean_image(self):
+        img = self.cleaned_data.get("image")
+        if not img:
+            raise forms.ValidationError("Veuillez sélectionner une image.")
+        return validate_image_upload(img)

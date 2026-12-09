@@ -1,9 +1,10 @@
 // Tableau de gestion des animaux (administration) : carte, file d'attente triée, actions rapides.
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
-import { AlarmClock, ArrowUpRight, Binoculars, CheckCheck, Flame, HandHeart, Inbox, LoaderCircle, PawPrint, Search, ThumbsUp, UserX } from "lucide-react";
+import { AlarmClock, ArrowUpRight, Binoculars, CheckCheck, Flame, HandHeart, Inbox, LoaderCircle, MessageCircle, PawPrint, Search, ThumbsUp, UserX, Users, X } from "lucide-react";
 import { adminLayout } from "../../layouts/AppShell";
-import { ANIMAL_ICONS, Badge, Btn, Chips, EmptyState, PageHeader, animalColor, cn, fmtRelative } from "../../lib/ui";
+import ProgressStepper from "../../components/ProgressStepper";
+import { ANIMAL_ICONS, Badge, Btn, Chips, EmptyState, PageHeader, STATUS_TONE, animalColor, cn, fmtRelative } from "../../lib/ui";
 import { CaseBadge } from "../Animal/List";
 
 const ReportMap = lazy(() => import("../../components/ReportMap"));
@@ -43,7 +44,7 @@ function Row({ a, rank, selected, onSelect, statuses, priorities, partners, resu
           <div className="flex flex-wrap items-center gap-1.5">
             {a.urgent && <span className="text-xs font-bold text-muted">#{rank}</span>}
             <CaseBadge a={a} />
-            {a.urgent && <Badge tone={a.status === "ouvert" ? "coral" : a.status === "en_cours" ? "amber" : "muted"} dot>{a.status_label}</Badge>}
+            {a.urgent && <Badge tone={STATUS_TONE[a.status] || "muted"} dot>{a.status_label}</Badge>}
             {a.urgent && a.priority === "urgente" && !done && (
               <Badge tone="coral">
                 <Flame className="size-3" /> Urgent
@@ -55,6 +56,11 @@ function Row({ a, rank, selected, onSelect, statuses, priorities, partners, resu
               </Badge>
             )}
             {a.urgent && !a.partner && !done && <Badge tone="amber">Sans partenaire</Badge>}
+            {a.volunteer_count > 0 && (
+              <Badge tone="lime">
+                <Users className="size-3" /> {a.volunteer_count} volontaire{a.volunteer_count > 1 ? "s" : ""} en route
+              </Badge>
+            )}
           </div>
           <Link href={a.url} onClick={(e) => e.stopPropagation()} className="mt-1 block truncate font-serif text-xl leading-tight font-medium hover:underline">
             {a.title}
@@ -67,8 +73,12 @@ function Row({ a, rank, selected, onSelect, statuses, priorities, partners, resu
                 <ThumbsUp className="size-3" /> {a.supports}
               </span>
             )}
+            <span className="flex items-center gap-1" title={`${a.comments_count || 0} commentaire${(a.comments_count || 0) > 1 ? "s" : ""}`}>
+              <MessageCircle className="size-3" /> {a.comments_count || 0}
+            </span>
             {a.address && <span className="truncate">{a.address}</span>}
           </p>
+          <ProgressStepper stepper={a.stepper} compact />
         </div>
         {busy ? (
           <LoaderCircle className="size-4 shrink-0 animate-spin text-muted" />
@@ -86,18 +96,44 @@ function Row({ a, rank, selected, onSelect, statuses, priorities, partners, resu
           {a.status === "resolu" && <Quick label="Résultat" value={a.result} options={results} disabled={busy} empty="— À indiquer —" onChange={(v) => update("resultat", v)} />}
         </div>
       )}
+      {a.volunteers && a.volunteers.length > 0 && (
+        <div className="mt-3 border-t border-line pt-2.5" onClick={(e) => e.stopPropagation()}>
+          <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-muted uppercase">Volontaires</p>
+          <ul className="flex flex-col gap-1.5">
+            {a.volunteers.map((v) => (
+              <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-pale px-3 py-1.5 text-xs">
+                <span className="flex flex-wrap items-center gap-1.5">
+                  <b className="font-semibold text-ink">{v.name}</b>
+                  <span className="text-muted">· {fmtRelative(v.since)}</span>
+                  <Badge tone={v.status === "en_route" ? "lime" : "muted"}>{v.status_label}</Badge>
+                </span>
+                {v.can_finish && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => router.post(v.finish_url, { next: window.location.pathname }, { forceFormData: true, preserveScroll: true, preserveState: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-coral/40 bg-paper px-2.5 py-1 text-[11px] font-semibold text-[#b4532f] transition hover:bg-coral/10 disabled:opacity-60"
+                  >
+                    <X className="size-3" /> Retirer
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </article>
   );
 }
 
-export default function AdminAnimaux({ items, animals, statuses, priorities, results, partners, partners_url }) {
+export default function AdminAnimaux({ items, animals, statuses, priorities, results, partners, partners_url, active_volunteers_total = 0 }) {
   const [view, setView] = useState("todo");
   const [partner, setPartner] = useState("");
   const [animal, setAnimal] = useState("");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
 
-  const active = (a) => a.urgent && ["ouvert", "en_cours"].includes(a.status);
+  const active = (a) => a.urgent && ["ouvert", "sans_partenaire", "en_cours", "en_soins"].includes(a.status);
   const VIEWS = [
     { value: "todo", label: "À traiter", icon: Inbox, test: active },
     { value: "urgent", label: "Urgents", icon: Flame, test: (a) => active(a) && a.priority === "urgente" },
@@ -126,6 +162,7 @@ export default function AdminAnimaux({ items, animals, statuses, priorities, res
     ["urgent", count("urgent"), "urgents", "#f0906a"],
     ["late", count("late"), "signalés depuis plus de 24 h", "#f0906a"],
     ["nopartner", count("nopartner"), "sans partenaire", "#d99a16"],
+    ["volunteers", active_volunteers_total, "volontaires actifs", "#c8f169"],
   ];
 
   return (
@@ -137,15 +174,27 @@ export default function AdminAnimaux({ items, animals, statuses, priorities, res
         </Btn>
       </PageHeader>
 
-      <div className="grain relative mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-[1.75rem] bg-deep text-paper lg:grid-cols-4">
-        {tiles.map(([v, n, label, color]) => (
-          <button key={v} type="button" onClick={() => setView(v)} className={cn("relative cursor-pointer px-5 py-4 text-left transition hover:bg-white/5", view === v && "bg-white/10")}>
-            <p className="font-serif text-4xl leading-none font-medium" style={{ color: n ? color : "#c8f169" }}>
-              {n}
-            </p>
-            <p className="mt-1.5 text-sm text-paper/60">{label}</p>
-          </button>
-        ))}
+      <div className="grain relative mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-[1.75rem] bg-deep text-paper lg:grid-cols-5">
+        {tiles.map(([v, n, label, color]) => {
+          const clickable = v !== "volunteers";
+          return (
+            <button
+              key={v}
+              type="button"
+              onClick={() => clickable && setView(v)}
+              className={cn(
+                "relative px-5 py-4 text-left transition",
+                clickable ? "cursor-pointer hover:bg-white/5" : "cursor-default",
+                clickable && view === v && "bg-white/10",
+              )}
+            >
+              <p className="font-serif text-4xl leading-none font-medium" style={{ color: n ? color : "#c8f169" }}>
+                {n}
+              </p>
+              <p className="mt-1.5 text-sm text-paper/60">{label}</p>
+            </button>
+          );
+        })}
       </div>
 
       <div className="mb-3">

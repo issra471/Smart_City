@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Clock3, Package, Plus, Search, ShieldCheck, ShoppingBasket } from "lucide-react";
+import { ArrowUpRight, Award, Clock3, Heart, Leaf, Package, Plus, Search, ShieldCheck, ShoppingBasket, Star } from "lucide-react";
 import { appLayout } from "../../layouts/AppShell";
 import { Badge, Btn, Chips, EmptyState, MARKET_ICONS, PageHeader, STATUS_TONE, cn, fmtRelative } from "../../lib/ui";
 
@@ -10,9 +10,18 @@ function unitLabel(label, qty = 1) {
   return qty > 1 ? `${label}s` : label;
 }
 
-function ProductCard({ p, index }) {
+export function ProductCard({ p, index }) {
+  const { auth } = usePage().props;
   const Icon = MARKET_ICONS[p.category] || ShoppingBasket;
   const outOfStock = p.status === "disponible" && p.en_rupture;
+  const canFav = auth.user && !auth.user.is_staff;
+
+  function toggleFavori(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    router.post(p.favori_url, {}, { preserveScroll: true });
+  }
+
   return (
     <motion.article
       layout
@@ -37,8 +46,32 @@ function ProductCard({ p, index }) {
             <Badge tone={STATUS_TONE[p.status]} dot>{p.status_label}</Badge>
           )}
           <Badge tone="muted">{p.category_label}</Badge>
+          {p.est_bio && (
+            <Badge tone="green">
+              <Leaf className="size-3" /> Bio
+            </Badge>
+          )}
           {p.mine && <Badge tone="lime">Mon annonce</Badge>}
+          {p.vendeur_confiance && (
+            <Badge tone="lime">
+              <Award className="size-3" /> Vendeur de confiance
+            </Badge>
+          )}
         </div>
+        {canFav && (
+          <button
+            type="button"
+            onClick={toggleFavori}
+            aria-label={p.is_favori ? "Retirer des favoris" : "Ajouter aux favoris"}
+            title={p.is_favori ? "Retirer des favoris" : "Ajouter aux favoris"}
+            className={cn(
+              "absolute top-3 right-3 grid size-9 cursor-pointer place-items-center rounded-full shadow-md backdrop-blur transition hover:scale-105",
+              p.is_favori ? "bg-paper text-[#e0603a]" : "bg-paper/85 text-ink/70 hover:text-[#e0603a]",
+            )}
+          >
+            <Heart className={cn("size-4", p.is_favori && "fill-current")} />
+          </button>
+        )}
         <div className="absolute right-3 bottom-3 rounded-full bg-deep px-3.5 py-1.5 text-sm font-bold text-lime shadow-lg">
           {Number(p.price).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} DT
           {p.unite_label && <span className="ml-1 text-xs font-normal text-paper/75">/ {p.unite_label}</span>}
@@ -57,9 +90,16 @@ function ProductCard({ p, index }) {
           )}
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-          <span className="flex items-center gap-1 text-xs text-muted">
+          <span className="flex flex-wrap items-center gap-1 text-xs text-muted">
             <Clock3 className="size-3.5" /> {fmtRelative(p.date)}
-            <span className="mx-1">·</span> {p.author}
+            <span className="mx-1">·</span>
+            <Link href={p.vendeur_url} className="font-medium text-ink hover:underline">{p.author}</Link>
+            {p.vendeur_nb_avis > 0 && (
+              <span className="ml-1 inline-flex items-center gap-0.5 font-semibold text-ink">
+                <Star className="size-3 fill-amber-400 text-amber-400" />
+                {p.vendeur_note} ({p.vendeur_nb_avis})
+              </span>
+            )}
           </span>
           <Link href={p.url} className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-green hover:bg-mint">
             Voir <ArrowUpRight className="size-3.5" />

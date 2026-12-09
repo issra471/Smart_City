@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, ArrowUpRight, Clock3, Search, ShoppingBasket, XCircle } from "lucide-react";
+import { ArrowUpRight, BarChart3, Download, Flag, History, Search, ShoppingBasket } from "lucide-react";
 import { adminLayout } from "../../layouts/AppShell";
 import { Badge, Btn, Chips, EmptyState, MARKET_ICONS, PageHeader, STATUS_TONE, cn, fmtRelative } from "../../lib/ui";
 
@@ -72,10 +72,27 @@ function Row({ p }) {
   );
 }
 
-export default function AdminMarketplace({ items, categories }) {
+export default function AdminMarketplace({
+  items,
+  categories,
+  export_produits_url,
+  export_commandes_url,
+  signalements_url,
+  historique_url,
+  stats_url,
+}) {
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
   const [query, setQuery] = useState("");
+
+  const exportProduitsHref = useMemo(() => {
+    const params = new URLSearchParams();
+    if (status) params.set("status", status);
+    if (category) params.set("category", category);
+    if (query.trim()) params.set("q", query.trim());
+    const qs = params.toString();
+    return qs ? `${export_produits_url}?${qs}` : export_produits_url;
+  }, [export_produits_url, status, category, query]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -98,7 +115,13 @@ export default function AdminMarketplace({ items, categories }) {
   return (
     <>
       <Head title="Gestion du marché" />
-      <PageHeader eyebrow="Administration" title="Marché local" subtitle="Gérez les annonces du marché local. Retirez les contenus inappropriés." icon={ShoppingBasket} />
+      <PageHeader eyebrow="Administration" title="Marché local" subtitle="Gérez les annonces du marché local. Retirez les contenus inappropriés." icon={ShoppingBasket}>
+        <Btn href={signalements_url} variant="ghost" size="sm" icon={Flag}>Signalements</Btn>
+        <Btn href={stats_url} variant="ghost" size="sm" icon={BarChart3}>Statistiques</Btn>
+        <Btn href={historique_url} variant="ghost" size="sm" icon={History}>Historique</Btn>
+        <Btn href={exportProduitsHref} external variant="soft" size="sm" icon={Download}>Export produits CSV</Btn>
+        <Btn href={export_commandes_url} external variant="soft" size="sm" icon={Download}>Export commandes CSV</Btn>
+      </PageHeader>
 
       {/* Compteurs */}
       <div className="grain relative mb-6 grid grid-cols-3 gap-px overflow-hidden rounded-[1.75rem] bg-deep text-paper">

@@ -20,7 +20,7 @@ export const STATION_ICONS = { velo: Bike, trottinette: Scooter, scooter: Moped,
 
 /** Catégories de signalement : icône. Couleurs des statuts sur la carte. */
 export const REPORT_ICONS = { voirie: Construction, eclairage: Lightbulb, mobilier: Armchair, eau: Droplets, dechets: Trash2, autre: CircleHelp };
-export const REPORT_COLORS = { ouvert: "#e0603a", en_cours: "#d99a16", resolu: "#087a5b", rejete: "#9aa8a3" };
+export const REPORT_COLORS = { ouvert: "#e0603a", sans_partenaire: "#e0603a", en_cours: "#d99a16", en_soins: "#0f9d76", resolu: "#087a5b", rejete: "#9aa8a3" };
 
 /** Animaux : icône de l'animal, icône du type de cas, couleur des observations (sans suivi). */
 export const ANIMAL_ICONS = { chien: Dog, chat: Cat, oiseau: Bird, tortue: Turtle, petit: Squirrel, autre: PawPrint };
@@ -128,7 +128,7 @@ const TONES = {
   muted: "bg-ink/5 text-muted",
   paper: "bg-paper/90 text-ink backdrop-blur",
 };
-export const STATUS_TONE = { ouvert: "coral", en_cours: "amber", resolu: "green", confirmee: "green", annulee: "muted", en_attente: "amber", approuve: "green", refuse: "coral", rejete: "muted", retire: "muted", avenir: "green", passe: "muted", disponible: "green", vendu: "muted", terminee: "lime" };
+export const STATUS_TONE = { ouvert: "coral", sans_partenaire: "coral", en_cours: "amber", en_soins: "lime", resolu: "green", confirmee: "green", remise: "green", annulee: "muted", en_attente: "amber", approuve: "green", refuse: "coral", rejete: "muted", retire: "muted", avenir: "green", passe: "muted", disponible: "green", vendu: "muted", terminee: "lime" };
 
 export function Badge({ tone = "green", dot, className, children }) {
   return (

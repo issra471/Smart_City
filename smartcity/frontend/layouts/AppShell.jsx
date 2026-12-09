@@ -6,14 +6,18 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowUpRight,
+  BarChart3,
   Bell,
   Bike,
   Building2,
   CalendarCheck,
   CalendarHeart,
   ChartColumn,
+  Flag,
   HandHeart,
   HardHat,
+  Heart,
+  History,
   Inbox,
   LayoutDashboard,
   Landmark,
@@ -24,9 +28,11 @@ import {
   Menu,
   MessagesSquare,
   PawPrint,
+  ReceiptText,
   ShieldCheck,
   ShoppingBasket,
   ShoppingCart,
+  Store,
   TriangleAlert,
   UserRound,
   Users,
@@ -57,7 +63,10 @@ function useNav(admin) {
           { label: "Animaux", href: urls.admin_animals, icon: PawPrint, exact: true },
           { label: "Partenaires", href: urls.admin_partners, icon: HandHeart },
           { label: "Événements", href: urls.admin_events, icon: CalendarHeart },
-          { label: "Marché local", href: urls.admin_marketplace, icon: ShoppingBasket },
+          { label: "Marché local", href: urls.admin_marketplace, icon: ShoppingBasket, exact: true },
+          { label: "Signalements marché", href: urls.admin_marketplace_signalements, icon: Flag },
+          { label: "Statistiques marché", href: urls.admin_marketplace_stats, icon: BarChart3 },
+          { label: "Historique marché", href: urls.admin_marketplace_historique, icon: History },
           { label: "Mobilité", href: urls.admin_mobilite, icon: Bike, exact: true, also: "/mobilite/gestion/stations/" },
           { label: "Statistiques", href: urls.admin_mobilite_stats, icon: ChartColumn },
           { label: "Bilan écologique", href: urls.admin_bilan, icon: Leaf },
@@ -80,9 +89,9 @@ function useNav(admin) {
         { label: "Vue d'ensemble", href: urls.dashboard, icon: LayoutDashboard, exact: true },
         { label: "Mobilité", href: urls.mobilite, icon: Bike, not: urls.reservations },
         { label: "Signalements", href: urls.infrastructures, icon: TriangleAlert },
-        { label: "Événements", href: urls.evenements, icon: CalendarHeart },
+        { label: "Événements", href: urls.evenements, icon: CalendarHeart, not: urls.evenements_favoris },
         { label: "Animaux", href: urls.animaux, icon: PawPrint },
-        { label: "Marché local", href: urls.marketplace, icon: ShoppingBasket, not: urls.marketplace_panier },
+        { label: "Marché local", href: urls.marketplace, icon: ShoppingBasket, not: [urls.marketplace_panier, urls.marketplace_favoris, urls.marketplace_commandes, urls.marketplace_ventes] },
         ...(auth.user && !auth.user.is_staff ? [{ label: "Mon quartier", href: urls.salons, icon: MessagesSquare, also: "/quartiers/", badge: chat_unread }] : []),
       ],
     },
@@ -91,6 +100,10 @@ function useNav(admin) {
       items: [
         ...(auth.user?.is_staff ? [] : [{ label: "Mes réservations", href: urls.reservations, icon: CalendarCheck }]),
         ...(auth.user?.is_staff ? [] : [{ label: "Mon panier", href: urls.marketplace_panier, icon: ShoppingCart, badge: auth.user?.panier_count || 0 }]),
+        ...(auth.user?.is_staff ? [] : [{ label: "Mes favoris", href: urls.marketplace_favoris, icon: Heart }]),
+        ...(auth.user?.is_staff ? [] : [{ label: "Événements favoris", href: urls.evenements_favoris, icon: CalendarHeart }]),
+        ...(auth.user?.is_staff ? [] : [{ label: "Mes commandes", href: urls.marketplace_commandes, icon: ReceiptText }]),
+        ...(auth.user?.is_staff ? [] : [{ label: "Mes ventes", href: urls.marketplace_ventes, icon: Store }]),
         ...(auth.user && !auth.user.is_staff ? [{ label: "Notifications", href: urls.notifications, icon: Bell }] : []),
         { label: "Mon profil", href: urls.profile, icon: UserRound, also: urls.password_change },
         ...(auth.user?.is_staff ? [{ label: "Administration", href: urls.admin_dashboard, icon: ShieldCheck }] : []),
@@ -107,7 +120,10 @@ function NavContent({ admin, onNavigate }) {
   const isActive = (it) => {
     if (it.external) return false;
     if (it.exact) return path === it.href || (!!it.also && path.startsWith(it.also));
-    if (it.not && path.startsWith(it.not)) return false;
+    if (it.not) {
+      const excluded = Array.isArray(it.not) ? it.not : [it.not];
+      if (excluded.some((prefix) => prefix && path.startsWith(prefix))) return false;
+    }
     return path.startsWith(it.href) || (it.also && path.startsWith(it.also));
   };
 

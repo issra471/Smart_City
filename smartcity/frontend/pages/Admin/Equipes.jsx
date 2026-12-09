@@ -1,9 +1,9 @@
 // Équipes d'intervention : chaque équipe traite des catégories ; les nouveaux signalements lui sont confiés automatiquement.
 import { useState } from "react";
-import { Head, router } from "@inertiajs/react";
-import { AlertTriangle, HardHat, LoaderCircle, PawPrint, Pencil, Phone, Plus, Trash2, UserRound } from "lucide-react";
+import { Head, Link, router } from "@inertiajs/react";
+import { AlertTriangle, Award, ChevronDown, ChevronUp, HardHat, LoaderCircle, PawPrint, Pencil, Phone, Plus, Star, Trash2, UserRound } from "lucide-react";
 import { adminLayout } from "../../layouts/AppShell";
-import { Btn, Card, CASE_ICONS, EmptyState, PageHeader, REPORT_ICONS } from "../../lib/ui";
+import { Badge, Btn, Card, CASE_ICONS, EmptyState, PageHeader, REPORT_ICONS, fmtRelative } from "../../lib/ui";
 
 /** Textes par défaut (équipes d'intervention). La page des partenaires (animaux) envoie les siens. */
 export const TEAM_TEXTS = {
@@ -32,10 +32,13 @@ export const TEAM_ICON = { hardhat: HardHat, paw: PawPrint };
 export const categoryIcon = (v) => REPORT_ICONS[v] || CASE_ICONS[v];
 
 
-function TeamCard({ t, T }) {
+const fmtAvg = (n) => (n == null ? "" : String(n).replace(".", ","));
+
+function TeamCard({ t, T, showRatings }) {
   const TeamIcon = TEAM_ICON[T.icon] || HardHat;
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [showReviews, setShowReviews] = useState(false);
   const remove = () => router.post(t.delete_url, {}, { onStart: () => setBusy(true), onFinish: () => setBusy(false) });
 
   return (
@@ -44,7 +47,13 @@ function TeamCard({ t, T }) {
         <span className="grid size-12 place-items-center rounded-2xl bg-deep text-lime">
           <TeamIcon className="size-6" />
         </span>
-        <div className="flex gap-1">
+        <div className="flex items-center gap-1.5">
+          {showRatings && (
+            <Badge tone={t.rating_count > 0 ? "amber" : "muted"}>
+              <Star className={cnRating(t.rating_count > 0)} />
+              {t.rating_count > 0 ? `${fmtAvg(t.rating_avg)} (${t.rating_count} avis)` : "Pas encore noté"}
+            </Badge>
+          )}
           <Btn href={t.edit_url} variant="ghost" size="sm" icon={Pencil}>
             Modifier
           </Btn>
@@ -84,6 +93,43 @@ function TeamCard({ t, T }) {
           <p className="mt-1 text-xs text-muted">résolus</p>
         </div>
       </div>
+      {showRatings && t.reviews && t.reviews.length > 0 && (
+        <div className="mt-4 border-t border-line pt-3">
+          <button
+            type="button"
+            onClick={() => setShowReviews((v) => !v)}
+            className="flex w-full cursor-pointer items-center justify-between text-xs font-semibold text-green hover:underline"
+          >
+            <span>Derniers avis ({t.reviews.length})</span>
+            {showReviews ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+          </button>
+          {showReviews && (
+            <ul className="mt-2.5 flex flex-col gap-2">
+              {t.reviews.map((rev) => (
+                <li key={rev.id} className="rounded-xl bg-pale p-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#d99a16]">{"★".repeat(rev.note)}{"☆".repeat(5 - rev.note)}</span>
+                    <span className="text-[11px] text-muted">{fmtRelative(rev.date)}</span>
+                  </div>
+                  {rev.comment && <p className="mt-1 text-ink/85">« {rev.comment} »</p>}
+                  <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-muted">
+                    <Link href={rev.case_url} className="truncate font-medium text-green hover:underline">
+                      {rev.author} · {rev.case_title}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => router.post(rev.delete_url, { next: window.location.pathname }, { forceFormData: true, preserveScroll: true })}
+                      className="cursor-pointer font-semibold text-[#b4532f] hover:underline"
+                    >
+                      Supprimer
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <div className="mt-auto pt-5">
         {confirm ? (
           <div className="rounded-2xl border border-coral/40 bg-coral/10 p-3 text-sm">
@@ -107,7 +153,9 @@ function TeamCard({ t, T }) {
   );
 }
 
-export default function AdminEquipes({ teams, uncovered, create_url, reports_url, texts }) {
+const cnRating = (active) => (active ? "size-3 fill-[#d99a16] text-[#d99a16]" : "size-3 text-muted");
+
+export default function AdminEquipes({ teams, ranking = [], show_ratings = false, uncovered, create_url, reports_url, texts }) {
   const T = { ...TEAM_TEXTS, ...texts };
   const TeamIcon = TEAM_ICON[T.icon] || HardHat;
   return (
@@ -131,6 +179,36 @@ export default function AdminEquipes({ teams, uncovered, create_url, reports_url
         </div>
       )}
 
+      {show_ratings && ranking.length > 0 && (
+        <Card className="mb-6 p-6">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-serif text-2xl">
+              <Award className="size-5 text-green" /> Classement des partenaires par note moyenne
+            </h2>
+          </div>
+          <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {ranking.map((p, idx) => (
+              <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-pale/60 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-ink">
+                    <span className="mr-2 text-xs font-bold text-green">#{idx + 1}</span>
+                    {p.name}
+                  </p>
+                  <p className="text-xs text-muted">{p.done} cas résolu{p.done > 1 ? "s" : ""}</p>
+                </div>
+                {p.rating_count > 0 ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#f4c95d]/30 px-2.5 py-1 text-xs font-bold text-[#7a5a10]">
+                    ★ {fmtAvg(p.rating_avg)} ({p.rating_count})
+                  </span>
+                ) : (
+                  <span className="shrink-0 text-xs text-muted">Pas encore noté</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
+
       {teams.length === 0 ? (
         <EmptyState icon={TeamIcon} title={T.empty} text={T.empty_text}>
           <Btn href={create_url} icon={Plus}>
@@ -140,7 +218,7 @@ export default function AdminEquipes({ teams, uncovered, create_url, reports_url
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {teams.map((t) => (
-            <TeamCard key={t.id} t={t} T={T} />
+            <TeamCard key={t.id} t={t} T={T} showRatings={show_ratings} />
           ))}
         </div>
       )}

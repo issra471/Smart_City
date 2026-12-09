@@ -45,6 +45,13 @@ class ObservationForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
+        if (
+            self.instance.pk
+            and self.instance.urgence
+            and data.get("cas") == "observation"
+            and self.instance.statut not in {"ouvert", "sans_partenaire"}
+        ):
+            self.add_error("cas", "Un signalement déjà affecté ne peut pas devenir une simple observation.")
         # Un animal en difficulté doit être décrit pour que le partenaire le retrouve.
         if data.get("cas") in Observation.URGENCES and len((data.get("description") or "").strip()) < 10:
             self.add_error("description", "Décrivez la situation en quelques mots (10 caractères minimum) : état de l'animal, repère précis…")

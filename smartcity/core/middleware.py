@@ -65,6 +65,7 @@ _ROUTES = {
     "infrastructures_create": "infrastructures:create",
     "evenements": "evenements:list",
     "evenements_create": "evenements:create",
+    "evenements_favoris": "evenements:mes_favoris",
     "animaux": "animaux:list",
     "animaux_create": "animaux:create",
     "admin_animals": "animaux:admin",
@@ -72,6 +73,9 @@ _ROUTES = {
     "marketplace": "marketplace:list",
     "marketplace_create": "marketplace:create",
     "marketplace_panier": "marketplace:panier",
+    "marketplace_favoris": "marketplace:mes_favoris",
+    "marketplace_commandes": "marketplace:mes_commandes",
+    "marketplace_ventes": "marketplace:mes_ventes",
     "admin_dashboard": "accounts:admin_dashboard",
     "admin_users": "accounts:admin_users",
     "admin_users_stats": "accounts:admin_users_stats",
@@ -82,6 +86,9 @@ _ROUTES = {
     "admin_reports_bilan": "infrastructures:bilan",
     "admin_events": "evenements:admin",
     "admin_marketplace": "marketplace:admin",
+    "admin_marketplace_signalements": "marketplace:admin_signalements",
+    "admin_marketplace_historique": "marketplace:admin_historique",
+    "admin_marketplace_stats": "marketplace:admin_stats",
     "django_admin": "admin:index",
 }
 

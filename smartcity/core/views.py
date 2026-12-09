@@ -25,18 +25,28 @@ def modules_payload():
 
 def home(request):
     """Page d'accueil en React (frontend/pages/Home.jsx) via Inertia."""
+    from animaux.badges import bilan_citoyen_animaux
     from animaux.models import Observation
     from evenements.models import Evenement
     from infrastructures.models import Signalement
     from marketplace.models import Produit
     from mobilite.models import Station
 
+    impact_agg = Evenement.objects.filter(statut_moderation="published").aggregate(
+        dechets=Sum("dechets_kg"),
+        arbres=Sum("arbres_plantes"),
+        personnes=Sum("personnes_sensibilisees"),
+    )
+    dechets_total = float(impact_agg["dechets"] or 0)
     stats = {
         "stations": Station.objects.count(),
-        "evenements": Evenement.objects.count(),
+        "evenements": Evenement.objects.filter(statut_moderation="published").count(),
         "signalements": Signalement.objects.count(),
         "observations": Observation.objects.count(),
         "produits": Produit.objects.count(),
+        "impact_dechets_kg": dechets_total,
+        "impact_arbres": int(impact_agg["arbres"] or 0),
+        "impact_personnes": int(impact_agg["personnes"] or 0),
     }
     return inertia_render(request, "Home", {"modules": modules_payload(), "stats": stats})
 
@@ -44,6 +54,7 @@ def home(request):
 @login_required
 def dashboard(request):
     """Tableau de bord du citoyen (frontend/pages/Dashboard.jsx)."""
+    from animaux.badges import bilan_citoyen_animaux
     from animaux.models import Observation
     from evenements.models import Evenement
     from infrastructures.models import Signalement
@@ -89,6 +100,7 @@ def dashboard(request):
             {"id": e.pk, "title": e.titre, "place": e.lieu, "date": iso(e.date)}
             for e in Evenement.objects.filter(date__gte=now).order_by("date")[:3]
         ],
+        "animaux_bilan": bilan_citoyen_animaux(user) if not user.is_staff else None,
     }
     return inertia_render(request, "Dashboard", props)
 

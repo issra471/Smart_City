@@ -4,8 +4,24 @@
 - Observation (« j'ai vu cet animal ici ») : simplement partagée sur la carte, sans suivi.
 """
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
+
+
+# Kept for compatibility with upload fields serialized in existing migrations.
+def photo_signalement_path(instance, filename):
+    return f"animaux/signalements/{filename}"
+
+
+def photo_declaration_path(instance, filename):
+    return f"animaux/declarations/{filename}"
+
+
+def valider_photo_signalement(photo):
+    if photo.size > 8 * 1024 * 1024:
+        raise ValidationError("La photo est trop lourde (8 Mo maximum).")
 
 
 class Partenaire(models.Model):
@@ -45,7 +61,13 @@ class Observation(models.Model):
         ("petit", "Petit mammifère"),
         ("autre", "Autre"),
     ]
-    STATUTS = [("ouvert", "Signalé"), ("en_cours", "Pris en charge"), ("resolu", "Résolu"), ("rejete", "Rejeté")]
+    STATUTS = [
+        ("ouvert", "Signalé"),
+        ("en_cours", "Pris en charge"),
+        ("en_soins", "En soins"),
+        ("resolu", "Résolu"),
+        ("rejete", "Rejeté"),
+    ]
     PRIORITES = [("basse", "Basse"), ("moyenne", "Moyenne"), ("urgente", "Urgente")]
     RESULTATS = [
         ("soigne", "Soigné"),
@@ -94,7 +116,7 @@ class Observation(models.Model):
 
     @property
     def en_retard(self):
-        return self.urgence and self.statut == "ouvert" and (timezone.now() - self.created_at).days >= self.JOURS_RETARD
+        return self.urgence and self.statut in ("ouvert", "sans_partenaire") and (timezone.now() - self.created_at).days >= self.JOURS_RETARD
 
     @property
     def termine(self):
@@ -107,7 +129,7 @@ class Observation(models.Model):
         """L'auteur modifie son observation, ou son signalement tant qu'il n'est pas pris en charge."""
         if not user.is_authenticated or user.pk != self.user_id:
             return False
-        return not self.urgence or self.statut == "ouvert"
+        return not self.urgence or self.statut in ("ouvert", "sans_partenaire")
 
     def supprimable_par(self, user):
         return user.is_authenticated and (user.is_staff or self.modifiable_par(user))
@@ -135,3 +157,119 @@ class SuiviAnimal(models.Model):
 
     class Meta:
         ordering = ["created_at", "pk"]
+
+
+class HistoriqueStatutAnimal(models.Model):
+    """Historique horodaté de chaque transition de statut d'un signalement animal."""
+
+    signalement = models.ForeignKey(Observation, on_delete=models.CASCADE, related_name="historiques_statut")
+    ancien_statut = models.CharField("Ancien statut", max_length=20, blank=True)
+    nouveau_statut = models.CharField("Nouveau statut", max_length=20)
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="historiques_statut_animaux",
+    )
+    date = models.DateTimeField("Date", default=timezone.now)
+
+    class Meta:
+        ordering = ["date", "pk"]
+        verbose_name = "Historique de statut"
+        verbose_name_plural = "Historiques de statut"
+
+    def __str__(self):
+        return f"#{self.signalement_id} : {self.ancien_statut or '—'} → {self.nouveau_statut}"
+
+
+class EngagementVolontaire(models.Model):
+    """Engagement d'un citoyen volontaire pour aider un animal signalé."""
+
+    STATUTS = [
+        ("en_route", "En route"),
+        ("termine", "Terminé"),
+    ]
+
+    signalement = models.ForeignKey(Observation, on_delete=models.CASCADE, related_name="engagements")
+    citoyen = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="engagements_animaux",
+    )
+    statut = models.CharField("Statut", max_length=20, choices=STATUTS, default="en_route")
+    message = models.CharField("Message", max_length=200, blank=True)
+    date_engagement = models.DateTimeField("Engagé le", default=timezone.now)
+    date_fin = models.DateTimeField("Terminé le", null=True, blank=True)
+
+    class Meta:
+        ordering = ["-date_engagement", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["signalement", "citoyen"],
+                condition=Q(statut="en_route"),
+                name="uniq_engagement_volontaire_actif",
+            )
+        ]
+        verbose_name = "Engagement volontaire"
+        verbose_name_plural = "Engagements volontaires"
+
+    def __str__(self):
+        return f"{self.citoyen} → #{self.signalement_id} ({self.get_statut_display()})"
+
+
+class CommentaireAnimal(models.Model):
+    """Fil de discussion sur un signalement animal (soft delete pour modération)."""
+
+    signalement = models.ForeignKey(Observation, on_delete=models.CASCADE, related_name="commentaires")
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="commentaires_animaux",
+    )
+    contenu = models.CharField("Contenu", max_length=500)
+    date_creation = models.DateTimeField("Date", default=timezone.now)
+    supprime = models.BooleanField("Supprimé", default=False)
+    supprime_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="commentaires_animaux_supprimes",
+    )
+
+    class Meta:
+        ordering = ["date_creation", "pk"]
+        indexes = [
+            models.Index(fields=["signalement", "supprime"]),
+            models.Index(fields=["auteur", "date_creation"]),
+        ]
+        verbose_name = "Commentaire animal"
+        verbose_name_plural = "Commentaires animaux"
+
+    def __str__(self):
+        return f"Commentaire #{self.pk} sur #{self.signalement_id}"
+
+
+class NotePartenaire(models.Model):
+    """Évaluation par le citoyen auteur de l'intervention d'un partenaire sur un cas résolu."""
+
+    signalement = models.OneToOneField(Observation, on_delete=models.CASCADE, related_name="note_partenaire")
+    partenaire = models.ForeignKey(Partenaire, on_delete=models.CASCADE, related_name="notes")
+    citoyen = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notes_partenaires",
+    )
+    note = models.PositiveSmallIntegerField("Note")
+    commentaire = models.CharField("Commentaire", max_length=300, blank=True)
+    date_creation = models.DateTimeField("Créée le", default=timezone.now)
+    date_modification = models.DateTimeField("Modifiée le", auto_now=True)
+
+    class Meta:
+        ordering = ["-date_modification", "-pk"]
+        verbose_name = "Note partenaire"
+        verbose_name_plural = "Notes partenaires"
+
+    def __str__(self):
+        return f"{self.partenaire} · {self.note}/5 (#{self.signalement_id})"

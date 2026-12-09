@@ -393,7 +393,13 @@ class AdminBilan(StaffRequiredMixin, InertiaMixin, ListView):
     model = Signalement
 
     def get_props(self, context):
-        return {**bilan(self.request.GET.get("mois")), "urls": {"export": reverse("infrastructures:bilan_csv"), "stats": reverse("infrastructures:statistiques")}}
+        from animaux.badges import bilan_citoyen_animaux
+
+        return {
+            **bilan(self.request.GET.get("mois")),
+            "animaux_bilan": bilan_citoyen_animaux(self.request.user),
+            "urls": {"export": reverse("infrastructures:bilan_csv"), "stats": reverse("infrastructures:statistiques")},
+        }
 
 
 @login_required

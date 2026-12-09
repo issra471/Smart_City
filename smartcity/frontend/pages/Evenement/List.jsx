@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, CalendarHeart, Clock3, MapPin, Plus, Search, ShieldCheck, Users, X } from "lucide-react";
+import { Accessibility, ArrowUpRight, Baby, CalendarHeart, CloudRain, Heart, MapPin, Plus, Search, ShieldCheck, Users, X } from "lucide-react";
 import { appLayout } from "../../layouts/AppShell";
 import { Badge, Btn, Chips, EmptyState, EVENT_COLORS, EVENT_ICONS, PageHeader, STATUS_TONE, cn, fmtDay, fmtMonth, fmtRelative, fmtTime, fmtWeekday } from "../../lib/ui";
 
@@ -34,8 +34,16 @@ export function ParticipateButton({ e, size = "sm" }) {
   );
 }
 
-function EventCard({ e, selected, onSelect, index }) {
+export function EventCard({ e, selected, onSelect, index }) {
+  const { auth } = usePage().props;
   const Icon = EVENT_ICONS[e.category] || CalendarHeart;
+  const canFav = auth.user && !auth.user.is_staff;
+
+  const toggleFav = (ev) => {
+    ev.stopPropagation();
+    router.post(e.favori_url, {}, { preserveScroll: true });
+  };
+
   return (
     <motion.article
       layout
@@ -57,10 +65,29 @@ function EventCard({ e, selected, onSelect, index }) {
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge tone={STATUS_TONE[e.status]} dot>{e.status_label}</Badge>
-          <Badge tone="muted">{e.category_label}</Badge>
-          {e.mine && <Badge tone="lime">Organisateur</Badge>}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone={STATUS_TONE[e.status]} dot>{e.status_label}</Badge>
+            <Badge tone="muted">{e.category_label}</Badge>
+            {e.est_complet && <Badge tone="coral">Complet</Badge>}
+            {e.est_reporte && <Badge tone="amber"><CloudRain className="size-3" /> Reporté</Badge>}
+            {e.famille_enfants_bienvenus && <Badge tone="green"><Baby className="size-3" /> Famille</Badge>}
+            {e.accessible_pmr && <Badge tone="green"><Accessibility className="size-3" /> PMR</Badge>}
+            {e.mine && <Badge tone="lime">Organisateur</Badge>}
+          </div>
+          {canFav && (
+            <button
+              type="button"
+              onClick={toggleFav}
+              aria-label={e.is_favori ? "Retirer des favoris" : "Ajouter aux favoris"}
+              className={cn(
+                "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full transition hover:scale-105",
+                e.is_favori ? "bg-coral/15 text-[#e0603a]" : "bg-ink/5 text-muted hover:text-[#e0603a]",
+              )}
+            >
+              <Heart className={cn("size-4", e.is_favori && "fill-current")} />
+            </button>
+          )}
         </div>
         <h3 className="mt-1.5 truncate font-serif text-xl leading-tight font-medium">{e.title}</h3>
         <p className="mt-0.5 flex items-center gap-1 truncate text-[13px] text-muted">
@@ -73,8 +100,15 @@ function EventCard({ e, selected, onSelect, index }) {
           )}
         </p>
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-          <span className="flex items-center gap-1 text-xs text-muted">
-            <Users className="size-3" /> {e.participants} participant{e.participants > 1 ? "s" : ""}
+          <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span className="flex items-center gap-1">
+              <Users className="size-3" /> {e.participants} participant{e.participants > 1 ? "s" : ""}
+            </span>
+            {e.places_restantes !== null && (
+              <span className={cn("font-semibold", e.est_complet ? "text-[#b4532f]" : "text-green")}>
+                · {e.est_complet ? "Complet" : `Il reste ${e.places_restantes} place${e.places_restantes > 1 ? "s" : ""} disponible${e.places_restantes > 1 ? "s" : ""}`}
+              </span>
+            )}
           </span>
           <Link href={e.url} onClick={(ev) => ev.stopPropagation()} className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-green hover:bg-mint">
             Détail <ArrowUpRight className="size-3.5" />
@@ -85,12 +119,14 @@ function EventCard({ e, selected, onSelect, index }) {
   );
 }
 
-export default function EvenementList({ items, categories, create_url, manage_url }) {
+export default function EvenementList({ items, mes_propositions = [], categories, create_url, manage_url }) {
   const { auth } = usePage().props;
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
   const [mineOnly, setMineOnly] = useState(false);
   const [participOnly, setParticipOnly] = useState(false);
+  const [familleOnly, setFamilleOnly] = useState(false);
+  const [pmrOnly, setPmrOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
 
@@ -102,9 +138,11 @@ export default function EvenementList({ items, categories, create_url, manage_ur
         (!category || e.category === category) &&
         (!mineOnly || e.mine) &&
         (!participOnly || e.participating) &&
+        (!familleOnly || e.famille_enfants_bienvenus) &&
+        (!pmrOnly || e.accessible_pmr) &&
         (!q || e.title.toLowerCase().includes(q) || (e.place || "").toLowerCase().includes(q)),
     );
-  }, [items, status, category, mineOnly, participOnly, query]);
+  }, [items, status, category, mineOnly, participOnly, familleOnly, pmrOnly, query]);
 
   const sel = shown.find((e) => e.id === selected) || null;
   const withCoords = shown.filter((e) => e.lat != null);
@@ -117,7 +155,7 @@ export default function EvenementList({ items, categories, create_url, manage_ur
   const catChips = [{ value: "", label: "Toutes" }, ...categories.map((c) => ({ ...c, icon: EVENT_ICONS[c.value] }))];
   const mineCount = items.filter((e) => e.mine).length;
   const participCount = items.filter((e) => e.participating).length;
-  const reset = () => (setStatus(""), setCategory(""), setMineOnly(false), setParticipOnly(false), setQuery(""));
+  const reset = () => (setStatus(""), setCategory(""), setMineOnly(false), setParticipOnly(false), setFamilleOnly(false), setPmrOnly(false), setQuery(""));
 
   return (
     <>
@@ -176,6 +214,12 @@ export default function EvenementList({ items, categories, create_url, manage_ur
                 Mes événements ({mineCount})
               </button>
             )}
+            <button type="button" onClick={() => setFamilleOnly((v) => !v)} className={cn("cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition", familleOnly ? "border-green bg-mint text-green" : "border-line bg-paper hover:border-ink/30")}>
+              <span className="flex items-center gap-1.5"><Baby className="size-3.5" /> Famille & enfants</span>
+            </button>
+            <button type="button" onClick={() => setPmrOnly((v) => !v)} className={cn("cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition", pmrOnly ? "border-green bg-mint text-green" : "border-line bg-paper hover:border-ink/30")}>
+              <span className="flex items-center gap-1.5"><Accessibility className="size-3.5" /> Accessible PMR</span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.25fr_1fr]">
@@ -216,6 +260,29 @@ export default function EvenementList({ items, categories, create_url, manage_ur
             </div>
           </div>
         </>
+      )}
+
+      {/* Mes propositions personnelles */}
+      {mes_propositions.length > 0 && (
+        <section className="mt-10 rounded-[1.75rem] border border-line bg-paper p-6">
+          <h2 className="font-serif text-2xl font-medium">Mes propositions d'événements ({mes_propositions.length})</h2>
+          <p className="mt-1 text-sm text-muted">Suivez la validation administrative de vos propositions.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {mes_propositions.map((p) => (
+              <div key={p.id} className="flex flex-col justify-between gap-2 rounded-2xl border border-line bg-pale/50 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Link href={p.url} className="font-serif text-lg font-medium hover:underline">{p.title}</Link>
+                  <Badge tone={p.statut_moderation === "published" ? "green" : p.statut_moderation === "rejected" ? "coral" : "amber"} dot>
+                    {p.statut_moderation_label}
+                  </Badge>
+                </div>
+                {p.statut_moderation === "rejected" && p.motif_refus && (
+                  <p className="text-xs text-[#b4532f]">Motif du refus : {p.motif_refus}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
       )}
     </>
   );

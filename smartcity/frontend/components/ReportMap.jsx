@@ -37,12 +37,14 @@ const reportIcon = (r, selected, faded, iconFor, colorFor) =>
     html: `<div class="rp-pin${selected ? " rp-pin--on" : ""}${faded ? " rp-pin--faded" : ""}" style="--c:${colorFor(r)}">${iconSvg(iconFor(r) || MapPin)}</div>`,
   });
 const pickIcon = L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="rp-new"><span></span></div>` });
+const userIcon = L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="rp-user"><span></span></div>` });
 
-export default function ReportMap({ reports = [], selectedId = null, onSelect, pick = null, iconFor = defaultIcon, colorFor = defaultColor, districts = NONE, hotspots = NONE, label = "Carte des signalements", className = "" }) {
+export default function ReportMap({ reports = [], selectedId = null, onSelect, pick = null, userLocation = null, iconFor = defaultIcon, colorFor = defaultColor, districts = NONE, hotspots = NONE, label = "Carte des signalements", className = "" }) {
   const el = useRef(null);
   const map = useRef(null);
   const layer = useRef(null);
   const zones = useRef(null);
+  const userLayer = useRef(null);
   const pickMarker = useRef(null);
   const cb = useRef({});
   cb.current = { onSelect, onPick: pick?.onPick };
@@ -53,6 +55,7 @@ export default function ReportMap({ reports = [], selectedId = null, onSelect, p
     const m = L.map(el.current, { scrollWheelZoom: false }).setView(TUNIS, 12);
     addBaseTiles(m);
     zones.current = L.layerGroup().addTo(m);
+    userLayer.current = L.layerGroup().addTo(m);
     layer.current = L.layerGroup().addTo(m);
     m.on("click", (e) => cb.current.onPick?.(e.latlng.lat, e.latlng.lng));
     map.current = m;
@@ -93,6 +96,10 @@ export default function ReportMap({ reports = [], selectedId = null, onSelect, p
       if (r.lat == null) continue;
       const on = r.id === selectedId;
       const mk = L.marker([r.lat, r.lng], { icon: reportIcon(r, on, !!pick && !on, iconFor, colorFor), zIndexOffset: on ? 600 : 0, riseOnHover: true, keyboard: false, title: r.title }).addTo(g);
+      if (r.volunteer_count > 0) {
+        const vLabel = `${r.volunteer_count} volontaire${r.volunteer_count > 1 ? "s" : ""} en route`;
+        mk.bindTooltip(`<b>${esc(r.title)}</b><br>${esc(vLabel)}`, { direction: "top", offset: [0, -10] });
+      }
       mk.on("click", (e) => (L.DomEvent.stopPropagation(e), cb.current.onSelect?.(r.id)));
     }
   }, [reports, selectedId, !!pick]);
@@ -102,6 +109,40 @@ export default function ReportMap({ reports = [], selectedId = null, onSelect, p
     const r = reports.find((x) => x.id === selectedId);
     if (r?.lat != null && !pick) map.current.flyTo([r.lat, r.lng], Math.max(map.current.getZoom(), 15), { duration: 0.6 });
   }, [selectedId]);
+
+  // Position de l'utilisateur (« Vous êtes ici ») et cercle de rayon (mode « Autour de moi »).
+  useEffect(() => {
+    const g = userLayer.current;
+    const m = map.current;
+    if (!g || !m) return;
+    g.clearLayers();
+    if (!userLocation || userLocation.lat == null || userLocation.lng == null) return;
+
+    const { lat, lng, radius } = userLocation;
+    L.marker([lat, lng], { icon: userIcon, zIndexOffset: 700, keyboard: false })
+      .bindTooltip("Vous êtes ici", { direction: "top", offset: [0, -10] })
+      .addTo(g);
+
+    if (radius) {
+      const circle = L.circle([lat, lng], {
+        radius,
+        color: "#087a5b",
+        weight: 2,
+        dashArray: "6 6",
+        fillColor: "#c8f169",
+        fillOpacity: 0.16,
+        interactive: false,
+      }).addTo(g);
+      m.fitBounds(circle.getBounds(), { padding: [30, 30], maxZoom: 16 });
+    } else {
+      const bounds = L.latLngBounds([[lat, lng]]);
+      for (const r of reports) {
+        if (r.lat != null) bounds.extend([r.lat, r.lng]);
+      }
+      if (bounds.getNorthEast().equals(bounds.getSouthWest())) m.setView([lat, lng], 14);
+      else m.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+    }
+  }, [userLocation?.lat, userLocation?.lng, userLocation?.radius]);
 
   // Épingle du nouveau signalement (déplaçable).
   const pos = pick?.pos;

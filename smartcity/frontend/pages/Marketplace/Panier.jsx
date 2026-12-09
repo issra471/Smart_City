@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion } from "motion/react";
-import { LoaderCircle, Minus, Package, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { LoaderCircle, MapPin, Minus, Package, Plus, ShoppingCart, Store, Trash2, Truck } from "lucide-react";
 import { appLayout } from "../../layouts/AppShell";
-import { Badge, Btn, EmptyState, PageHeader } from "../../lib/ui";
+import { Badge, Btn, Card, EmptyState, PageHeader, cn } from "../../lib/ui";
 
 function unitLabel(label, qty = 1) {
   if (!label || label === "Kg") return label || "";
@@ -116,6 +116,9 @@ function PanierItemRow({ item, onRemove, onChangeQte }) {
 export default function Panier({ panier, passer_commande_url }) {
   const { urls } = usePage().props;
   const [busy, setBusy] = useState(false);
+  const [modeRemise, setModeRemise] = useState("retrait");
+  const [adresseLivraison, setAdresseLivraison] = useState("");
+  const [adresseError, setAdresseError] = useState("");
 
   const hasUnavailable = panier.items.some(
     (item) => item.status !== "disponible" || item.stock_dispo === 0 || item.quantite > item.stock_dispo,
@@ -135,11 +138,21 @@ export default function Panier({ panier, passer_commande_url }) {
   }
 
   function handleCommande() {
-    router.post(passer_commande_url, {}, {
-      preserveScroll: true,
-      onStart: () => setBusy(true),
-      onFinish: () => setBusy(false),
-    });
+    if (modeRemise === "livraison" && adresseLivraison.trim().length < 5) {
+      setAdresseError("Veuillez saisir une adresse de livraison (5 caractères minimum).");
+      return;
+    }
+    setAdresseError("");
+    router.post(
+      passer_commande_url,
+      { mode_remise: modeRemise, adresse_livraison: modeRemise === "livraison" ? adresseLivraison.trim() : "" },
+      {
+        forceFormData: true,
+        preserveScroll: true,
+        onStart: () => setBusy(true),
+        onFinish: () => setBusy(false),
+      },
+    );
   }
 
   return (
@@ -207,6 +220,57 @@ export default function Panier({ panier, passer_commande_url }) {
                 Certains articles ne sont plus disponibles ou dépassent le stock. Veuillez ajuster ou supprimer ces articles avant de passer commande.
               </div>
             )}
+
+            {/* Mode de remise */}
+            <Card className="p-4">
+              <p className="mb-2.5 text-xs font-semibold tracking-[0.12em] text-green uppercase">Mode de remise</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => (setModeRemise("retrait"), setAdresseError(""))}
+                  className={cn(
+                    "flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 px-3 py-3 text-xs font-semibold transition",
+                    modeRemise === "retrait" ? "border-green bg-mint text-green" : "border-line bg-paper text-muted hover:border-green/40",
+                  )}
+                >
+                  <Store className="size-4" />
+                  Retrait sur place
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModeRemise("livraison")}
+                  className={cn(
+                    "flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 px-3 py-3 text-xs font-semibold transition",
+                    modeRemise === "livraison" ? "border-green bg-mint text-green" : "border-line bg-paper text-muted hover:border-green/40",
+                  )}
+                >
+                  <Truck className="size-4" />
+                  Livraison
+                </button>
+              </div>
+              {modeRemise === "livraison" && (
+                <div className="mt-3">
+                  <label className="block text-xs font-semibold text-ink">
+                    Adresse de livraison <span className="text-coral">*</span>
+                    <div className="relative mt-1.5">
+                      <MapPin className="pointer-events-none absolute top-3 left-3 size-4 text-muted" />
+                      <input
+                        type="text"
+                        value={adresseLivraison}
+                        onChange={(e) => (setAdresseLivraison(e.target.value), setAdresseError(""))}
+                        placeholder="Rue, quartier, ville…"
+                        maxLength={255}
+                        className={cn(
+                          "w-full rounded-2xl border bg-paper py-2.5 pr-3 pl-9 text-sm font-normal outline-none transition focus:border-green focus:ring-4 focus:ring-green/10",
+                          adresseError ? "border-coral" : "border-line",
+                        )}
+                      />
+                    </div>
+                  </label>
+                  {adresseError && <p className="mt-1.5 text-xs font-medium text-[#b4532f]">{adresseError}</p>}
+                </div>
+              )}
+            </Card>
 
             <Btn onClick={handleCommande} icon={busy ? undefined : ShoppingCart} size="lg" disabled={busy || hasUnavailable} className="w-full">
               {busy && <LoaderCircle className="size-4 animate-spin" />}

@@ -10,7 +10,7 @@ MAX_PHOTO = 8 * 1024 * 1024
 class ProduitForm(forms.ModelForm):
     class Meta:
         model = Produit
-        fields = ["categorie", "titre", "description", "prix", "quantite", "unite", "telephone", "image"]
+        fields = ["categorie", "titre", "description", "prix", "quantite", "unite", "est_bio", "telephone", "image"]
         error_messages = {
             "categorie": {"required": "Choisissez une catégorie."},
             "titre": {"required": "Le titre est obligatoire."},
