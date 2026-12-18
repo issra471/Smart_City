@@ -12,6 +12,7 @@ from core.models import Habitant, Quartier
 BADGES_DEFINITIONS = [
     {
         "key": "sentinelle",
+        "description": "Signalez un animal errant, blessé ou perdu dans la ville.",
         "nom": "Sentinelle",
         "icone": "shield",
         "compteur": "signalements",
@@ -21,6 +22,7 @@ BADGES_DEFINITIONS = [
     },
     {
         "key": "sauveur",
+        "description": "Un de vos signalements est marqué « Résolu » par l'équipe municipale.",
         "nom": "Sauveur",
         "icone": "heart_pulse",
         "compteur": "resolus",
@@ -30,6 +32,7 @@ BADGES_DEFINITIONS = [
     },
     {
         "key": "voisin_vigilant",
+        "description": "Cliquez « Je l'ai vu aussi » sur le signalement urgent d'un autre citoyen.",
         "nom": "Voisin vigilant",
         "icone": "eye",
         "compteur": "confirmations",
@@ -39,6 +42,7 @@ BADGES_DEFINITIONS = [
     },
     {
         "key": "bon_voisin",
+        "description": "Engagez-vous comme volontaire sur un cas urgent, puis terminez votre intervention.",
         "nom": "Bon voisin",
         "icone": "hand_heart",
         "compteur": "engagements",
@@ -48,6 +52,7 @@ BADGES_DEFINITIONS = [
     },
     {
         "key": "bavard_utile",
+        "description": "Ajoutez un commentaire utile sur un signalement (les commentaires supprimés ne comptent pas).",
         "nom": "Bavard utile",
         "icone": "message",
         "compteur": "commentaires",
@@ -137,6 +142,8 @@ def calculer_badges(compteurs):
             {
                 "key": defn["key"],
                 "name": defn["nom"],
+                "description": defn["description"],
+                "points_per_action": POINTS_PAR_ACTION[defn["compteur"]],
                 "icon": defn["icone"],
                 "count": val,
                 "level_num": niveau_num,

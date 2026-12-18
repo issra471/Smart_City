@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { AtSign, Cake, CalendarDays, Check, Home, KeyRound, Loader2, Mail, MapPin, Pencil, Phone, ScanFace, ShieldCheck, Trash2, TriangleAlert, UserRound, X } from "lucide-react";
 import DjangoForm, { formHasErrors } from "../../components/DjangoForm";
 import FaceIdModal from "../../components/FaceIdModal";
+import AnimauxBadgesSection from "../../components/AnimauxBadgesSection";
 import { appLayout } from "../../layouts/AppShell";
 import { Avatar, Badge, Btn, Card, ease, fmtDate } from "../../lib/ui";
 
@@ -18,7 +19,7 @@ function Info({ icon: Icon, label, value, empty = "Non renseigné" }) {
   );
 }
 
-export default function Profile({ account, form }) {
+export default function Profile({ account, form, animaux_bilan }) {
   const { auth, csrf_token, urls } = usePage().props;
   // Si Django renvoie des erreurs, la fenêtre de modification reste ouverte.
   const [editing, setEditing] = useState(() => formHasErrors(form));
@@ -96,6 +97,7 @@ export default function Profile({ account, form }) {
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <div className="min-w-0">
         <Card className="p-6 sm:p-8">
           <h2 className="font-serif text-2xl">Informations personnelles</h2>
           <p className="mt-1 text-sm text-muted">Les informations associées à votre compte.</p>
@@ -111,6 +113,8 @@ export default function Profile({ account, form }) {
             </div>
           </dl>
         </Card>
+        {animaux_bilan && <AnimauxBadgesSection bilan={animaux_bilan} stacked />}
+        </div>
 
         <div className="flex flex-col gap-6">
           <Card className="p-6 sm:p-8">

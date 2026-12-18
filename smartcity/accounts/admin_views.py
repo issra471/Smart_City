@@ -188,6 +188,11 @@ class AdminUserBanView(StaffRequiredMixin, View):
         ban_type = request.POST.get("ban_type", "partial")
         reason = (request.POST.get("reason") or "").strip()[:255]
 
+        # Motif obligatoire : sans motif, rien n'est enregistré et le compte reste actif.
+        if not reason:
+            messages.error(request, "Le motif est obligatoire")
+            return redirect(next_url)
+
         if ban_type == "permanent":
             profile.is_banned = True
             profile.ban_permanent = True
@@ -195,7 +200,7 @@ class AdminUserBanView(StaffRequiredMixin, View):
             profile.ban_reason = reason
             profile.banned_at = timezone.now()
             profile.save()
-            messages.success(request, f"Le compte @{target.get_username()} a été banni définitivement.")
+            messages.success(request, "Compte banni définitivement avec succès")
             return redirect(next_url)
 
         raw_until = (request.POST.get("banned_until") or "").strip()
@@ -213,10 +218,7 @@ class AdminUserBanView(StaffRequiredMixin, View):
         profile.ban_reason = reason
         profile.banned_at = timezone.now()
         profile.save()
-        messages.success(
-            request,
-            f"@{target.get_username()} est suspendu jusqu'au {timezone.localtime(until).strftime('%d/%m/%Y à %H:%M')}.",
-        )
+        messages.success(request, "Compte banni avec succès")
         return redirect(next_url)
 
 
@@ -342,7 +344,7 @@ class AdminUserStatsView(StaffRequiredMixin, InertiaMixin, TemplateView):
             "breakdown": {
                 "status": [
                     {"label": "Actifs", "count": active_clean},
-                    {"label": "Suspendus (temporaire)", "count": banned_temp},
+                    {"label": "Bannis temporairement", "count": banned_temp},
                     {"label": "Bannis (permanent)", "count": banned_perm},
                     {"label": "Désactivés", "count": disabled_count},
                 ],

@@ -24,6 +24,7 @@ export default function BanUserModal({ user, onClose, nextUrl }) {
   const [banType, setBanType] = useState("partial");
   const [until, setUntil] = useState(() => addHours(24));
   const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export default function BanUserModal({ user, onClose, nextUrl }) {
     setBanType("partial");
     setUntil(addHours(24));
     setReason("");
+    setReasonError("");
     const onKey = (e) => e.key === "Escape" && !busy && onClose();
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -43,6 +45,10 @@ export default function BanUserModal({ user, onClose, nextUrl }) {
   function submit(e) {
     e.preventDefault();
     if (!user) return;
+    if (!reason.trim()) {
+      setReasonError("Le motif est obligatoire");
+      return;
+    }
     router.post(
       user.ban_url,
       {
@@ -146,17 +152,30 @@ export default function BanUserModal({ user, onClose, nextUrl }) {
 
               <div>
                 <label htmlFor="ban-reason" className="mb-2 block text-sm font-semibold">
-                  Motif (facultatif)
+                  Motif <span className="text-coral">*</span>
                 </label>
                 <input
                   id="ban-reason"
                   type="text"
                   maxLength={255}
                   value={reason}
-                  onChange={(e) => setReason(e.target.value)}
+                  onChange={(e) => {
+                    setReason(e.target.value);
+                    if (reasonError) setReasonError("");
+                  }}
+                  aria-invalid={!!reasonError}
+                  aria-describedby={reasonError ? "ban-reason-error" : undefined}
                   placeholder="Ex : Non-respect des règles de la plateforme"
-                  className="w-full rounded-2xl border border-line bg-paper px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-muted/60 focus:border-green focus:ring-4 focus:ring-green/10"
+                  className={cn(
+                    "w-full rounded-2xl border bg-paper px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-muted/60 focus:ring-4",
+                    reasonError ? "border-[#b4532f] focus:ring-coral/20" : "border-line focus:border-green focus:ring-green/10",
+                  )}
                 />
+                {reasonError && (
+                  <p id="ban-reason-error" role="alert" className="mt-2 text-sm font-medium text-[#b4532f]">
+                    {reasonError}
+                  </p>
+                )}
               </div>
 
               <div className="mt-2 flex flex-wrap items-center justify-end gap-3">

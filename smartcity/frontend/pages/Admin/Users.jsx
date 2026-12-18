@@ -186,7 +186,7 @@ export default function Users({ users, query, sort = "name_asc", page }) {
                         {u.is_banned ? (
                           <div>
                             <Badge tone="coral" dot>
-                              {u.ban_permanent ? "Banni (permanent)" : "Suspendu"}
+                              {u.ban_permanent ? "Banni (permanent)" : "Banni temporairement"}
                             </Badge>
                             {!u.ban_permanent && u.banned_until && (
                               <span className="mt-1 block text-[11px] text-muted">Jusqu'au {fmtShort(u.banned_until)}</span>
