@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, BarChart3, Download, Flag, History, Search, ShoppingBasket } from "lucide-react";
 import { adminLayout } from "../../layouts/AppShell";
 import { Badge, Btn, Chips, EmptyState, MARKET_ICONS, PageHeader, STATUS_TONE, cn, fmtRelative } from "../../lib/ui";
+import AdminPriceAlertsPanel from "../../components/AdminPriceAlertsPanel";
 
 function Row({ p }) {
   const [showRetire, setShowRetire] = useState(false);
@@ -80,7 +81,10 @@ export default function AdminMarketplace({
   signalements_url,
   historique_url,
   stats_url,
+  alertes_prix = [],
+  alertes_prix_count = 0,
 }) {
+  const [activeTab, setActiveTab] = useState("annonces");
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
   const [query, setQuery] = useState("");
@@ -130,7 +134,33 @@ export default function AdminMarketplace({
         <div className="px-5 py-4"><p className="font-serif text-4xl leading-none font-medium" style={{ color: "#e0603a" }}>{items.filter((p) => p.status === "retire").length}</p><p className="mt-1.5 text-sm text-paper/60">retirés</p></div>
       </div>
 
-      {items.length === 0 ? (
+      {/* Onglets : Annonces / Prix suspects */}
+      <div className="mb-5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab("annonces")}
+          className={cn(
+            "cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold transition",
+            activeTab === "annonces" ? "border-deep bg-deep text-lime" : "border-line bg-paper text-ink hover:border-green/50",
+          )}
+        >
+          Annonces ({items.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("prix_suspects")}
+          className={cn(
+            "cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold transition",
+            activeTab === "prix_suspects" ? "border-[#b4532f] bg-coral/15 text-[#b4532f]" : "border-line bg-paper text-ink hover:border-coral/50",
+          )}
+        >
+          Prix suspects ({alertes_prix_count})
+        </button>
+      </div>
+
+      {activeTab === "prix_suspects" ? (
+        <AdminPriceAlertsPanel alertes={alertes_prix} />
+      ) : items.length === 0 ? (
         <EmptyState icon={ShoppingBasket} title="Aucune annonce" text="Le marché est vide pour le moment." />
       ) : (
         <>

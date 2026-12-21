@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
-import { AlertCircle, ArrowLeft, CalendarHeart, ImagePlus, LoaderCircle, MapPin, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, CalendarHeart, ImagePlus, LoaderCircle, MapPin, Sparkles, X } from "lucide-react";
 import { appLayout } from "../../layouts/AppShell";
 import { Btn, Card, EVENT_ICONS, cn } from "../../lib/ui";
 
@@ -56,6 +56,14 @@ export default function EvenementForm({ form, categories, editing, current_image
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiSlow, setAiSlow] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [aiNotice, setAiNotice] = useState("");
+  const [aiProposal, setAiProposal] = useState("");
+  const [aiTitleProposal, setAiTitleProposal] = useState("");
+  const [aiWarnings, setAiWarnings] = useState([]);
+  const [aiAction, setAiAction] = useState("");
   const [edited, setEdited] = useState({});
   const fileInput = useRef(null);
 
@@ -89,6 +97,108 @@ export default function EvenementForm({ form, categories, editing, current_image
   function pick(lat, lng) {
     setPos({ lat, lng });
     touch("latitude", "longitude");
+  }
+
+  function getCsrfToken() {
+    const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  async function generateWithAI(actionName) {
+    const isFromTitle = actionName === "description";
+    if (isFromTitle && !titre.trim()) {
+      setAiError("Saisissez un titre avant de générer une description avec l'IA.");
+      setAiNotice("");
+      return;
+    }
+    if (!isFromTitle && !description.trim()) {
+      setAiError("Saisissez une description avant de demander une génération IA.");
+      setAiNotice("");
+      return;
+    }
+
+    setAiBusy(true);
+    setAiError("");
+    setAiNotice("");
+    setAiProposal("");
+    setAiTitleProposal("");
+    setAiWarnings([]);
+    setAiAction(actionName);
+    setAiSlow(false);
+    const slowTimer = setTimeout(() => setAiSlow(true), 3000);
+    try {
+      const payload = isFromTitle
+        ? {
+            mode: "description",
+            title: titre.trim(),
+            event_type: categorie,
+          }
+        : {
+            mode: actionName,
+            description,
+            event_type: categorie,
+          };
+      const response = await fetch("/events/ai/generate/", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCsrfToken(),
+          "Accept": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+      if (!response.ok) {
+        throw new Error(data?.error || "La génération IA a échoué. Veuillez réessayer.");
+      }
+      const proposal = typeof data?.proposal === "string" ? data.proposal.trim() : "";
+      if (!proposal) {
+        throw new Error("Le générateur IA n'a renvoyé aucune proposition.");
+      }
+      if (isFromTitle) {
+        setDescription(proposal);
+        touch("description");
+        setAiNotice("Proposition générée à partir du titre et placée dans la description. Vous pouvez la relire et la modifier librement avant de publier.");
+        setAiWarnings(data.warnings || []);
+      } else {
+        setAiProposal(proposal);
+        setAiTitleProposal(data.title_proposal || "");
+        setAiWarnings([...(data.warnings || []), ...(data.title_warnings || [])]);
+      }
+    } catch (error) {
+      if (error instanceof TypeError) {
+        setAiError("Impossible de contacter le générateur IA. Vérifiez votre connexion et réessayez.");
+      } else {
+        setAiError(error.message || "La génération IA est temporairement indisponible.");
+      }
+    } finally {
+      clearTimeout(slowTimer);
+      setAiBusy(false);
+      setAiSlow(false);
+    }
+  }
+
+  function acceptAIProposal() {
+    if (aiAction === "title") {
+      setTitre(aiProposal);
+      touch("titre");
+    } else {
+      setDescription(aiProposal);
+      touch("description");
+    }
+    setAiProposal("");
+  }
+
+  function acceptAITitleProposal() {
+    setTitre(aiTitleProposal);
+    touch("titre");
+    setAiTitleProposal("");
   }
 
   function submit(e) {
@@ -145,16 +255,90 @@ export default function EvenementForm({ form, categories, editing, current_image
             {/* Titre */}
             <label className="block text-sm font-semibold">
               Titre <span className="text-coral">*</span>
-              <input value={titre} onChange={(e) => (setTitre(e.target.value), touch("titre"))} maxLength={150} placeholder="Ex. Marché nocturne de La Marsa" className={cn(INPUT, errors.titre?.length && "border-coral")} />
+              <input value={titre} onChange={(e) => (setTitre(e.target.value), touch("titre"), setAiError(""))} maxLength={150} placeholder="Ex. Marché nocturne de La Marsa" className={cn(INPUT, errors.titre?.length && "border-coral")} />
               <Err list={errors.titre} />
             </label>
 
             {/* Description */}
             <label className="block text-sm font-semibold">
               Description <span className="text-coral">*</span>
-              <textarea rows={4} value={description} onChange={(e) => (setDescription(e.target.value), touch("description"))} placeholder="Programme, horaires, public visé…" className={cn(INPUT, "resize-y", errors.description?.length && "border-coral")} />
+              <textarea rows={4} value={description} onChange={(e) => (setDescription(e.target.value), touch("description"), setAiError(""))} placeholder="Programme, horaires, public visé…" className={cn(INPUT, "resize-y", errors.description?.length && "border-coral")} />
               <Err list={errors.description} />
             </label>
+
+            <div className="rounded-2xl border border-green/20 bg-mint/40 p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-green">
+                <Sparkles className="size-4" />
+                Assistance IA
+              </div>
+              <p className="mt-1 text-xs text-muted">« Générer avec l'IA » rédige une proposition de description à partir du titre sans modifier ce dernier. Les autres modes travaillent sur la description.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {[
+                  ["description", "Générer avec l'IA"],
+                  ["rephrase", "Reformuler"],
+                  ["title", "Générer un titre"],
+                  ["summarize", "Résumer"],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled={aiBusy}
+                    onClick={() => generateWithAI(value)}
+                    className="cursor-pointer rounded-full border border-green/25 bg-paper px-3 py-2 text-xs font-semibold text-green transition hover:border-green hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {aiBusy && aiAction === value ? (
+                      <span className="flex items-center gap-1.5"><LoaderCircle className="size-3.5 animate-spin" /> Génération…</span>
+                    ) : label}
+                  </button>
+                ))}
+              </div>
+              {aiError && (
+                <div role="alert" className="mt-3 flex items-start gap-2 rounded-xl border border-coral/30 bg-coral/10 px-3.5 py-2.5 text-sm font-medium text-[#b4532f]">
+                  <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                  <span>{aiError}</span>
+                </div>
+              )}
+              {aiNotice && (
+                <p role="status" className="mt-3 rounded-xl border border-green/20 bg-paper px-3.5 py-2.5 text-sm text-green">
+                  {aiNotice}
+                </p>
+              )}
+              {aiBusy && aiSlow && <p role="status" className="mt-3 text-sm text-muted">Le modèle local se charge pour cette demande; les prochaines générations devraient être plus rapides.</p>}
+              {aiWarnings.map((warning) => (
+                <p key={warning} role="status" className="mt-3 text-sm text-[#9a5b16]">{warning}</p>
+              ))}
+              {aiProposal && (
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-line bg-paper p-3">
+                    <p className="text-xs font-semibold text-muted">{aiAction === "title" ? "Description source" : "Description originale"}</p>
+                    <p className="mt-2 whitespace-pre-line text-sm">{description}</p>
+                  </div>
+                  <div className="rounded-xl border border-green/25 bg-paper p-3">
+                    <p className="text-xs font-semibold text-green">{aiAction === "title" ? "Titre proposé" : "Description proposée"}</p>
+                    <p className="mt-2 whitespace-pre-line text-sm">{aiProposal}</p>
+                  </div>
+                  {aiTitleProposal && (
+                    <div className="rounded-xl border border-green/25 bg-paper p-3 sm:col-span-2">
+                      <p className="text-xs font-semibold text-green">Titre proposé</p>
+                      <p className="mt-2 text-sm">{aiTitleProposal}</p>
+                    </div>
+                  )}
+                  <div className="flex gap-2 sm:col-span-2">
+                    <button type="button" onClick={acceptAIProposal} className="cursor-pointer rounded-full bg-green px-4 py-2 text-sm font-semibold text-white">
+                      {aiAction === "title" ? "Utiliser ce titre" : "Remplacer la description"}
+                    </button>
+                    {aiTitleProposal && (
+                      <button type="button" onClick={acceptAITitleProposal} className="cursor-pointer rounded-full border border-green/25 bg-paper px-4 py-2 text-sm font-semibold text-green">
+                        Utiliser le titre proposé
+                      </button>
+                    )}
+                    <button type="button" onClick={() => generateWithAI(aiAction)} className="cursor-pointer rounded-full border border-line px-4 py-2 text-sm font-semibold">
+                      Recommencer
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Lieu + adresse */}
             <div className="grid gap-5 sm:grid-cols-2">

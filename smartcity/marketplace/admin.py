@@ -3,6 +3,7 @@ from .models import (
     AvisVendeur,
     Commande,
     CommandeItem,
+    EstimationPrix,
     Favori,
     HistoriqueAdminMarketplace,
     Panier,
@@ -20,3 +21,4 @@ admin.site.register(AvisVendeur)
 admin.site.register(Favori)
 admin.site.register(SignalementProduit)
 admin.site.register(HistoriqueAdminMarketplace)
+admin.site.register(EstimationPrix)

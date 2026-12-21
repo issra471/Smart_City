@@ -11,11 +11,12 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncMonth
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -27,6 +28,7 @@ from .forms import ProduitForm
 from .models import (
     AvisVendeur,
     Commande,
+    EstimationPrix,
     Favori,
     HistoriqueAdminMarketplace,
     Panier,
@@ -36,9 +38,11 @@ from .models import (
 )
 from .services import (
     creer_commandes_depuis_panier,
+    evaluer_et_enregistrer_estimation,
     journaliser_action_admin,
     restituer_stock_commande,
     stats_vendeurs,
+    traiter_alerte_prix,
 )
 
 User = get_user_model()
@@ -162,6 +166,7 @@ class FormPageMixin(InertiaFormMixin):
             "current_image": self.object.image.url if editing and self.object.image else None,
             "action": self.request.path,
             "cancel_url": reverse("marketplace:detail", args=[self.object.pk]) if editing else reverse("marketplace:list"),
+            "estimer_prix_url": reverse("marketplace:estimer_prix"),
         }
 
 
@@ -173,6 +178,17 @@ class ItemCreate(LoginRequiredMixin, FormPageMixin, CreateView):
         form.instance.vendeur = self.request.user
         response = super().form_valid(form)
         messages.success(self.request, "Produit publié sur le marché local.")
+        estimation = evaluer_et_enregistrer_estimation(self.object)
+        if estimation and estimation.statut_alerte == "eleve":
+            messages.warning(
+                self.request,
+                "Votre produit est publié, mais son prix semble élevé par rapport au marché : il sera vérifié par l'administration.",
+            )
+        elif estimation and estimation.statut_alerte == "bas":
+            messages.warning(
+                self.request,
+                "Votre produit est publié, mais son prix semble anormalement bas par rapport au marché : il sera vérifié par l'administration.",
+            )
         return response
 
     def get_success_url(self):
@@ -192,6 +208,17 @@ class ItemUpdate(LoginRequiredMixin, FormPageMixin, UpdateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         messages.success(self.request, "Produit modifié.")
+        estimation = evaluer_et_enregistrer_estimation(self.object)
+        if estimation and estimation.statut_alerte == "eleve":
+            messages.warning(
+                self.request,
+                "Modification enregistrée. Ce prix semble élevé par rapport au marché et sera vérifié par l'administration.",
+            )
+        elif estimation and estimation.statut_alerte == "bas":
+            messages.warning(
+                self.request,
+                "Modification enregistrée. Ce prix semble anormalement bas par rapport au marché et sera vérifié par l'administration.",
+            )
         return response
 
     def get_success_url(self):
@@ -802,6 +829,9 @@ class AdminMarketplace(StaffRequiredMixin, InertiaMixin, ListView):
             "signalements_url": reverse("marketplace:admin_signalements"),
             "historique_url": reverse("marketplace:admin_historique"),
             "stats_url": reverse("marketplace:admin_stats"),
+            "alertes_prix": _alertes_prix_payload(),
+            "alertes_prix_count": _alertes_prix_a_verifier_count(),
+            "alertes_prix_url": reverse("marketplace:admin_alertes_prix"),
         }
 
 
@@ -1093,3 +1123,188 @@ def export_commandes_csv(request):
             f"{c.total:.2f}",
         ])
     return response
+
+
+# ------------------------------------------------------------------ IA Estimation de prix & alertes
+
+
+def _alertes_prix_a_verifier_count():
+    """Nombre d'alertes prix encore à vérifier (hors produits déjà retirés par l'administration)."""
+    return (
+        EstimationPrix.objects.filter(statut_alerte__in=("eleve", "bas"), vue_par_admin=False)
+        .exclude(produit__statut="retire")
+        .count()
+    )
+
+
+def _alertes_prix_payload(statut_filter="", only_unseen=False):
+    """Sérialise les estimations marquées comme prix suspects pour l'administration."""
+    qs = (
+        EstimationPrix.objects.filter(statut_alerte__in=("eleve", "bas"))
+        .select_related("produit", "produit__vendeur", "traite_par")
+    )
+    if statut_filter in ("eleve", "bas"):
+        qs = qs.filter(statut_alerte=statut_filter)
+    if only_unseen:
+        qs = qs.filter(vue_par_admin=False)
+    items = []
+    for e in qs:
+        p = e.produit
+        items.append({
+            "id": e.pk,
+            "produit_id": p.pk,
+            "produit_titre": p.titre,
+            "produit_statut": p.statut,
+            "produit_statut_label": p.get_statut_display(),
+            "produit_url": reverse("marketplace:detail", args=[p.pk]),
+            "category_label": p.get_categorie_display(),
+            "vendeur": display_name(p.vendeur),
+            "prix_saisi": str(e.prix_saisi),
+            "prix_estime": str(e.prix_estime) if e.prix_estime is not None else None,
+            "borne_basse": str(e.borne_basse) if e.borne_basse is not None else None,
+            "borne_haute": str(e.borne_haute) if e.borne_haute is not None else None,
+            "ecart_pct": e.ecart_pct,
+            "statut_estimation": e.statut_estimation,
+            "statut_alerte": e.statut_alerte,
+            "statut_alerte_label": e.get_statut_alerte_display(),
+            "quantite_estimee": e.quantite_estimee,
+            "unite_estimee": e.unite_estimee,
+            "version_modele": e.version_modele,
+            "date": iso(e.date),
+            "vue_par_admin": e.vue_par_admin,
+            "decision_admin": e.decision_admin,
+            "decision_admin_label": e.get_decision_admin_display(),
+            "traite_par": display_name(e.traite_par) if e.traite_par else None,
+            "traiter_url": reverse("marketplace:traiter_alerte_prix", args=[e.pk]),
+        })
+    return items
+
+
+@require_POST
+def estimer_prix_api(request):
+    """Endpoint JSON authentifié (POST + CSRF) pour la suggestion de prix en cours de saisie."""
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Authentification requise."}, status=401)
+
+    # Limitation de fréquence simple : 30 requêtes par minute et par utilisateur
+    rate_key = f"mkt_estimer_prix_rate:{request.user.pk}"
+    hits = cache.get(rate_key, 0)
+    if hits >= 30:
+        return JsonResponse({"error": "Trop de requêtes, veuillez patienter quelques secondes."}, status=429)
+    cache.set(rate_key, hits + 1, timeout=60)
+
+    data = _extract_payload(request)
+    titre = str(data.get("titre") or "").strip()
+    description = str(data.get("description") or "").strip()
+    categorie = str(data.get("categorie") or "autre").strip()
+    unite = str(data.get("unite") or "piece").strip()
+    raw_bio = data.get("bio")
+    bio = str(raw_bio).lower() in ("true", "1", "on", "oui") if not isinstance(raw_bio, bool) else raw_bio
+
+    # Validation serveur stricte
+    valid_cats = {v for v, _ in Produit.CATEGORIES}
+    valid_unites = {v for v, _ in Produit.UNITES}
+    if len(titre) > 200 or len(description) > 2000:
+        return JsonResponse({"error": "Texte trop long."}, status=400)
+    if categorie not in valid_cats:
+        return JsonResponse({"error": "Catégorie invalide."}, status=400)
+    if unite not in valid_unites:
+        return JsonResponse({"error": "Unité invalide."}, status=400)
+
+    prix_val = None
+    raw_prix = str(data.get("prix") or "").strip().replace(",", ".")
+    if raw_prix:
+        try:
+            prix_val = float(raw_prix)
+            if prix_val <= 0 or prix_val > 1_000_000:
+                return JsonResponse({"error": "Le prix doit être supérieur à 0."}, status=400)
+        except ValueError:
+            return JsonResponse({"error": "Prix invalide."}, status=400)
+
+    raw_qte = str(data.get("quantite") or "").strip()
+    qte_val = None
+    if raw_qte:
+        try:
+            qte_val = float(raw_qte.replace(",", "."))
+            if qte_val <= 0:
+                return JsonResponse({"error": "La quantité doit être supérieure à 0."}, status=400)
+        except ValueError:
+            return JsonResponse({"error": "Quantité invalide."}, status=400)
+
+    from .ml.predictor import estimer_prix, evaluer_alerte_prix
+
+    est = estimer_prix(
+        titre=titre,
+        description=description,
+        categorie=categorie,
+        quantite=qte_val,
+        unite=unite,
+        bio=bio,
+    )
+    statut_alerte, ecart_pct = ("aucune", None)
+    if prix_val is not None:
+        statut_alerte, ecart_pct = evaluer_alerte_prix(prix_val, est)
+
+    return JsonResponse({
+        "statut": est.get("statut", "indisponible"),
+        "prix_estime": est.get("prix_estime"),
+        "prix_bas": est.get("prix_bas"),
+        "prix_haut": est.get("prix_haut"),
+        "quantite_estimee": est.get("quantite_estimee"),
+        "unite_estimee": est.get("unite_estimee"),
+        "extraction_source": est.get("extraction_source"),
+        "version_modele": est.get("version_modele"),
+        "statut_alerte": statut_alerte,
+        "ecart_pct": ecart_pct,
+        "marge_basse": est.get("marge_basse"),
+        "marge_haute": est.get("marge_haute"),
+    })
+
+
+@login_required
+def admin_alertes_prix(request):
+    """Endpoint JSON réservé à l'administrateur : liste et filtrage des alertes prix suspects."""
+    if not request.user.is_staff:
+        raise PermissionDenied
+    statut_filter = request.GET.get("statut", "").strip()
+    only_unseen = request.GET.get("non_vues", "").strip() in ("1", "true", "oui")
+    alertes = _alertes_prix_payload(statut_filter=statut_filter, only_unseen=only_unseen)
+    return JsonResponse({
+        "alertes": alertes,
+        "count": _alertes_prix_a_verifier_count(),
+    })
+
+
+@login_required
+@require_POST
+def traiter_alerte_prix_view(request, pk):
+    """L'admin ignore une alerte prix ou retire le produit (réutilise la logique existante)."""
+    if not request.user.is_staff:
+        raise PermissionDenied
+    estimation = get_object_or_404(EstimationPrix.objects.select_related("produit"), pk=pk)
+    data = _extract_payload(request)
+    decision = str(data.get("decision") or "").strip()
+    motif = str(data.get("motif") or "").strip()
+
+    if decision not in ("ignorer", "retirer"):
+        if "application/json" in request.META.get("HTTP_ACCEPT", ""):
+            return JsonResponse({"error": "Décision invalide."}, status=400)
+        messages.error(request, "Décision invalide.")
+        return redirect("marketplace:admin")
+
+    if decision == "retirer" and len(motif) < 3:
+        if "application/json" in request.META.get("HTTP_ACCEPT", ""):
+            return JsonResponse({"error": "Indiquez un motif de retrait (3 caractères minimum)."}, status=400)
+        messages.error(request, "Indiquez un motif de retrait (3 caractères minimum).")
+        return redirect("marketplace:admin")
+
+    traiter_alerte_prix(estimation, request.user, decision, motif=motif)
+    if decision == "ignorer":
+        msg = f"Alerte de prix ignorée pour « {estimation.produit.titre} »."
+    else:
+        msg = f"« {estimation.produit.titre} » retiré du marché suite à l'alerte de prix."
+
+    if "application/json" in request.META.get("HTTP_ACCEPT", ""):
+        return JsonResponse({"ok": True, "message": msg})
+    messages.success(request, msg)
+    return redirect("marketplace:admin")

@@ -12,6 +12,13 @@ class Evenement(models.Model):
         ("nature", "Nature & environnement"),
         ("marche", "Marchés & brocantes"),
         ("atelier", "Ateliers & formations"),
+        ("famille", "Famille"),
+        ("gastronomie", "Gastronomie"),
+        ("loisirs", "Loisirs"),
+        ("patrimoine", "Patrimoine"),
+        ("sensibilisation", "Sensibilisation"),
+        ("sport_nature", "Sport & Nature"),
+        ("ecologie", "Écologie"),
         ("autre", "Autre"),
     ]
     MODERATION_STATUTS = [

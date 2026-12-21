@@ -4,6 +4,20 @@ __pycache__/
 media/
 .venv/
 .venv-local/
+.venv-ml/
+.venv-ml-event/
 node_modules/
 frontend_dist/
 .env
+
+# ML - Modèles PyTorch
+reco_model.pt
+*.pt
+lora_materiel/
+**/checkpoint-*/
+
+# ML - Données (garder .gitkeep)
+ml/e3_recommandation/data/**/*.csv
+
+# Jupyter
+.ipynb_checkpoints/

@@ -107,6 +107,11 @@ EVENEMENTS = [  # (titre, description, lieu, catégorie, décalage en jours, heu
     ("Atelier réparation de vélos", "Apportez votre vélo, repartez avec un vélo qui roule.", "Station La Marsa", "atelier", 15, 14, 36.8782, 10.3247),
     ("Course solidaire du lac", "5 km autour du lac. Inscription libre, ravitaillement offert.", "Les Berges du Lac", "sport", 20, 8, 36.8325, 10.2330),
     ("Fête des voisins", "Un grand repas partagé entre habitants du quartier.", "Rue des Écoles, La Goulette", "autre", -12, 19, 36.8183, 10.3050),
+    ("Campagne de sensibilisation au tri des déchets", "Apprendre à trier les déchets, découvrir les consignes locales et recevoir un kit de tri.", "Maison de quartier, La Marsa", "sensibilisation", 4, 10, 36.8790, 10.3218),
+    ("Nettoyage citoyen du parc municipal", "Opération collective de ramassage des déchets avec gants, sacs et matériel fournis.", "Parc du Belvédère, Tunis", "ecologie", 7, 9, 36.8236, 10.1772),
+    ("Plantation participative d'arbres et d'arbustes", "Planter et entretenir des arbres locaux pour renforcer la biodiversité urbaine.", "Jardin public, Les Berges du Lac", "ecologie", 12, 8, 36.8320, 10.2310),
+    ("Atelier compostage et réduction du gaspillage", "Découvrir le compostage domestique, préparer son lombricomposteur et limiter les déchets.", "Maison des associations, Gammarth", "sensibilisation", 18, 14, 36.9078, 10.2885),
+    ("Nettoyage des berges et découverte de la biodiversité", "Nettoyer les berges du lac puis participer à une observation guidée des oiseaux.", "Les Berges du Lac", "ecologie", 24, 8, 36.8325, 10.2330),
 ]
 # (nom, responsable, téléphone, cas traités)
 PARTENAIRES = [
@@ -154,6 +159,11 @@ class Command(BaseCommand):
         admin = User.objects.filter(username="admin").first() or citizen
         now = timezone.now()
 
+        campaign_titles = [item[0] for item in EVENEMENTS if item[3] in ("sensibilisation", "ecologie")][-5:]
+        Evenement.objects.filter(
+            organisateur__username__startswith="reco_synthetic_"
+        ).exclude(titre__in=campaign_titles).delete()
+
         for nom, adresse, lat, lng, transports in STATIONS:
             station, created = Station.objects.get_or_create(nom=nom, defaults={"adresse": adresse, "latitude": lat, "longitude": lng})
             if created:
@@ -183,7 +193,19 @@ class Command(BaseCommand):
             date = (now + timedelta(days=days)).replace(hour=hour, minute=0, second=0, microsecond=0)
             evt, created = Evenement.objects.get_or_create(
                 titre=titre,
-                defaults={"organisateur": citizen if days > 5 else admin, "description": desc, "lieu": lieu, "categorie": cat, "date": date, "latitude": lat, "longitude": lng},
+                defaults={
+                    "organisateur": citizen if days > 5 else admin,
+                    "description": desc,
+                    "lieu": lieu,
+                    "adresse": lieu,
+                    "categorie": cat,
+                    "date": date,
+                    "date_fin": date + timedelta(hours=2),
+                    "latitude": lat,
+                    "longitude": lng,
+                    "statut_moderation": "published",
+                    "capacite": 80,
+                },
             )
             if created and days > 0:
                 evt.participants.add(citizen)

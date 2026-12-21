@@ -290,3 +290,58 @@ class HistoriqueAdminMarketplace(models.Model):
 
     def __str__(self):
         return f"[{self.get_action_display()}] {self.cible}"
+
+
+class EstimationPrix(models.Model):
+    """Estimation IA du prix et alerte éventuelle, dans une table séparée de Produit."""
+
+    STATUTS_ESTIMATION = [
+        ("ok", "Estimation fiable"),
+        ("mode_degrade", "Mode dégradé (baseline)"),
+        ("pas_assez_de_donnees", "Pas assez de données"),
+        ("indisponible", "Modèle indisponible"),
+    ]
+    STATUTS_ALERTE = [
+        ("aucune", "Aucune alerte"),
+        ("eleve", "Prix élevé suspect"),
+        ("bas", "Prix anormalement bas"),
+    ]
+    DECISIONS_ADMIN = [
+        ("en_attente", "En attente"),
+        ("ignoree", "Alerte ignorée"),
+        ("retire", "Produit retiré"),
+    ]
+
+    produit = models.OneToOneField(
+        Produit,
+        on_delete=models.CASCADE,
+        related_name="estimation_prix",
+    )
+    prix_saisi = models.DecimalField(max_digits=8, decimal_places=2)
+    prix_estime = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    borne_basse = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    borne_haute = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    ecart_pct = models.FloatField(null=True, blank=True)
+    statut_estimation = models.CharField(max_length=25, choices=STATUTS_ESTIMATION, default="indisponible")
+    statut_alerte = models.CharField(max_length=10, choices=STATUTS_ALERTE, default="aucune")
+    quantite_estimee = models.FloatField(null=True, blank=True)
+    unite_estimee = models.CharField(max_length=10, blank=True)
+    version_modele = models.CharField(max_length=40, blank=True)
+    date = models.DateTimeField(auto_now=True)
+    vue_par_admin = models.BooleanField(default=False)
+    decision_admin = models.CharField(max_length=15, choices=DECISIONS_ADMIN, default="en_attente")
+    traite_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="alertes_prix_traitees",
+    )
+    date_decision = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-date"]
+        indexes = [models.Index(fields=["statut_alerte", "vue_par_admin"])]
+
+    def __str__(self):
+        return f"Estimation {self.produit} ({self.get_statut_alerte_display()})"

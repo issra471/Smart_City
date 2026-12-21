@@ -1,0 +1,253 @@
+{
+  "version": "v1.0.0",
+  "trained_at": "2026-12-21T21:39:31.186453+00:00",
+  "random_seed": 42,
+  "n_train": 974,
+  "n_val": 209,
+  "n_test": 198,
+  "selected_model_key": "elasticnet_tfidf",
+  "selected_model_label": "ElasticNet (TF-IDF mots FR/AR + char n-grammes)",
+  "beats_baseline": true,
+  "best_params": {
+    "model__alpha": 0.001,
+    "model__l1_ratio": 0.2
+  },
+  "quantiles_log": {
+    "q_low": -0.853646,
+    "q_high": 1.003042,
+    "low_p": 0.05,
+    "high_p": 0.95
+  },
+  "seuils_alerte": {
+    "marge_basse": 0.85,
+    "marge_haute": 1.25,
+    "fp_validation_pct": 4.78
+  },
+  "seuils_effectif": {
+    "min_samples_family": 5,
+    "min_samples_category_unit": 10
+  },
+  "comparaison_modeles": [
+    {
+      "key": "baseline_median",
+      "label": "Baseline (médiane famille/catégorie/unité)",
+      "cv_rmse_log": null,
+      "val": {
+        "n": 209,
+        "mae_dt": 62.71,
+        "mape_pct": 111.21,
+        "median_rel_err_pct": 41.67,
+        "r2_log": 0.5228,
+        "rmse_log": 0.9132
+      },
+      "test": {
+        "n": 198,
+        "mae_dt": 33.75,
+        "mape_pct": 84.2,
+        "median_rel_err_pct": 42.56,
+        "r2_log": 0.5891,
+        "rmse_log": 0.8034
+      },
+      "best_params": {}
+    },
+    {
+      "key": "ridge_tfidf",
+      "label": "Ridge (TF-IDF mots FR/AR + char n-grammes)",
+      "cv_rmse_log": 0.5616,
+      "val": {
+        "n": 209,
+        "mae_dt": 29.23,
+        "mape_pct": 47.41,
+        "median_rel_err_pct": 34.41,
+        "r2_log": 0.8119,
+        "rmse_log": 0.5734
+      },
+      "test": {
+        "n": 198,
+        "mae_dt": 22.2,
+        "mape_pct": 43.91,
+        "median_rel_err_pct": 27.31,
+        "r2_log": 0.796,
+        "rmse_log": 0.5661
+      },
+      "best_params": {
+        "model__alpha": 0.5
+      }
+    },
+    {
+      "key": "elasticnet_tfidf",
+      "label": "ElasticNet (TF-IDF mots FR/AR + char n-grammes)",
+      "cv_rmse_log": 0.579,
+      "val": {
+        "n": 209,
+        "mae_dt": 28.15,
+        "mape_pct": 48.09,
+        "median_rel_err_pct": 36.69,
+        "r2_log": 0.8134,
+        "rmse_log": 0.571
+      },
+      "test": {
+        "n": 198,
+        "mae_dt": 23.98,
+        "mape_pct": 47.43,
+        "median_rel_err_pct": 26.04,
+        "r2_log": 0.7746,
+        "rmse_log": 0.5951
+      },
+      "best_params": {
+        "model__alpha": 0.001,
+        "model__l1_ratio": 0.2
+      }
+    },
+    {
+      "key": "gradient_boosting_sklearn_hgb",
+      "label": "Gradient Boosting (sklearn_hgb, TF-IDF+SVD)",
+      "cv_rmse_log": 0.6105,
+      "val": {
+        "n": 209,
+        "mae_dt": 29.5,
+        "mape_pct": 51.36,
+        "median_rel_err_pct": 31.53,
+        "r2_log": 0.7932,
+        "rmse_log": 0.6011
+      },
+      "test": {
+        "n": 198,
+        "mae_dt": 28.03,
+        "mape_pct": 59.06,
+        "median_rel_err_pct": 31.78,
+        "r2_log": 0.7224,
+        "rmse_log": 0.6604
+      },
+      "best_params": {
+        "model__learning_rate": 0.08,
+        "model__max_depth": 6,
+        "model__min_samples_leaf": 25
+      }
+    },
+    {
+      "key": "mlp_sklearn",
+      "label": "Réseau de neurones MLP (scikit-learn, TF-IDF+SVD)",
+      "cv_rmse_log": 0.7682,
+      "val": {
+        "n": 209,
+        "mae_dt": 35.09,
+        "mape_pct": 49.98,
+        "median_rel_err_pct": 38.15,
+        "r2_log": 0.5767,
+        "rmse_log": 0.8601
+      },
+      "test": {
+        "n": 198,
+        "mae_dt": 32.3,
+        "mape_pct": 56.03,
+        "median_rel_err_pct": 45.17,
+        "r2_log": 0.5222,
+        "rmse_log": 0.8664
+      },
+      "best_params": {
+        "model__alpha": 1.0,
+        "model__hidden_layer_sizes": [
+          128,
+          64
+        ]
+      }
+    }
+  ],
+  "embeddings_multilingues": {
+    "disponible_localement": false,
+    "modeles_cache_trouves": [],
+    "note": "Aucun modèle d'embeddings multilingue pré-entraîné en cache local (exécution strictement hors ligne)."
+  },
+  "test_par_categorie": {
+    "alimentaire": {
+      "n": 63,
+      "mae_dt": 18.77,
+      "mape_pct": 51.52,
+      "median_rel_err_pct": 23.83,
+      "r2_log": 0.6914,
+      "rmse_log": 0.6433
+    },
+    "artisanat": {
+      "n": 16,
+      "mae_dt": 46.71,
+      "mape_pct": 91.66,
+      "median_rel_err_pct": 56.8,
+      "r2_log": 0.5689,
+      "rmse_log": 0.7582
+    },
+    "autre": {
+      "n": 97,
+      "mae_dt": 20.84,
+      "mape_pct": 41.69,
+      "median_rel_err_pct": 23.49,
+      "r2_log": 0.8296,
+      "rmse_log": 0.577
+    },
+    "vetements": {
+      "n": 22,
+      "mae_dt": 36.2,
+      "mape_pct": 28.87,
+      "median_rel_err_pct": 31.45,
+      "r2_log": 0.3787,
+      "rmse_log": 0.3407
+    }
+  },
+  "test_par_source": {
+    "ileycom": {
+      "n": 32,
+      "mae_dt": 32.81,
+      "mape_pct": 91.52,
+      "median_rel_err_pct": 40.89,
+      "r2_log": 0.3995,
+      "rmse_log": 0.7767
+    },
+    "letsbebio": {
+      "n": 78,
+      "mae_dt": 11.09,
+      "mape_pct": 38.91,
+      "median_rel_err_pct": 22.47,
+      "r2_log": 0.8819,
+      "rmse_log": 0.4392
+    },
+    "sevellia": {
+      "n": 88,
+      "mae_dt": 32.19,
+      "mape_pct": 38.95,
+      "median_rel_err_pct": 29.02,
+      "r2_log": 0.7115,
+      "rmse_log": 0.6375
+    }
+  },
+  "test_anomalies_simulees": {
+    "taux_faux_positifs_normal_pct": 7.58,
+    "n_normal": 198,
+    "scenarios": {
+      "x2": {
+        "precision_pct": 66.67,
+        "rappel_pct": 15.15,
+        "f1_pct": 24.69
+      },
+      "x3": {
+        "precision_pct": 85.44,
+        "rappel_pct": 44.44,
+        "f1_pct": 58.47
+      },
+      "div2": {
+        "precision_pct": 75.0,
+        "rappel_pct": 22.73,
+        "f1_pct": 34.88
+      },
+      "div3": {
+        "precision_pct": 86.96,
+        "rappel_pct": 50.51,
+        "f1_pct": 63.9
+      }
+    },
+    "global_combine": {
+      "precision_pct": 94.6,
+      "rappel_pct": 33.21,
+      "f1_pct": 49.16
+    }
+  }
+}

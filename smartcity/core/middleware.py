@@ -146,7 +146,7 @@ def vite_manifest_reload(get_response):
     return middleware
 
 
-ACCUEIL_LIBRE = ("/bienvenue/", "/compte/", "/static/", "/media/", "/admin/", "/notifications/", "/mobilite/deverrouiller/", "/salon/")
+ACCUEIL_LIBRE = ("/bienvenue/", "/compte/", "/static/", "/media/", "/admin/", "/notifications/", "/mobilite/deverrouiller/", "/salon/", "/ia/")
 
 
 def accueil_quartier(get_response):

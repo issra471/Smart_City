@@ -1,0 +1,149 @@
+{
+  "graine_aleatoire": 42,
+  "lignes_brutes_total": 1423,
+  "lignes_finales_total": 1381,
+  "taux_conservation_pct": 97.0,
+  "regles_nettoyage": {
+    "bornes_prix_total_tnd": [
+      0.5,
+      1000.0
+    ],
+    "iqr_factor": 2.0,
+    "iqr_min_group_size": 10,
+    "ratios_split": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    }
+  },
+  "exclusions": {
+    "prix_invalide_ou_nom_vide": 0,
+    "prix_variable_exclu": 30,
+    "doublons_intra_source": 0,
+    "hors_bornes_absolues_tnd": 3,
+    "outliers_iqr_log_prix_unitaire": 9
+  },
+  "par_source": {
+    "sevellia": {
+      "source": "sevellia",
+      "fichier": "catalogue_sevellia_tnd.csv",
+      "lignes_brutes": 570,
+      "lignes_decalees_reparees": 0,
+      "lignes_decalees_rejetees": 0,
+      "lignes_apres_nettoyage": 563
+    },
+    "ileycom": {
+      "source": "ileycom",
+      "fichier": "catalogue_ileycom.csv",
+      "lignes_brutes": 322,
+      "lignes_decalees_reparees": 3,
+      "lignes_decalees_rejetees": 0,
+      "lignes_apres_nettoyage": 302
+    },
+    "letsbebio": {
+      "source": "letsbebio",
+      "fichier": "catalogue_letsbebio.csv",
+      "lignes_brutes": 531,
+      "lignes_decalees_reparees": 4,
+      "lignes_decalees_rejetees": 0,
+      "lignes_apres_nettoyage": 516
+    }
+  },
+  "par_categorie_marketplace": {
+    "alimentaire": 435,
+    "artisanat": 107,
+    "vetements": 155,
+    "services": 0,
+    "autre": 684
+  },
+  "par_unite_std": {
+    "piece": 872,
+    "kg": 297,
+    "L": 212
+  },
+  "par_split": {
+    "train": 974,
+    "val": 209,
+    "test": 198
+  },
+  "groupes_uniques": 1323,
+  "produits_bio": 293,
+  "produits_promo": 264,
+  "produits_avec_arabe": 2,
+  "extraction_quantite": {
+    "defaut_piece": 872,
+    "titre_regex": 509
+  },
+  "top_familles": {
+    "autre_famille": 441,
+    "tisane_the_cafe": 100,
+    "bijou": 94,
+    "complement_gelules": 89,
+    "pack_coffret": 89,
+    "savon": 85,
+    "huile_vegetale": 51,
+    "huile_essentielle": 50,
+    "farine_cereales": 46,
+    "entretien_maison": 40,
+    "soin_visage": 39,
+    "sac_accessoire": 31,
+    "epices": 29,
+    "textile_mode": 29,
+    "tapis_deco": 23,
+    "sucre_edulcorant": 19,
+    "miel": 17,
+    "vaisselle_cuisine": 17,
+    "soin_corps": 16,
+    "hydrolat": 14
+  },
+  "bornes_iqr_groupes": {
+    "alimentaire__L": {
+      "n_avant": 29,
+      "n_exclus": 0,
+      "borne_basse_tnd_par_unite": 0.91,
+      "borne_haute_tnd_par_unite": 13993.4
+    },
+    "alimentaire__kg": {
+      "n_avant": 214,
+      "n_exclus": 4,
+      "borne_basse_tnd_par_unite": 6.43,
+      "borne_haute_tnd_par_unite": 3887.97
+    },
+    "alimentaire__piece": {
+      "n_avant": 200,
+      "n_exclus": 4,
+      "borne_basse_tnd_par_unite": 3.38,
+      "borne_haute_tnd_par_unite": 301.84
+    },
+    "artisanat__piece": {
+      "n_avant": 106,
+      "n_exclus": 0,
+      "borne_basse_tnd_par_unite": 1.35,
+      "borne_haute_tnd_par_unite": 1982.68
+    },
+    "autre__L": {
+      "n_avant": 183,
+      "n_exclus": 0,
+      "borne_basse_tnd_par_unite": 0.25,
+      "borne_haute_tnd_par_unite": 576138.54
+    },
+    "autre__kg": {
+      "n_avant": 86,
+      "n_exclus": 0,
+      "borne_basse_tnd_par_unite": 4.32,
+      "borne_haute_tnd_par_unite": 8002.01
+    },
+    "autre__piece": {
+      "n_avant": 415,
+      "n_exclus": 0,
+      "borne_basse_tnd_par_unite": 1.22,
+      "borne_haute_tnd_par_unite": 1368.22
+    },
+    "vetements__piece": {
+      "n_avant": 156,
+      "n_exclus": 1,
+      "borne_basse_tnd_par_unite": 14.1,
+      "borne_haute_tnd_par_unite": 829.9
+    }
+  }
+}

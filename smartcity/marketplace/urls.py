@@ -33,4 +33,8 @@ urlpatterns = [
     path("gestion/statistiques/", views.AdminStatsView.as_view(), name="admin_stats"),
     path("gestion/export/produits.csv", views.export_produits_csv, name="export_produits_csv"),
     path("gestion/export/commandes.csv", views.export_commandes_csv, name="export_commandes_csv"),
+    # Estimation IA du prix & alertes admin (ajouts additifs)
+    path("estimer-prix/", views.estimer_prix_api, name="estimer_prix"),
+    path("gestion/alertes-prix/", views.admin_alertes_prix, name="admin_alertes_prix"),
+    path("gestion/alertes-prix/<int:pk>/traiter/", views.traiter_alerte_prix_view, name="traiter_alerte_prix"),
 ]

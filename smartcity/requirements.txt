@@ -2,3 +2,15 @@ Django>=5.0,<6.0
 Pillow>=10.0
 django-vite
 inertia-django
+torch>=2.2,<3
+transformers>=4.46,<5
+peft>=0.15,<0.18
+accelerate>=0.34,<2
+sentencepiece>=0.2
+safetensors>=0.4
+# Dépendances ML — Estimation de prix du Marché local (marketplace/ml/)
+pandas>=2.2        # ~30 Mo : pipeline reproductible de nettoyage et unification des CSV
+scikit-learn>=1.5  # ~35 Mo : TF-IDF, ElasticNet/Ridge, Gradient Boosting, MLP, CV groupée
+scipy>=1.13        # ~90 Mo : matrices creuses TF-IDF (dépendance de scikit-learn)
+joblib>=1.4        # <1 Mo  : sérialisation légère du modèle (price_model.joblib ~67 Ko)
+matplotlib>=3.9    # ~25 Mo : graphiques d'évaluation (courbes d'apprentissage, prédit vs réel)

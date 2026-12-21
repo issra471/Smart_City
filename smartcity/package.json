@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n vite,django -c magenta,green \"vite\" \"cross-env VITE_DEV=1 .venv-local\\\\Scripts\\\\python.exe manage.py runserver\"",
+    "dev": "concurrently -k -n vite,django -c magenta,green \"vite\" \"cross-env VITE_DEV=1 .venv\\\\Scripts\\\\python.exe manage.py runserver\"",
     "vite": "vite",
     "build": "vite build"
   },
