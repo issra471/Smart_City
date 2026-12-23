@@ -52,6 +52,9 @@ class Transport(models.Model):
     statut = models.CharField(max_length=20, choices=STATUTS, default="en_attente")
     # Approuvé alors que la station avait déjà ce type : ses unités ont été ajoutées au stock existant.
     fusionne = models.BooleanField(default=False)
+    # Proposition d'un citoyen : photo des véhicules et ce que l'IA y a vu (type, nombre, état) pour aider le tri.
+    photo = models.ImageField("Photo des véhicules", upload_to="propositions/%Y/%m/", blank=True)
+    analyse_ia = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -221,12 +224,18 @@ class Panne(models.Model):
         "scooter": ["frein", "pneu", "batterie", "eclairage", "autre"],
     }
     STATUTS = [("a_reparer", "À réparer"), ("reparee", "Réparée")]
+    # Gravité estimée par l'IA à partir de la photo : l'administration répare d'abord les véhicules dangereux.
+    GRAVITES = [("grave", "Grave"), ("moyenne", "Moyenne"), ("legere", "Légère")]
+    ORDRE_GRAVITE = {"grave": 0, "moyenne": 1, "legere": 2, "": 3}
 
     reservation = models.OneToOneField(Reservation, on_delete=models.CASCADE, related_name="panne")
     station = models.ForeignKey(Station, on_delete=models.CASCADE, related_name="pannes")  # où le véhicule a été garé
     type = models.CharField(max_length=20, choices=Transport.TYPES)
     problemes = models.JSONField(default=list)
     commentaire = models.CharField(max_length=300, blank=True)
+    photo = models.ImageField(upload_to="pannes/%Y/%m/", blank=True)
+    gravite = models.CharField(max_length=10, choices=GRAVITES, blank=True)  # vide : signalée sans photo
+    analyse_ia = models.JSONField(default=dict, blank=True)  # ce que l'IA a vu (problèmes, description, confiance)
     statut = models.CharField(max_length=12, choices=STATUTS, default="a_reparer")
     created_at = models.DateTimeField(auto_now_add=True)
     reparee_le = models.DateTimeField(null=True, blank=True)
@@ -256,3 +265,65 @@ class Panne(models.Model):
 
     def __str__(self):
         return f"{self.get_type_display()} · {self.station} : {', '.join(self.libelles())}"
+
+
+class Deplacement(models.Model):
+    """Véhicules déplacés d'une station à une autre par l'équipe de la ville (rééquilibrage, sprint 3)."""
+
+    depart = models.ForeignKey(Station, on_delete=models.CASCADE, related_name="deplacements_sortants")
+    arrivee = models.ForeignKey(Station, on_delete=models.CASCADE, related_name="deplacements_entrants")
+    type = models.CharField(max_length=20, choices=Transport.TYPES)
+    nombre = models.PositiveIntegerField()
+    par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="deplacements")
+    propose_par_ia = models.BooleanField(default=True)  # suivi d'une proposition du rééquilibrage
+    raison = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.nombre} {self.get_type_display()} : {self.depart} → {self.arrivee}"
+
+
+class Connaissance(models.Model):
+    """Un passage des documents de référence du transport (mobilite/ia/connaissances/*.md), avec son vecteur.
+
+    Base du RAG : avant de répondre, l'IA reçoit les passages les plus proches de la question,
+    pour suivre les règles de la ville au lieu d'inventer. Remplie par « manage.py indexer_connaissances ».
+    """
+
+    source = models.CharField(max_length=80)  # nom du fichier, ex. « reglement »
+    titre = models.CharField(max_length=200)  # titre de la section
+    texte = models.TextField()
+    empreinte = models.CharField(max_length=40)  # sha1 du texte : on ne recalcule pas le vecteur s'il n'a pas changé
+    vecteur = models.JSONField()
+    maj = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["source", "id"]
+        verbose_name = "connaissance (RAG)"
+
+    def __str__(self):
+        return f"{self.source} · {self.titre}"
+
+
+class Revision(models.Model):
+    """Révision préventive des véhicules d'un type dans une station (maintenance prédictive, sprint 3).
+
+    Ceux trouvés en mauvais état passent en maintenance : autant de pannes évitées pendant les trajets des citoyens.
+    """
+
+    station = models.ForeignKey(Station, on_delete=models.CASCADE, related_name="revisions")
+    type = models.CharField(max_length=20, choices=Transport.TYPES)
+    vehicules = models.PositiveIntegerField("Véhicules contrôlés")
+    en_reparation = models.PositiveIntegerField("Trouvés en mauvais état", default=0)
+    risque = models.FloatField(null=True, blank=True)  # risque de panne prévu au moment de la révision
+    par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="revisions")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Révision {self.get_type_display()} · {self.station} ({self.vehicules} contrôlés, {self.en_reparation} en réparation)"

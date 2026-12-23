@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Head, router, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion } from "motion/react";
 import QRCode from "qrcode";
-import { ArrowRight, BatteryLow, Bike, CalendarCheck, Check, CircleDot, Disc, Flag, Lightbulb, Link2, Loader2, Lock, Pencil, QrCode, ScanLine, Timer, TriangleAlert, Wrench, X } from "lucide-react";
+import { ArrowRight, BatteryLow, Bike, CalendarCheck, Camera, Check, CircleDot, Disc, Flag, Lightbulb, Link2, Loader2, Lock, Pencil, QrCode, RotateCcw, ScanLine, Sparkles, Timer, TriangleAlert, Wrench, X } from "lucide-react";
 import { AlertReporter, AlertRow } from "../../components/Alertes";
 import StationMap from "../../components/StationMap";
 import { appLayout } from "../../layouts/AppShell";
@@ -85,24 +85,118 @@ function QrTicket({ r, onClose }) {
 
 const PROBLEM_ICONS = { frein: Disc, pneu: CircleDot, chaine: Link2, batterie: BatteryLow, eclairage: Lightbulb, autre: Wrench };
 
+const GRAVITE = {
+  grave: { label: "Panne grave", text: "Véhicule dangereux : il sera réparé en priorité.", cls: "bg-coral text-paper" },
+  moyenne: { label: "Panne moyenne", text: "Le véhicule roule mal.", cls: "bg-[#f6c25b] text-deep" },
+  legere: { label: "Panne légère", text: "Défaut d'usage, sans danger.", cls: "bg-white/15 text-paper" },
+};
+
+/** Photo du problème : l'IA (Gemini) reconnaît les pannes, estime la gravité et rédige la description. */
+function PhotoPanne({ r, photo, setPhoto, analyse, setAnalyse, onResult }) {
+  const { csrf_token } = usePage().props;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
+
+  async function choose(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setPhoto(file), setAnalyse(null), setError(""), setBusy(true);
+    try {
+      const body = new FormData();
+      body.append("photo", file);
+      const res = await fetch(r.photo_url, { method: "POST", body, headers: { "X-CSRFToken": csrf_token || document.cookie.match(/csrftoken=([^;]+)/)?.[1] || "" }, credentials: "same-origin" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.erreur || "L'analyse de la photo a échoué.");
+      setAnalyse(data.analyse), onResult(data.analyse);
+    } catch (err) {
+      setError(err.message || "L'analyse de la photo a échoué.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const g = analyse && GRAVITE[analyse.gravite];
+  return (
+    <div className="mt-3">
+      {!photo ? (
+        <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-lime/50 bg-lime/[0.07] px-4 py-3 transition hover:bg-lime/[0.12]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lime text-deep">
+            <Camera className="size-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Photographier le problème</span>
+            <span className="block text-xs text-paper/60">L'IA reconnaît la panne et remplit la déclaration pour vous.</span>
+          </span>
+          <input type="file" accept="image/*" capture="environment" onChange={choose} className="sr-only" />
+        </label>
+      ) : (
+        <div className="flex gap-3 rounded-2xl bg-white/[0.06] p-2.5">
+          <div className="relative size-20 shrink-0 overflow-hidden rounded-xl">
+            <img src={preview} alt="Photo du problème" className="size-full object-cover" />
+            {busy && (
+              <div className="absolute inset-0 grid place-items-center bg-deep/60">
+                <Loader2 className="size-5 animate-spin text-lime" />
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1 text-sm">
+            {busy && <p className="pt-1 text-paper/75">L'IA examine la photo…</p>}
+            {error && <p className="pt-1 text-[#ffb59a]">{error}</p>}
+            {analyse && (
+              <>
+                <p className="flex flex-wrap items-center gap-1.5">
+                  <span className="flex items-center gap-1 text-[11px] font-semibold tracking-wide text-lime uppercase">
+                    <Sparkles className="size-3" /> Analyse IA
+                  </span>
+                  {g && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", g.cls)}>{g.label}</span>}
+                </p>
+                {analyse.description && <p className="mt-1 leading-snug text-paper/85">{analyse.description}</p>}
+                {g && <p className="mt-0.5 text-xs text-paper/55">{g.text}</p>}
+              </>
+            )}
+            <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-paper/60 hover:text-paper">
+              <RotateCcw className="size-3" /> Reprendre la photo
+              <input type="file" accept="image/*" capture="environment" onChange={choose} className="sr-only" />
+            </label>
+          </div>
+        </div>
+      )}
+      {analyse?.avertissement && (
+        <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-[#f6c25b]/15 px-3 py-2 text-xs text-[#f6d99a]">
+          <TriangleAlert className="mt-px size-3.5 shrink-0" /> {analyse.avertissement}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function FinishForm({ r, onCancel }) {
   const [issues, setIssues] = useState([]);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState(null);
+  const [analyse, setAnalyse] = useState(null);
   const toggle = (v) => setIssues((l) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]));
+  // L'IA pré-remplit ; le citoyen peut tout corriger avant d'envoyer.
+  const applyAnalyse = (a) => (setIssues((l) => [...new Set([...l, ...a.problemes])]), a.description && setComment((c) => c || a.description.slice(0, 300)));
   const finish = () =>
-    router.post(r.finish_url, { problemes: issues.join(","), commentaire: comment }, { forceFormData: true, preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+    router.post(r.finish_url, { problemes: issues.join(","), commentaire: comment, ...(photo && issues.length ? { photo } : {}) }, { forceFormData: true, preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
 
   return (
     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="relative mt-5 overflow-hidden rounded-2xl bg-white/[0.08] p-4">
       <p className="font-semibold">Vous êtes arrivé à {r.to} ?</p>
       {r.problem_options.length > 0 && (
         <>
-          <p className="mt-3 text-sm text-paper/70">Un souci avec le véhicule ? Touchez ce qui ne va pas, sinon terminez directement.</p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <p className="mt-3 text-sm text-paper/70">Un souci avec le véhicule ? Prenez-le en photo ou touchez ce qui ne va pas, sinon terminez directement.</p>
+          <PhotoPanne r={r} photo={photo} setPhoto={setPhoto} analyse={analyse} setAnalyse={setAnalyse} onResult={applyAnalyse} />
+          <div className="mt-3 flex flex-wrap gap-2">
             {r.problem_options.map((o) => {
               const I = PROBLEM_ICONS[o.value] || Wrench;
               const on = issues.includes(o.value);
+              const ia = analyse?.problemes.includes(o.value);
               return (
                 <button
                   key={o.value}
@@ -112,6 +206,7 @@ function FinishForm({ r, onCancel }) {
                   className={cn("flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition", on ? "border-coral bg-coral text-paper" : "border-white/15 text-paper/80 hover:bg-white/10")}
                 >
                   <I className="size-4" /> {o.label}
+                  {ia && <Sparkles className="size-3 opacity-80" aria-label="reconnu par l'IA" />}
                 </button>
               );
             })}

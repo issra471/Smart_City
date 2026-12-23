@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprint 3 — Sprint backlog</title>
+<meta name="claude:search" content="Sprint backlog du sprint 3 du projet Smart City : user stories de l'intelligence artificielle du transport écologique (assistant, disponibilité prévue, panne par photo, coach éco, rééquilibrage, tri des propositions, maintenance prédictive, bilan et nouvelles stations) avec leurs tâches et leurs estimations en minutes. Pages A4 paysage prêtes à imprimer en PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : document de gestion de projet, sobre et formel, identique aux sprints 1 et 2.
+   IDEA   : les feuilles A4 paysage d'un dossier de sprint, empilées.
+   PICTURE: le tableau des user stories lui-même.
+   COLOUR and TYPE : fond gris bleuté, feuille blanche, bande turquoise, en-tête bleu nuit ; Calibri / Carlito.
+   LAYOUT : une feuille par page, mise à l'échelle de la largeur à l'écran, 1:1 à l'impression. */
+:root{--teal:#1fa596;--navy:#14284b;--ink:#1d2433;--muted:#6b7385;--line:#e3e8f0;--bg:#e9eef5;--mint:#dff3ee;--mintx:#137a6c;--blue:#e2ebf9;--bluex:#2c4c84;--lav:#ece6fb;--lavx:#6446bf}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.deck{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 0 48px;transform-origin:top center}
+.sheet{position:relative;width:1123px;height:794px;background:#f2f5fa;box-shadow:0 6px 24px rgba(20,40,75,.12);padding:0 64px;display:flex;flex-direction:column;overflow:hidden}
+.top{position:absolute;left:0;right:0;top:0;height:10px;background:var(--teal)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-top:30px}
+.crumb{margin:0;color:var(--teal);font-weight:700;font-size:13px;letter-spacing:.02em}
+.crumb span{margin:0 4px}
+h1{margin:10px 0 0;font-size:34px;line-height:1.1;color:var(--navy);font-weight:700}
+.rule{width:58px;height:7px;border-radius:4px;background:var(--teal);margin:14px 0 12px}
+.sub{margin:0;color:var(--muted);font-size:15px}.sub b{margin:0 6px;font-weight:400}
+.badge{flex:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 22px;min-width:232px;box-shadow:0 1px 3px rgba(20,40,75,.05)}
+.badge p{margin:0 0 8px;color:var(--teal);font-size:11px;font-weight:700;letter-spacing:.03em}
+.badge strong{font-size:20px;color:var(--navy)}
+table{width:100%;margin-top:18px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12.5px}
+col.c-id{width:88px}col.c-story{width:250px}col.c-prof{width:94px}col.c-est{width:92px}col.c-tot{width:108px}
+thead th{background:var(--navy);color:#fff;font-size:12px;font-weight:700;text-align:left;padding:14px 12px;line-height:1.15}
+th.est,td.est{text-align:center}th.tot,td.tot{text-align:center}
+td{padding:6px 12px;vertical-align:middle}
+td.task{border-bottom:1px solid #eef1f6;height:29px}
+td.est{font-weight:700;border-bottom:1px solid #eef1f6;white-space:nowrap}
+tr.last td.task,tr.last td.est{border-bottom:0}
+td.id,td.story,td.prof,td.tot{border-bottom:1px solid var(--line)}
+tbody tr.last td{border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0!important}
+tr.alt td{background:#f7f9fc}
+td.story{line-height:1.35;padding-right:18px}
+.pill-id,.pill-cit,.pill-adm,.pill-tot{display:inline-block;border-radius:8px;font-weight:700;white-space:nowrap}
+.pill-id{background:var(--mint);color:var(--mintx);padding:8px 14px;font-size:12.5px}
+.pill-cit{background:var(--blue);color:var(--bluex);padding:7px 16px;border-radius:999px;font-weight:400}
+.pill-adm{background:var(--lav);color:var(--lavx);padding:7px 18px;border-radius:999px;font-weight:400}
+.pill-tot{background:var(--mint);color:var(--mintx);padding:9px 16px;border-radius:999px;font-size:13px}
+.recap td{padding:12px;font-size:14px}.recap td.story{font-weight:700;color:var(--navy)}
+.recap tr.sum td{background:#f7f9fc}
+.foot{margin-top:auto;border-top:1px solid #d9dfe8;padding:14px 0 22px;display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.foot b{margin:0 6px;font-weight:400}.foot strong{color:var(--navy)}
+.bar{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;font-size:14px;padding:10px 16px;text-align:center}
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{background:#fff}.bar{display:none}
+  .deck{padding:0;gap:0;transform:none!important;height:auto!important}
+  .sheet{width:297mm;height:210mm;box-shadow:none;break-after:page;page-break-after:always}
+}
+.recap-9 td{padding:8px 12px}
+</style>
+</head>
+<body>
+<p class="bar">Pour obtenir le PDF : ouvrez ce fichier dans Chrome ou Edge, Ctrl + P, « Enregistrer au format PDF », mise en page Paysage, marges Aucune, cochez « Graphiques d'arrière-plan ».</p>
+<main class="deck" id="deck">
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Sprint 3 : IA du transport écologique</h1>
+      <div class="rule"></div>
+      <p class="sub">Récapitulatif par métier d'intelligence artificielle <b>•</b> Total du sprint : 91 h 30 min</p>
+    </div>
+    <div class="badge"><p>SPRINT 3</p><strong>26 user stories</strong></div>
+  </header>
+  <table class="recap recap-9">
+    <colgroup><col class="c-id"><col><col style="width:200px"><col style="width:150px"><col class="c-tot"></colgroup>
+    <thead><tr><th>N°</th><th>MÉTIER</th><th class="est">USER STORIES</th><th class="est">NOMBRE</th><th class="tot">TOTAL</th></tr></thead>
+    <tbody><tr><td class="id"><span class="pill-id">01</span></td><td class="story">Socle IA et base de connaissances</td><td class="est">US-145 à US-147</td><td class="est">3</td><td class="tot"><span class="pill-tot">9 h 45 min</span></td></tr><tr><td class="id"><span class="pill-id">02</span></td><td class="story">Assistant de mobilité</td><td class="est">US-148 à US-152</td><td class="est">5</td><td class="tot"><span class="pill-tot">17 h 15 min</span></td></tr><tr><td class="id"><span class="pill-id">03</span></td><td class="story">Disponibilité prévue des véhicules</td><td class="est">US-153 à US-154</td><td class="est">2</td><td class="tot"><span class="pill-tot">9 h</span></td></tr><tr><td class="id"><span class="pill-id">04</span></td><td class="story">Déclaration de panne par photo</td><td class="est">US-155 à US-156</td><td class="est">2</td><td class="tot"><span class="pill-tot">6 h 45 min</span></td></tr><tr><td class="id"><span class="pill-id">05</span></td><td class="story">Coach éco et badges</td><td class="est">US-157 à US-158</td><td class="est">2</td><td class="tot"><span class="pill-tot">8 h</span></td></tr><tr><td class="id"><span class="pill-id">06</span></td><td class="story">Rééquilibrage des stations</td><td class="est">US-159 à US-162</td><td class="est">4</td><td class="tot"><span class="pill-tot">11 h 30 min</span></td></tr><tr><td class="id"><span class="pill-id">07</span></td><td class="story">Tri des véhicules proposés</td><td class="est">US-163 à US-164</td><td class="est">2</td><td class="tot"><span class="pill-tot">7 h 30 min</span></td></tr><tr><td class="id"><span class="pill-id">08</span></td><td class="story">Maintenance prédictive</td><td class="est">US-165 à US-167</td><td class="est">3</td><td class="tot"><span class="pill-tot">10 h 45 min</span></td></tr><tr><td class="id"><span class="pill-id">09</span></td><td class="story">Bilan écologique IA et nouvelles stations</td><td class="est">US-168 à US-170</td><td class="est">3</td><td class="tot"><span class="pill-tot">11 h</span></td></tr><tr class="sum"><td></td><td class="story">Total du sprint 3</td><td class="est">US-145 à US-170</td><td class="est">26</td><td class="tot"><span class="pill-tot">91 h 30 min</span></td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog du sprint 3</span><strong>RÉCAPITULATIF</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Socle IA et base de connaissances</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 9 h 45 min</p>
+    </div>
+    <div class="badge"><p>MÉTIER 01 / 09</p><strong>3 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-145</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux un service d&#x27;IA unique, afin que tous les métiers IA utilisent les mêmes modèles et la même gestion des erreurs.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Installer Python 3.12 64 bits et les bibliothèques d&#x27;IA (groq, google-genai, scikit-learn, pandas)</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">3 h</span></td></tr><tr class=""><td class="task">Ranger les clés API dans .env et régler les modèles (texte, image, embeddings)</td><td class="est">15 min</td></tr><tr class=""><td class="task">Appeler Groq (texte, JSON, appels de fonctions) et Gemini (image, embeddings)</td><td class="est">60 min</td></tr><tr class="last"><td class="task">Faire vérifier les certificats par Windows et traduire les erreurs (quota, réseau)</td><td class="est">60 min</td></tr><tr class="alt"><td class="id" rowspan="5"><span class="pill-id">US-146</span></td><td class="story" rowspan="5">En tant qu&#x27;administrateur, je veux une base de connaissances du transport, afin que l&#x27;IA réponde selon les règles de la ville.</td><td class="prof" rowspan="5"><span class="pill-adm">Admin</span></td><td class="task">Rédiger le règlement, la FAQ, les alertes et le calcul du CO₂</td><td class="est">60 min</td><td class="tot" rowspan="5"><span class="pill-tot">4 h</span></td></tr><tr class="alt"><td class="task">Rédiger les conseils éco, les badges, les emplacements et les pannes</td><td class="est">60 min</td></tr><tr class="alt"><td class="task">Créer le modèle Connaissance (passage et vecteur) et son administration</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Découper en sections, calculer les embeddings, chercher par similarité cosinus</td><td class="est">60 min</td></tr><tr class="alt last"><td class="task">Commande indexer_connaissances (seules les sections modifiées sont recalculées)</td><td class="est">30 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-147</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux que l&#x27;IA reste disponible quand un modèle atteint son quota, afin que les citoyens ne soient jamais bloqués.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Passer automatiquement au modèle Groq suivant, puis à Gemini</td><td class="est">60 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 45 min</span></td></tr><tr class=""><td class="task">Mettre en pause un modèle épuisé le temps indiqué par Groq</td><td class="est">30 min</td></tr><tr class=""><td class="task">Afficher un message clair avec le délai si tous les modèles sont épuisés</td><td class="est">30 min</td></tr><tr class="last"><td class="task">Tester la recherche, les réponses JSON et les bascules entre modèles</td><td class="est">45 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/1</span><strong>PAGE 01 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Assistant de mobilité</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 17 h 15 min</p>
+    </div>
+    <div class="badge"><p>MÉTIER 02 / 09</p><strong>5 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="6"><span class="pill-id">US-148</span></td><td class="story" rowspan="6">En tant que citoyen, je veux décrire mon déplacement en langage naturel, afin que l&#x27;assistant me conseille le véhicule le plus adapté.</td><td class="prof" rowspan="6"><span class="pill-cit">Citoyen</span></td><td class="task">Fonctions de l&#x27;IA : stations, estimation du trajet (durée, retards, CO₂), météo</td><td class="est">60 min</td><td class="tot" rowspan="6"><span class="pill-tot">5 h 15 min</span></td></tr><tr class=""><td class="task">Consigne de l&#x27;assistant et documents de la ville cités (RAG)</td><td class="est">45 min</td></tr><tr class=""><td class="task">Règle du véhicule conseillé : distance, pluie, durée, CO₂</td><td class="est">60 min</td></tr><tr class=""><td class="task">Vue sécurisée : citoyens connectés, 20 messages par 10 minutes</td><td class="est">45 min</td></tr><tr class=""><td class="task">Fenêtre de discussion flottante avec suggestions et sources</td><td class="est">60 min</td></tr><tr class="last"><td class="task">Tester les refus : hors sujet, injection de consigne, droits</td><td class="est">45 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-149</span></td><td class="story" rowspan="4">En tant que citoyen, je veux que l&#x27;assistant prépare ma réservation, afin de n&#x27;avoir qu&#x27;à la confirmer.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Fonction proposer_reservation : contrôle du stock, de la date et des stations</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 15 min</span></td></tr><tr class="alt"><td class="task">Fonction mes_reservations</td><td class="est">15 min</td></tr><tr class="alt"><td class="task">Carte « Pré-remplir ma réservation » dans la discussion</td><td class="est">45 min</td></tr><tr class="alt last"><td class="task">Remplir le formulaire de « Me déplacer » depuis la proposition</td><td class="est">30 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/2</span><strong>PAGE 02 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Assistant de mobilité</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 17 h 15 min</p>
+    </div>
+    <div class="badge"><p>MÉTIER 02 / 09</p><strong>5 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="6"><span class="pill-id">US-150</span></td><td class="story" rowspan="6">En tant que citoyen, je veux me localiser et voir les stations autour de moi, afin de partir de la station la plus proche.</td><td class="prof" rowspan="6"><span class="pill-cit">Citoyen</span></td><td class="task">Position du citoyen et cercle de rayon réglable (1 à 25 km) sur la carte</td><td class="est">60 min</td><td class="tot" rowspan="6"><span class="pill-tot">5 h 30 min</span></td></tr><tr class=""><td class="task">Panneau « Autour de moi » : distance, stock, « Partir d&#x27;ici »</td><td class="est">60 min</td></tr><tr class=""><td class="task">Recherche de lieu et point déplaçable quand le GPS est imprécis</td><td class="est">60 min</td></tr><tr class=""><td class="task">Station la plus proche et cercle dessiné par l&#x27;assistant</td><td class="est">45 min</td></tr><tr class=""><td class="task">Ajouter les 4 stations du Cap Bon par migration de données</td><td class="est">45 min</td></tr><tr class="last"><td class="task">Adapter au mobile : barre flottante, bande des stations proches</td><td class="est">60 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-151</span></td><td class="story" rowspan="4">En tant que citoyen, je veux parler à l&#x27;assistant et l&#x27;écouter, afin de l&#x27;utiliser sans écrire.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Enregistrer la voix avec niveau sonore en direct et annulation</td><td class="est">60 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 45 min</span></td></tr><tr class="alt"><td class="task">Transcrire avec Groq Whisper et envoyer automatiquement</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Lire les réponses à voix haute</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester dans le navigateur avec un micro et une position simulés</td><td class="est">30 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-152</span></td><td class="story" rowspan="3">En tant que citoyen, je veux demander mon bilan à l&#x27;assistant, afin de connaître mes trajets et le CO₂ que j&#x27;ai évité.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Fonction mon_bilan : trajets, km, CO₂, essence, arbres, par véhicule</td><td class="est">45 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 30 min</span></td></tr><tr class=""><td class="task">Comparer le mois en cours au mois dernier</td><td class="est">15 min</td></tr><tr class="last"><td class="task">Ajouter les badges gagnés et le prochain badge</td><td class="est">30 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/2</span><strong>PAGE 02 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Disponibilité prévue des véhicules</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 9 h</p>
+    </div>
+    <div class="badge"><p>MÉTIER 03 / 09</p><strong>2 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-153</span></td><td class="story" rowspan="5">En tant que citoyen, je veux que la ville prévoie la demande de chaque station, afin que les disponibilités annoncées soient fiables.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Analyser les 603 réservations : heures de pointe, tendance</td><td class="est">45 min</td><td class="tot" rowspan="5"><span class="pill-tot">4 h 15 min</span></td></tr><tr class=""><td class="task">Préparer la grille station × type × heure (départs et retours)</td><td class="est">60 min</td></tr><tr class=""><td class="task">Entraîner les modèles des départs et des retours (perte de Poisson)</td><td class="est">60 min</td></tr><tr class=""><td class="task">Évaluer contre une référence naïve (validation croisée temporelle, AUC)</td><td class="est">60 min</td></tr><tr class="last"><td class="task">Commande d&#x27;entraînement et réentraînement après une semaine</td><td class="est">30 min</td></tr><tr class="alt"><td class="id" rowspan="6"><span class="pill-id">US-154</span></td><td class="story" rowspan="6">En tant que citoyen, je veux voir combien de véhicules seront disponibles à l&#x27;heure de mon départ, afin d&#x27;éviter une station vide.</td><td class="prof" rowspan="6"><span class="pill-cit">Citoyen</span></td><td class="task">Règle : stock, retours connus et flux prévus non réservés</td><td class="est">60 min</td><td class="tot" rowspan="6"><span class="pill-tot">4 h 45 min</span></td></tr><tr class="alt"><td class="task">Fourchette à 80 %, niveau (large, juste, rupture), affluence, confiance</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">API de disponibilité prévue et ses erreurs (date passée, au-delà de 7 jours)</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Carte « Disponibilité prévue » : fourchette, heure par heure, autres véhicules</td><td class="est">60 min</td></tr><tr class="alt"><td class="task">Fonction disponibilite_prevue pour l&#x27;assistant</td><td class="est">45 min</td></tr><tr class="alt last"><td class="task">Tester les prévisions et faire les captures ordinateur et mobile</td><td class="est">45 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/1</span><strong>PAGE 03 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Déclaration de panne par photo</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 6 h 45 min</p>
+    </div>
+    <div class="badge"><p>MÉTIER 04 / 09</p><strong>2 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="6"><span class="pill-id">US-155</span></td><td class="story" rowspan="6">En tant que citoyen, je veux photographier une panne en fin de trajet, afin que l&#x27;IA remplisse la déclaration pour moi.</td><td class="prof" rowspan="6"><span class="pill-cit">Citoyen</span></td><td class="task">Ajouter la photo, la gravité et l&#x27;analyse au modèle Panne</td><td class="est">30 min</td><td class="tot" rowspan="6"><span class="pill-tot">4 h 15 min</span></td></tr><tr class=""><td class="task">Préparer la photo : contrôle, orientation, réduction à 1280 px</td><td class="est">30 min</td></tr><tr class=""><td class="task">Analyse Gemini : problèmes visibles, gravité, description, règles de la ville</td><td class="est">60 min</td></tr><tr class=""><td class="task">Contrôles : pas de véhicule, mauvais type, rien de visible</td><td class="est">30 min</td></tr><tr class=""><td class="task">API d&#x27;analyse pendant le trajet</td><td class="est">45 min</td></tr><tr class="last"><td class="task">Formulaire : photo, cases cochées par l&#x27;IA, description pré-remplie</td><td class="est">60 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-156</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux voir les pannes avec leur photo et leur gravité, afin de traiter les plus graves d&#x27;abord.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Enregistrer la gravité côté serveur (le navigateur ne la choisit pas)</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 30 min</span></td></tr><tr class="alt"><td class="task">Liste des pannes : miniature, badge de gravité, description de l&#x27;IA</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Trier par gravité</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester les photos et le parcours complet du citoyen à l&#x27;administration</td><td class="est">60 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/1</span><strong>PAGE 04 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Coach éco et badges</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 8 h</p>
+    </div>
+    <div class="badge"><p>MÉTIER 05 / 09</p><strong>2 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-157</span></td><td class="story" rowspan="5">En tant que citoyen, je veux gagner des badges de mobilité, afin d&#x27;être encouragé à utiliser les transports écologiques.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Calculer les 9 badges et leur progression</td><td class="est">60 min</td><td class="tot" rowspan="5"><span class="pill-tot">3 h 45 min</span></td></tr><tr class=""><td class="task">Date d&#x27;obtention et série de semaines consécutives</td><td class="est">45 min</td></tr><tr class=""><td class="task">Prochain badge : ce qu&#x27;il reste et un conseil</td><td class="est">30 min</td></tr><tr class=""><td class="task">Féliciter le citoyen à la fin du trajet qui fait gagner un badge</td><td class="est">30 min</td></tr><tr class="last"><td class="task">Grille des badges : obtenus avec la date, verrouillés avec la progression</td><td class="est">60 min</td></tr><tr class="alt"><td class="id" rowspan="6"><span class="pill-id">US-158</span></td><td class="story" rowspan="6">En tant que citoyen, je veux un message personnel du coach éco chaque jour, afin de suivre mes progrès.</td><td class="prof" rowspan="6"><span class="pill-cit">Citoyen</span></td><td class="task">Bilan du mois, du mois dernier et des six derniers mois</td><td class="est">45 min</td><td class="tot" rowspan="6"><span class="pill-tot">4 h 15 min</span></td></tr><tr class="alt"><td class="task">Consigne du coach (chiffres recopiés) et conseils de la ville (RAG)</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Cache de la journée et message de secours sans IA</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Page « Mon coach éco » : message, chiffres, prochain badge, CO₂ sur six mois</td><td class="est">60 min</td></tr><tr class="alt"><td class="task">Entrée « Coach éco » dans le menu, réservée aux citoyens</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester avec deux citoyens et un compte temporaire</td><td class="est">60 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/1</span><strong>PAGE 05 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Rééquilibrage des stations</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 11 h 30 min</p>
+    </div>
+    <div class="badge"><p>MÉTIER 06 / 09</p><strong>4 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-159</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux savoir quelles stations vont manquer de véhicules, afin d&#x27;agir avant la rupture.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Projection heure par heure de tout le réseau</td><td class="est">60 min</td><td class="tot" rowspan="4"><span class="pill-tot">3 h 15 min</span></td></tr><tr class=""><td class="task">Stock prudent (loi de Skellam), manque, surplus, échéance</td><td class="est">60 min</td></tr><tr class=""><td class="task">Horizon (3 à 24 h) et seuil de sécurité réglables</td><td class="est">30 min</td></tr><tr class="last"><td class="task">Prévision par station avec courbes</td><td class="est">45 min</td></tr><tr class="alt"><td class="id" rowspan="5"><span class="pill-id">US-160</span></td><td class="story" rowspan="5">En tant qu&#x27;administrateur, je veux une liste de déplacements de véhicules proposés, afin de rééquilibrer les stations.</td><td class="prof" rowspan="5"><span class="pill-adm">Admin</span></td><td class="task">Servir chaque manque par le surplus le plus proche, à moins de 25 km</td><td class="est">60 min</td><td class="tot" rowspan="5"><span class="pill-tot">3 h 45 min</span></td></tr><tr class="alt"><td class="task">Manques sans station proche : ajouter ou réparer des véhicules</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Rédiger les raisons en français</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Carte des déplacements en courbes animées, urgents en orange</td><td class="est">60 min</td></tr><tr class="alt last"><td class="task">Cartes des déplacements avec nombre ajustable</td><td class="est">45 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-161</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux noter un déplacement comme fait et l&#x27;annuler en cas d&#x27;erreur, afin que le stock reste juste.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Créer le modèle Deplacement et sa migration</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 45 min</span></td></tr><tr class=""><td class="task">« C&#x27;est fait » : déplacer le stock dans une transaction</td><td class="est">45 min</td></tr><tr class=""><td class="task">Annulation dans les 2 heures et historique</td><td class="est">45 min</td></tr><tr class="last"><td class="task">Tester dans le navigateur (stock revenu à l&#x27;identique)</td><td class="est">45 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/2</span><strong>PAGE 06 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Rééquilibrage des stations</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 11 h 30 min</p>
+    </div>
+    <div class="badge"><p>MÉTIER 06 / 09</p><strong>4 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-162</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux une feuille de route rédigée par l&#x27;IA, afin de la donner à l&#x27;équipe terrain.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Ordre de tournée : urgents d&#x27;abord, puis la station la plus proche</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 45 min</span></td></tr><tr class=""><td class="task">Consigne de l&#x27;IA, cache de 30 minutes et feuille de secours</td><td class="est">45 min</td></tr><tr class="last"><td class="task">Afficher avec effet d&#x27;écriture et bouton Copier</td><td class="est">30 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/2</span><strong>PAGE 06 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Tri des véhicules proposés</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 7 h 30 min</p>
+    </div>
+    <div class="badge"><p>MÉTIER 07 / 09</p><strong>2 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-163</span></td><td class="story" rowspan="4">En tant que citoyen, je veux que la photo du véhicule que je propose soit vérifiée tout de suite, afin de corriger une erreur avant l&#x27;envoi.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Rendre la photo obligatoire et l&#x27;ajouter au modèle Transport</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 45 min</span></td></tr><tr class=""><td class="task">Analyse Gemini : type, nombre, état, problèmes, vraie photo</td><td class="est">60 min</td></tr><tr class=""><td class="task">Signaler les erreurs : aucun véhicule, mauvais type, image d&#x27;internet</td><td class="est">45 min</td></tr><tr class="last"><td class="task">Envoyer quand même si l&#x27;IA est indisponible ; cache d&#x27;une heure</td><td class="est">30 min</td></tr><tr class="alt"><td class="id" rowspan="6"><span class="pill-id">US-164</span></td><td class="story" rowspan="6">En tant qu&#x27;administrateur, je veux un avis de l&#x27;IA sur chaque véhicule proposé, afin de trier les propositions rapidement.</td><td class="prof" rowspan="6"><span class="pill-adm">Admin</span></td><td class="task">Besoin de la station : stock et départs prévus sur 7 jours</td><td class="est">45 min</td><td class="tot" rowspan="6"><span class="pill-tot">4 h 45 min</span></td></tr><tr class="alt"><td class="task">Station voisine en manque et fiabilité du citoyen</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Avis, raisons et motif de refus déjà rédigé</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Page des propositions : photo, avis, raisons, filtres</td><td class="est">60 min</td></tr><tr class="alt"><td class="task">Refus avec motif modifiable et analyse à relancer</td><td class="est">45 min</td></tr><tr class="alt last"><td class="task">Tester avec 6 photos et 4 propositions</td><td class="est">60 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/1</span><strong>PAGE 07 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Maintenance prédictive</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 10 h 45 min</p>
+    </div>
+    <div class="badge"><p>MÉTIER 08 / 09</p><strong>3 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="6"><span class="pill-id">US-165</span></td><td class="story" rowspan="6">En tant qu&#x27;administrateur, je veux connaître le risque de panne de chaque station et type de véhicule, afin de réviser les véhicules avant la panne.</td><td class="prof" rowspan="6"><span class="pill-adm">Admin</span></td><td class="task">Historique des km et des pannes, rattaché à la station de départ</td><td class="est">45 min</td><td class="tot" rowspan="6"><span class="pill-tot">5 h 30 min</span></td></tr><tr class=""><td class="task">Taux du réseau (demi-vie de 90 jours) et estimation bayésienne par station</td><td class="est">60 min</td></tr><tr class=""><td class="task">Usage prévu, risque sur 7 jours et problèmes probables</td><td class="est">60 min</td></tr><tr class=""><td class="task">Contrôle sur les 16 dernières semaines (AUC, pannes prévues et signalées)</td><td class="est">60 min</td></tr><tr class=""><td class="task">Carte colorée par risque et cartes « à réviser »</td><td class="est">60 min</td></tr><tr class="last"><td class="task">Tout le parc et « Comment le risque est calculé »</td><td class="est">45 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-166</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux repérer les pannes à répétition et les pièces à prévoir, afin de traiter les causes et de commander à temps.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Pannes à répétition (test de Poisson) et pistes de cause</td><td class="est">45 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 45 min</span></td></tr><tr class="alt"><td class="task">Pièces à prévoir (quantile à 80 %)</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Afficher les répétitions et les pièces</td><td class="est">30 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/2</span><strong>PAGE 08 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Maintenance prédictive</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 10 h 45 min</p>
+    </div>
+    <div class="badge"><p>MÉTIER 08 / 09</p><strong>3 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="6"><span class="pill-id">US-167</span></td><td class="story" rowspan="6">En tant qu&#x27;administrateur, je veux noter une révision et recevoir un ordre de travail rédigé par l&#x27;IA, afin d&#x27;organiser l&#x27;atelier.</td><td class="prof" rowspan="6"><span class="pill-adm">Admin</span></td><td class="task">Créer le modèle Revision et sa migration</td><td class="est">15 min</td><td class="tot" rowspan="6"><span class="pill-tot">3 h 30 min</span></td></tr><tr class=""><td class="task">« Révision faite » : véhicules en mauvais état mis en maintenance</td><td class="est">45 min</td></tr><tr class=""><td class="task">Annulation dans les 2 heures et historique</td><td class="est">30 min</td></tr><tr class=""><td class="task">Ordre de travail IA avec les fiches techniques (RAG)</td><td class="est">45 min</td></tr><tr class=""><td class="task">Fiches « Révision préventive » et « Pannes à répétition »</td><td class="est">30 min</td></tr><tr class="last"><td class="task">Tester dans le navigateur, ordinateur et mobile</td><td class="est">45 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/2</span><strong>PAGE 08 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Bilan écologique IA et nouvelles stations</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 11 h</p>
+    </div>
+    <div class="badge"><p>MÉTIER 09 / 09</p><strong>3 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="6"><span class="pill-id">US-168</span></td><td class="story" rowspan="6">En tant qu&#x27;administrateur, je veux savoir où ouvrir de nouvelles stations, afin d&#x27;étendre le réseau là où il sera utilisé.</td><td class="prof" rowspan="6"><span class="pill-adm">Admin</span></td><td class="task">Importer les lieux d&#x27;OpenStreetMap (commande importer_lieux)</td><td class="est">60 min</td><td class="tot" rowspan="6"><span class="pill-tot">5 h</span></td></tr><tr class=""><td class="task">Serveurs de secours, nouvel essai et résultats partiels</td><td class="est">45 min</td></tr><tr class=""><td class="task">Note sur 100 : axe, secteur, couverture, lieu, habitants</td><td class="est">60 min</td></tr><tr class=""><td class="task">5 meilleurs espacés de 1,5 km et stock conseillé</td><td class="est">45 min</td></tr><tr class=""><td class="task">Page « Nouvelles stations » : carte, emplacements, critères</td><td class="est">60 min</td></tr><tr class="last"><td class="task">« Créer cette station » avec le formulaire pré-rempli</td><td class="est">30 min</td></tr><tr class="alt"><td class="id" rowspan="5"><span class="pill-id">US-169</span></td><td class="story" rowspan="5">En tant qu&#x27;administrateur, je veux un rapport au conseil municipal rédigé par l&#x27;IA, afin de présenter le bilan écologique sans l&#x27;écrire moi-même.</td><td class="prof" rowspan="5"><span class="pill-adm">Admin</span></td><td class="task">Comparaison à date égale et projection en fin de mois</td><td class="est">45 min</td><td class="tot" rowspan="5"><span class="pill-tot">3 h 45 min</span></td></tr><tr class="alt"><td class="task">Consigne et données du rapport en 5 parties</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Rapport de secours sans IA et cache de 6 heures</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Affichage par sections, copie et impression</td><td class="est">60 min</td></tr><tr class="alt last"><td class="task">Tester les rapports de novembre et de décembre</td><td class="est">45 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/2</span><strong>PAGE 09 / 09</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 3 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Bilan écologique IA et nouvelles stations</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du métier : 11 h</p>
+    </div>
+    <div class="badge"><p>MÉTIER 09 / 09</p><strong>3 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-170</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux que les textes de l&#x27;IA ne contiennent aucun chiffre inventé, afin de pouvoir m&#x27;y fier.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Relever les nombres du texte et les comparer aux données</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 15 min</span></td></tr><tr class=""><td class="task">Nouvel essai avec les nombres fautifs, puis texte de secours</td><td class="est">30 min</td></tr><tr class=""><td class="task">Brancher le garde-fou sur le rapport, la feuille de route et l&#x27;ordre de travail</td><td class="est">30 min</td></tr><tr class="last"><td class="task">Tester avec des textes contenant des chiffres inventés</td><td class="est">30 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/2</span><strong>PAGE 09 / 09</strong></footer>
+</section>
+</main>
+<script>
+{
+  const deck = document.getElementById("deck");
+  const fit = () => {
+    const s = Math.min(1, (window.innerWidth - 24) / 1123);
+    deck.style.transform = s < 1 ? `scale(${s})` : "";
+    deck.style.height = s < 1 ? `${deck.scrollHeight * s}px` : "";
+  };
+  window.addEventListener("resize", fit);
+  fit();
+}
+</script>
+</body>
+</html>

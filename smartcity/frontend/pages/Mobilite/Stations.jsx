@@ -1,9 +1,12 @@
 // Me déplacer : carte des stations + réservation d'une balade d'une station vers une autre,
 // avec les alertes trafic (bouchon, accident…) sur le parcours et le véhicule conseillé.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Head, router, usePage } from "@inertiajs/react";
 import { AlertCircle, ArrowDown, Bike, CalendarCheck, Check, LayoutDashboard, Loader2, MapPin, Minus, Plus, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
 import { AlertReporter, AlertRow } from "../../components/Alertes";
+import AvailabilityForecast from "../../components/AvailabilityForecast";
+import MobiliteAssistant from "../../components/MobiliteAssistant";
+import { MapLocator, NearbyStrip, RAYONS } from "../../components/NearbyPanel";
 import StationMap from "../../components/StationMap";
 import { appLayout } from "../../layouts/AppShell";
 import { alertEmoji, alertTitle, alertsOnRoute, delayFor, haversineKm, routeBetween, travelMinutes } from "../../lib/alertes";
@@ -185,6 +188,34 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
     if (id === fromId) return (setFromId(null), setToId(null), setTransportId(null));
     setToId(id === toId ? null : id);
   }
+  // Position du citoyen (partagée par la carte, le panneau « Autour de moi » et l'assistant IA).
+  const [me, setMe] = useState(null);
+  const [radiusKm, setRadiusKm] = useState(3);
+  const [locating, setLocating] = useState(false);
+  const [geoError, setGeoError] = useState("");
+  function locate() {
+    if (!navigator.geolocation) return setGeoError("Votre navigateur ne permet pas la localisation.");
+    setLocating(true), setGeoError("");
+    navigator.geolocation.getCurrentPosition(
+      (p) => (setMe({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, source: "gps" }), setLocating(false)),
+      (err) => (setLocating(false), setGeoError(err.code === 1 ? "Localisation refusée : autorisez-la dans votre navigateur (icône à gauche de l'adresse)." : "Position introuvable pour le moment. Réessayez.")),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  }
+  const nearIds = useMemo(() => (me ? stations.filter((s) => haversineKm(me, s) <= radiusKm).map((s) => s.id) : []), [me, radiusKm, stations]);
+  // L'assistant a cherché « autour de moi » : on affiche son rayon sur la carte.
+  const showAssistantMap = (c) => setRadiusKm(RAYONS.includes(c.rayon_km) ? c.rayon_km : Math.max(1, Math.round(c.rayon_km)));
+  function startHere(id) {
+    setFromId(id), setToId(null), setTransportId(null), setDirty(true);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  // L'assistant IA a préparé une balade : on remplit le formulaire, le citoyen vérifie et confirme.
+  const formRef = useRef(null);
+  function applyProposal(p) {
+    setFromId(p.depart), setToId(p.arrivee), setTransportId(p.transport), setDate(p.date_depart), setCount(p.nombre), setDirty(true);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
   function reset() {
     setFromId(null), setToId(null), setTransportId(null), setCount(1), setDirty(true);
   }
@@ -237,6 +268,7 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
             {/* Carte */}
             <Card className="overflow-hidden p-2">
+              <div className="relative">
               <StationMap
                 stations={stations}
                 fromId={admin ? null : fromId}
@@ -248,8 +280,25 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
                 onMapClick={reporting ? (lat, lng) => setReportPos({ lat, lng }) : undefined}
                 marker={reporting ? reportPos : null}
                 markerLabel="Problème ici"
-                className="h-[22rem] rounded-[1.4rem] sm:h-[32rem]"
+                me={me}
+                radiusKm={me ? radiusKm : null}
+                nearIds={nearIds}
+                onMeMove={(lat, lng) => setMe({ lat, lng, source: "manuel", label: "Position ajustée" })}
+                className="h-[24rem] rounded-[1.4rem] sm:h-[32rem]"
               />
+              <MapLocator
+                stations={stations}
+                me={me}
+                radiusKm={radiusKm}
+                onRadius={setRadiusKm}
+                onLocate={locate}
+                onPlace={setMe}
+                onClear={() => setMe(null)}
+                locating={locating}
+                error={geoError}
+              />
+              </div>
+              <NearbyStrip stations={stations} me={me} radiusKm={radiusKm} onRadius={setRadiusKm} onStart={auth.user && !admin ? startHere : null} />
               <div className="px-2 pt-2">
                 {reporting ? (
                   <AlertReporter position={reportPos} types={alert_types} durations={alert_durations} url={alerte_url} onClose={closeReport} />
@@ -289,7 +338,7 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
             {admin && <AdminPanel station={stations.find((s) => s.id === sel)} adminUrl={admin_url} />}
 
             {/* Votre balade */}
-            {!admin && <form onSubmit={submit} noValidate className="grain relative overflow-hidden rounded-[1.75rem] bg-deep p-6 text-paper sm:p-7">
+            {!admin && <form ref={formRef} onSubmit={submit} noValidate className="grain relative overflow-hidden rounded-[1.75rem] bg-deep p-6 text-paper sm:p-7">
               <div aria-hidden="true" className="absolute -top-24 -right-24 size-64 animate-blob rounded-full bg-green/50 blur-3xl" />
               <div className="relative">
                 <div className="flex items-center justify-between">
@@ -387,6 +436,8 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
                   </div>
                 )}
 
+                {from && transport && <AvailabilityForecast url={urls.mobilite_disponibilite} station={from.id} type={transport.type} date={date} count={count} />}
+
                 <div className="mt-6">
                   {!auth.user ? (
                     <Btn href={`${urls.login}?next=${encodeURIComponent(urls.mobilite)}`} variant="lime" size="lg" arrow className="w-full">
@@ -454,6 +505,9 @@ export default function Stations({ stations, form, proposals, propose_url, pendi
               );
             })}
           </div>
+
+          {/* Assistant IA : réservé aux citoyens connectés (l'administration ne réserve pas) */}
+          {auth.user && !admin && <MobiliteAssistant onApply={applyProposal} position={me} onLocate={locate} locating={locating} onMap={showAssistantMap} />}
 
           {/* Mes propositions */}
           {proposals.length > 0 && (

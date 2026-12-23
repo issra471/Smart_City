@@ -10,7 +10,7 @@ const TIPS = {
   evenements: ["Un titre qui donne envie", "Le lieu exact et l'heure de début", "Une belle image d'illustration"],
   animaux: ["L'espèce, même approximative", "Le lieu précis de l'observation", "« Besoin de soin » si l'animal est blessé"],
   marketplace: ["Un nom clair pour le produit", "Un prix juste, en dinars", "Une photo bien éclairée"],
-  mobilite: ["La station où se trouvent les transports", "Le type : vélo, trottinette ou scooter électrique", "Un administrateur valide avant publication"],
+  mobilite: ["Le type : vélo, trottinette ou scooter électrique", "La station où se trouvent les véhicules", "Une photo nette où l'on voit tous les véhicules"],
 };
 const PLACEHOLDERS = {
   titre: "En quelques mots…",

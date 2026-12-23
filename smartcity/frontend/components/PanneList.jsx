@@ -1,8 +1,11 @@
 // Pannes signalées par les citoyens en fin de trajet : l'admin marque le véhicule « réparé ».
+// Les plus graves (gravité estimée par l'IA à partir de la photo) arrivent en premier.
 import { useState } from "react";
 import { Link, router, usePage } from "@inertiajs/react";
-import { Bike, LoaderCircle, Wrench } from "lucide-react";
-import { Btn, STATION_ICONS, fmtRelative } from "../lib/ui";
+import { Bike, LoaderCircle, Sparkles, Wrench } from "lucide-react";
+import { Btn, STATION_ICONS, cn, fmtRelative } from "../lib/ui";
+
+const GRAVITE = { grave: "bg-coral text-paper", moyenne: "bg-[#f6c25b] text-deep", legere: "bg-ink/10 text-ink/70" };
 
 function RepairButton({ p }) {
   const { url } = usePage();
@@ -22,11 +25,18 @@ export default function PanneList({ pannes, showStation = false }) {
         const Icon = STATION_ICONS[p.type] || Bike;
         return (
           <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-coral/25 bg-coral/[0.06] p-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-coral/15 text-[#b4532f]">
-              <Icon className="size-5" />
-            </span>
+            {p.photo ? (
+              <a href={p.photo} target="_blank" rel="noreferrer" title="Voir la photo" className="relative size-14 shrink-0 overflow-hidden rounded-xl ring-1 ring-coral/30">
+                <img src={p.photo} alt={`Photo de la panne : ${p.type_label}`} loading="lazy" className="size-full object-cover transition hover:scale-105" />
+              </a>
+            ) : (
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-coral/15 text-[#b4532f]">
+                <Icon className="size-5" />
+              </span>
+            )}
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">
+                {p.severity && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", GRAVITE[p.severity])}>{p.severity_label}</span>}
                 {p.type_label}
                 {showStation && (
                   <Link href={p.station_url} className="font-normal text-muted hover:underline">
@@ -40,6 +50,11 @@ export default function PanneList({ pannes, showStation = false }) {
                 ))}
               </p>
               {p.comment && <p className="mt-1 text-[13px] text-ink/80 italic">« {p.comment} »</p>}
+              {p.ai && p.ai !== p.comment && (
+                <p className="mt-1 flex items-start gap-1 text-[12px] text-ink/65">
+                  <Sparkles className="mt-0.5 size-3 shrink-0 text-green" /> IA : {p.ai}
+                </p>
+              )}
               <p className="mt-1 text-xs text-muted">
                 Signalé par {p.user} · {fmtRelative(p.date)}
               </p>

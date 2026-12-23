@@ -177,3 +177,127 @@
 .st-map .leaflet-bar a {
   color: #0b2a23;
 }
+
+/* Stations dans le cercle de disponibilité du citoyen. */
+.st-pin--near b {
+  border-color: #087a5b;
+  background: #c8f169;
+  color: #0b2a23;
+  box-shadow: 0 0 0 6px #c8f16966, 0 6px 18px #0b2a2340;
+}
+/* Position du citoyen : point bleu discret avec un halo qui respire (sans étiquette). */
+.st-me {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+}
+.st-me::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  background: #2f7fe0;
+  opacity: 0.25;
+  animation: st-me-breathe 2.2s ease-in-out infinite;
+}
+.st-me i {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: #2f7fe0;
+  box-shadow: 0 2px 8px #0b2a2355;
+  transition: transform 0.15s;
+}
+.st-me--movable {
+  cursor: grab;
+}
+.st-me--movable:hover i,
+.leaflet-dragging .st-me i {
+  transform: scale(1.25);
+}
+.leaflet-dragging .st-me--movable {
+  cursor: grabbing;
+}
+@keyframes st-me-breathe {
+  0%, 100% { transform: scale(0.7); opacity: 0.35; }
+  50% { transform: scale(1.25); opacity: 0.08; }
+}
+.st-me-tip {
+  border: 0;
+  border-radius: 12px;
+  background: #0b2a23;
+  color: #fffefa;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 6px 10px;
+  box-shadow: 0 8px 22px #0b2a2340;
+}
+.st-me-tip::before {
+  border-top-color: #0b2a23 !important;
+}
+.st-radius {
+  animation: st-radius-in 0.6s ease-out;
+}
+@keyframes st-radius-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Rééquilibrage : état des stations. */
+.st-pin--surplus b {
+  border-color: #087a5b;
+  background: #dff3e6;
+  color: #087a5b;
+}
+.st-pin--calm b {
+  border-color: #b8c4bf;
+  color: #5d6d67;
+  box-shadow: 0 4px 12px #0b2a2326;
+}
+/* Rééquilibrage : trajet animé de la station qui donne vers celle qui reçoit. */
+.st-move-line {
+  stroke-dasharray: 1 11;
+  animation: st-move-flow 0.9s linear infinite;
+}
+@keyframes st-move-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+.st-move {
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 999px;
+  background: var(--c);
+  padding: 3px 9px 3px 6px;
+  color: #fffefa;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 0 0 3px #fffefa, 0 6px 16px #0b2a2340;
+  transition: opacity 0.2s;
+}
+.st-move svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.st-move--dim {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-move-line {
+    animation: none;
+  }
+}

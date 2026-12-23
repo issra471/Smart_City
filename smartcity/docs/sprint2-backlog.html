@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprint 2 — Sprint backlog</title>
+<meta name="claude:search" content="Sprint backlog du sprint 2 du projet Smart City : user stories des six modules avec leurs tâches techniques et leurs estimations en minutes. Pages au format A4 paysage, tableau bleu nuit avec pastilles d'identifiant et de profil citoyen ou administrateur, prêtes à imprimer en PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : document de gestion de projet, sobre et formel, identique au sprint 1.
+   IDEA   : les feuilles A4 paysage d'un dossier de sprint, empilées.
+   PICTURE: le tableau des user stories lui-même.
+   COLOUR and TYPE : fond gris bleuté, feuille blanche, bande turquoise, en-tête bleu nuit ; Calibri / Carlito.
+   LAYOUT : une feuille par page, mise à l'échelle de la largeur à l'écran, 1:1 à l'impression. */
+:root{--teal:#1fa596;--navy:#14284b;--ink:#1d2433;--muted:#6b7385;--line:#e3e8f0;--bg:#e9eef5;--mint:#dff3ee;--mintx:#137a6c;--blue:#e2ebf9;--bluex:#2c4c84;--lav:#ece6fb;--lavx:#6446bf}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.deck{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 0 48px;transform-origin:top center}
+.sheet{position:relative;width:1123px;height:794px;background:#f2f5fa;box-shadow:0 6px 24px rgba(20,40,75,.12);padding:0 64px;display:flex;flex-direction:column;overflow:hidden}
+.top{position:absolute;left:0;right:0;top:0;height:10px;background:var(--teal)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-top:30px}
+.crumb{margin:0;color:var(--teal);font-weight:700;font-size:13px;letter-spacing:.02em}
+.crumb span{margin:0 4px}
+h1{margin:10px 0 0;font-size:34px;line-height:1.1;color:var(--navy);font-weight:700}
+.rule{width:58px;height:7px;border-radius:4px;background:var(--teal);margin:14px 0 12px}
+.sub{margin:0;color:var(--muted);font-size:15px}.sub b{margin:0 6px;font-weight:400}
+.badge{flex:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 22px;min-width:232px;box-shadow:0 1px 3px rgba(20,40,75,.05)}
+.badge p{margin:0 0 8px;color:var(--teal);font-size:11px;font-weight:700;letter-spacing:.03em}
+.badge strong{font-size:20px;color:var(--navy)}
+table{width:100%;margin-top:18px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12.5px}
+col.c-id{width:88px}col.c-story{width:250px}col.c-prof{width:94px}col.c-est{width:92px}col.c-tot{width:108px}
+thead th{background:var(--navy);color:#fff;font-size:12px;font-weight:700;text-align:left;padding:14px 12px;line-height:1.15}
+th.est,td.est{text-align:center}th.tot,td.tot{text-align:center}
+td{padding:6px 12px;vertical-align:middle}
+td.task{border-bottom:1px solid #eef1f6;height:29px}
+td.est{font-weight:700;border-bottom:1px solid #eef1f6;white-space:nowrap}
+tr.last td.task,tr.last td.est{border-bottom:0}
+td.id,td.story,td.prof,td.tot{border-bottom:1px solid var(--line)}
+tbody tr.last td{border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0!important}
+tr.alt td{background:#f7f9fc}
+td.story{line-height:1.35;padding-right:18px}
+.pill-id,.pill-cit,.pill-adm,.pill-tot{display:inline-block;border-radius:8px;font-weight:700;white-space:nowrap}
+.pill-id{background:var(--mint);color:var(--mintx);padding:8px 14px;font-size:12.5px}
+.pill-cit{background:var(--blue);color:var(--bluex);padding:7px 16px;border-radius:999px;font-weight:400}
+.pill-adm{background:var(--lav);color:var(--lavx);padding:7px 18px;border-radius:999px;font-weight:400}
+.pill-tot{background:var(--mint);color:var(--mintx);padding:9px 16px;border-radius:999px;font-size:13px}
+.recap td{padding:12px;font-size:14px}.recap td.story{font-weight:700;color:var(--navy)}
+.recap tr.sum td{background:#f7f9fc}
+.foot{margin-top:auto;border-top:1px solid #d9dfe8;padding:14px 0 22px;display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.foot b{margin:0 6px;font-weight:400}.foot strong{color:var(--navy)}
+.bar{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;font-size:14px;padding:10px 16px;text-align:center}
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{background:#fff}.bar{display:none}
+  .deck{padding:0;gap:0;transform:none!important;height:auto!important}
+  .sheet{width:297mm;height:210mm;box-shadow:none;break-after:page;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<p class="bar">Pour obtenir le PDF : ouvrez ce fichier dans Chrome ou Edge, Ctrl + P, « Enregistrer au format PDF », mise en page Paysage, marges Aucune, cochez « Graphiques d'arrière-plan ».</p>
+<main class="deck" id="deck">
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Sprint 2 : règles métier des modules</h1>
+      <div class="rule"></div>
+      <p class="sub">Récapitulatif par module <b>•</b> Total du sprint : 176 h 15 min</p>
+    </div>
+    <div class="badge"><p>SPRINT 2</p><strong>92 user stories</strong></div>
+  </header>
+  <table class="recap">
+    <colgroup><col class="c-id"><col><col style="width:200px"><col style="width:150px"><col class="c-tot"></colgroup>
+    <thead><tr><th>N°</th><th>MODULE</th><th class="est">USER STORIES</th><th class="est">NOMBRE</th><th class="tot">TOTAL</th></tr></thead>
+    <tbody><tr><td class="id"><span class="pill-id">01</span></td><td class="story">Gestion des utilisateurs et authentification</td><td class="est">US-53 à US-61</td><td class="est">9</td><td class="tot"><span class="pill-tot">23 h 30 min</span></td></tr><tr><td class="id"><span class="pill-id">02</span></td><td class="story">Gestion du transport écologique</td><td class="est">US-62 à US-72</td><td class="est">11</td><td class="tot"><span class="pill-tot">29 h 30 min</span></td></tr><tr><td class="id"><span class="pill-id">03</span></td><td class="story">Gestion des signalements et vie de quartier</td><td class="est">US-73 à US-83</td><td class="est">11</td><td class="tot"><span class="pill-tot">33 h 15 min</span></td></tr><tr><td class="id"><span class="pill-id">04</span></td><td class="story">Gestion de la marketplace</td><td class="est">US-84 à US-98</td><td class="est">15</td><td class="tot"><span class="pill-tot">27 h 15 min</span></td></tr><tr><td class="id"><span class="pill-id">05</span></td><td class="story">Gestion des événements</td><td class="est">US-99 à US-123</td><td class="est">25</td><td class="tot"><span class="pill-tot">33 h 45 min</span></td></tr><tr><td class="id"><span class="pill-id">06</span></td><td class="story">Gestion des animaux</td><td class="est">US-124 à US-144</td><td class="est">21</td><td class="tot"><span class="pill-tot">29 h</span></td></tr><tr class="sum"><td></td><td class="story">Total du sprint 2</td><td class="est">US-53 à US-144</td><td class="est">92</td><td class="tot"><span class="pill-tot">176 h 15 min</span></td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog du sprint 2</span><strong>RÉCAPITULATIF</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des utilisateurs et authentification</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 23 h 30 min</p>
+    </div>
+    <div class="badge"><p>GESTION 01 / 06</p><strong>9 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-53</span></td><td class="story" rowspan="4">En tant que citoyen, je veux m&#x27;inscrire et me connecter avec mon adresse e-mail afin d&#x27;accéder à mon compte en toute sécurité.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Valider l&#x27;adresse Gmail, le téléphone (8 chiffres) et l&#x27;âge (13 ans minimum) à l&#x27;inscription</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h</span></td></tr><tr class=""><td class="task">Permettre la connexion par adresse e-mail ou par identifiant (LoginForm)</td><td class="est">30 min</td></tr><tr class=""><td class="task">Afficher les messages d&#x27;erreur des pages d&#x27;inscription et de connexion</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester l&#x27;inscription et la connexion par e-mail</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="5"><span class="pill-id">US-54</span></td><td class="story" rowspan="5">En tant que citoyen, je veux me connecter par Face ID afin d&#x27;accéder à mon compte sans saisir de mot de passe.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Intégrer face-api pour calculer l&#x27;empreinte du visage</td><td class="est">60 min</td><td class="tot" rowspan="5"><span class="pill-tot">4 h 15 min</span></td></tr><tr class="alt"><td class="task">Développer l&#x27;enregistrement et la désactivation du Face ID (FaceIdEnrollView)</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Développer la connexion par comparaison des empreintes avec un seuil (FaceIdLoginView)</td><td class="est">60 min</td></tr><tr class="alt"><td class="task">Développer la fenêtre caméra Face ID (FaceIdModal)</td><td class="est">60 min</td></tr><tr class="alt last"><td class="task">Tester la reconnaissance et le refus d&#x27;un visage inconnu</td><td class="est">30 min</td></tr><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-55</span></td><td class="story" rowspan="5">En tant que citoyen, je veux réinitialiser mon mot de passe oublié avec un code reçu par e-mail afin de récupérer mon compte.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle PasswordResetCode</td><td class="est">30 min</td><td class="tot" rowspan="5"><span class="pill-tot">3 h 15 min</span></td></tr><tr class=""><td class="task">Générer un code à 6 chiffres et l&#x27;envoyer par e-mail</td><td class="est">45 min</td></tr><tr class=""><td class="task">Vérifier le code : expiration après 10 min et blocage après 5 essais</td><td class="est">45 min</td></tr><tr class=""><td class="task">Développer les pages demande, saisie du code et nouveau mot de passe</td><td class="est">60 min</td></tr><tr class=" last"><td class="task">Tester la réinitialisation complète</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/3</span><strong>PAGE 01 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des utilisateurs et authentification</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 23 h 30 min</p>
+    </div>
+    <div class="badge"><p>GESTION 01 / 06</p><strong>9 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-56</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux rechercher un utilisateur par nom, prénom, identifiant ou e-mail afin de le retrouver rapidement.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Implémenter la recherche par nom, prénom, identifiant et e-mail</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 30 min</span></td></tr><tr class=""><td class="task">Mettre à jour la liste pendant la saisie</td><td class="est">30 min</td></tr><tr class=""><td class="task">Afficher le nombre de comptes trouvés</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester la recherche</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-57</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux trier la liste des utilisateurs afin de l&#x27;organiser selon mon besoin.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Définir les tris : nom, e-mail, date d&#x27;inscription, dernière connexion</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class="alt"><td class="task">Développer le menu de tri</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Conserver le tri avec la recherche et la pagination</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester les tris</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-58</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux exporter la liste des utilisateurs et les statistiques en PDF afin de les archiver ou les partager.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Développer le bouton Imprimer / Enregistrer en PDF</td><td class="est">15 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class=""><td class="task">Ajouter une mise en page d&#x27;impression qui masque boutons et menus</td><td class="est">45 min</td></tr><tr class=""><td class="task">Appliquer l&#x27;export à la liste et à la page statistiques</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester l&#x27;export PDF</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/3</span><strong>PAGE 01 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des utilisateurs et authentification</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 23 h 30 min</p>
+    </div>
+    <div class="badge"><p>GESTION 01 / 06</p><strong>9 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-59</span></td><td class="story" rowspan="5">En tant qu&#x27;administrateur, je veux suspendre, bannir ou débannir un compte afin de protéger la plateforme.</td><td class="prof" rowspan="5"><span class="pill-adm">Admin</span></td><td class="task">Ajouter les champs de bannissement au profil (motif, date de fin)</td><td class="est">30 min</td><td class="tot" rowspan="5"><span class="pill-tot">3 h 30 min</span></td></tr><tr class=""><td class="task">Développer le bannissement temporaire, définitif et le débannissement</td><td class="est">60 min</td></tr><tr class=""><td class="task">Bloquer la connexion, le Face ID et la réinitialisation d&#x27;un compte banni</td><td class="est">45 min</td></tr><tr class=""><td class="task">Développer la fenêtre de bannissement avec motif et date</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester les cas de bannissement</td><td class="est">30 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-60</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux consulter la fiche d&#x27;un utilisateur afin de voir son activité et ses connexions.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Concevoir le modèle ConnectionLog et l&#x27;alimenter à chaque connexion</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 30 min</span></td></tr><tr class="alt"><td class="task">Calculer l&#x27;activité de l&#x27;utilisateur sur chaque module</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Développer la page fiche utilisateur (50 dernières connexions)</td><td class="est">60 min</td></tr><tr class="alt last"><td class="task">Tester la fiche utilisateur</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-61</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux consulter les statistiques des utilisateurs afin de suivre l&#x27;usage de la plateforme.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Calculer les indicateurs par période : inscrits, actifs, suspendus, bannis, Face ID</td><td class="est">60 min</td><td class="tot" rowspan="4"><span class="pill-tot">3 h</span></td></tr><tr class=""><td class="task">Calculer les inscriptions et les connexions jour par jour</td><td class="est">45 min</td></tr><tr class=""><td class="task">Développer la page statistiques et ses graphiques</td><td class="est">60 min</td></tr><tr class=" last"><td class="task">Tester les statistiques</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 3/3</span><strong>PAGE 01 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion du transport écologique</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h 30 min</p>
+    </div>
+    <div class="badge"><p>GESTION 02 / 06</p><strong>11 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-62</span></td><td class="story" rowspan="5">En tant que citoyen, je veux déverrouiller mon véhicule avec le QR code de ma réservation afin de démarrer mon trajet.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Générer un code unique de 8 caractères lisibles par réservation</td><td class="est">30 min</td><td class="tot" rowspan="5"><span class="pill-tot">3 h 15 min</span></td></tr><tr class=""><td class="task">Afficher le billet de trajet avec son QR code</td><td class="est">45 min</td></tr><tr class=""><td class="task">Contrôler le créneau, la station et l&#x27;état de la réservation (controle_depart)</td><td class="est">45 min</td></tr><tr class=""><td class="task">Développer la page de déverrouillage ouverte par le QR</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester le déverrouillage et les cas de refus</td><td class="est">30 min</td></tr><tr class="alt"><td class="id" rowspan="6"><span class="pill-id">US-63</span></td><td class="story" rowspan="6">En tant que citoyen, je veux suivre mon trajet en direct sur une carte afin de connaître mon parcours et les problèmes sur ma route.</td><td class="prof" rowspan="6"><span class="pill-cit">Citoyen</span></td><td class="task">Développer la carte du trajet en cours (station A vers station B)</td><td class="est">60 min</td><td class="tot" rowspan="6"><span class="pill-tot">3 h 45 min</span></td></tr><tr class="alt"><td class="task">Calculer l&#x27;itinéraire par les routes, avec repli en ligne droite</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Afficher le chronomètre depuis le déverrouillage</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Détecter les alertes de circulation sur le parcours</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Passer le trajet « En route » sans recharger la page</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester le suivi du trajet</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/4</span><strong>PAGE 02 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion du transport écologique</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h 30 min</p>
+    </div>
+    <div class="badge"><p>GESTION 02 / 06</p><strong>11 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-64</span></td><td class="story" rowspan="5">En tant que citoyen, je veux signaler un problème de circulation sur la carte afin de prévenir les autres usagers.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle Alerte (type, rayon, durée, votes)</td><td class="est">45 min</td><td class="tot" rowspan="5"><span class="pill-tot">3 h 45 min</span></td></tr><tr class=""><td class="task">Développer le signalement sur la carte avec anti-spam et anti-doublon</td><td class="est">60 min</td></tr><tr class=""><td class="task">Développer les votes « Toujours là » et « C&#x27;est fini »</td><td class="est">45 min</td></tr><tr class=""><td class="task">Calculer le retard par véhicule et conseiller le plus rapide</td><td class="est">60 min</td></tr><tr class=" last"><td class="task">Tester les alertes de circulation</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-65</span></td><td class="story" rowspan="4">En tant que citoyen, je veux terminer mon trajet d&#x27;un bouton afin de rendre le véhicule à la station d&#x27;arrivée.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Développer l&#x27;action « Terminer mon trajet »</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class="alt"><td class="task">Ranger les véhicules dans le stock de la station d&#x27;arrivée</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Calculer et afficher la durée du trajet</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester la fin du trajet</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-66</span></td><td class="story" rowspan="5">En tant que citoyen, je veux signaler une panne du véhicule en fin de trajet afin qu&#x27;il soit réparé.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle Panne</td><td class="est">30 min</td><td class="tot" rowspan="5"><span class="pill-tot">2 h 30 min</span></td></tr><tr class=""><td class="task">Proposer les problèmes selon le type de véhicule</td><td class="est">30 min</td></tr><tr class=""><td class="task">Passer le véhicule en maintenance à la station d&#x27;arrivée</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer le formulaire de panne à la fin du trajet</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester le signalement de panne</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/4</span><strong>PAGE 02 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion du transport écologique</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h 30 min</p>
+    </div>
+    <div class="badge"><p>GESTION 02 / 06</p><strong>11 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-67</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux suivre les trajets en direct afin de clôturer ceux que le citoyen a oublié de terminer.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Afficher les trajets en cours sur le tableau de bord</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h</span></td></tr><tr class=""><td class="task">Afficher les 5 prochains départs</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer la clôture d&#x27;un trajet oublié</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester le suivi des trajets</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-68</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux gérer les véhicules en panne afin de les remettre en service après réparation.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Lister les véhicules à réparer</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 15 min</span></td></tr><tr class="alt"><td class="task">Développer l&#x27;action « Réparé » qui remet le véhicule en stock</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Développer la section pannes du tableau de bord</td><td class="est">45 min</td></tr><tr class="alt last"><td class="task">Tester la gestion des pannes</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-69</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux publier et retirer des alertes de circulation afin d&#x27;informer les usagers.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Permettre une durée au choix : 1 h, 6 h, 24 h ou 7 jours</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h</span></td></tr><tr class=""><td class="task">Développer le retrait d&#x27;une alerte</td><td class="est">30 min</td></tr><tr class=""><td class="task">Afficher les alertes sur la carte de gestion</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester les alertes officielles</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 3/4</span><strong>PAGE 02 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion du transport écologique</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h 30 min</p>
+    </div>
+    <div class="badge"><p>GESTION 02 / 06</p><strong>11 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-70</span></td><td class="story" rowspan="5">En tant qu&#x27;administrateur, je veux consulter les statistiques de mobilité afin d&#x27;adapter l&#x27;offre de transport.</td><td class="prof" rowspan="5"><span class="pill-adm">Admin</span></td><td class="task">Calculer les heures et jours de pointe (carte de chaleur)</td><td class="est">60 min</td><td class="tot" rowspan="5"><span class="pill-tot">3 h 45 min</span></td></tr><tr class=""><td class="task">Calculer les stations et les trajets les plus fréquents</td><td class="est">45 min</td></tr><tr class=""><td class="task">Calculer le taux de panne et les réservations non récupérées</td><td class="est">45 min</td></tr><tr class=""><td class="task">Développer la page statistiques</td><td class="est">60 min</td></tr><tr class=" last"><td class="task">Tester les statistiques</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-71</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux consulter le bilan écologique du mois afin de mesurer l&#x27;impact du transport vert.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Calculer les km parcourus, le CO₂ évité, l&#x27;essence et les arbres équivalents</td><td class="est">60 min</td><td class="tot" rowspan="4"><span class="pill-tot">3 h</span></td></tr><tr class="alt"><td class="task">Comparer avec le mois précédent et les 6 derniers mois</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Développer la page bilan écologique</td><td class="est">60 min</td></tr><tr class="alt last"><td class="task">Tester le bilan</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-72</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux imprimer et exporter le bilan en CSV afin de le présenter ou l&#x27;analyser.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Générer l&#x27;export CSV du bilan</td><td class="est">45 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 30 min</span></td></tr><tr class=""><td class="task">Ajouter la mise en page d&#x27;impression</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester l&#x27;impression et l&#x27;export</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 4/4</span><strong>PAGE 02 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des signalements et vie de quartier</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 03 / 06</p><strong>11 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-73</span></td><td class="story" rowspan="5">En tant que citoyen, je veux choisir les quartiers que je suis afin de recevoir les informations qui me concernent.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir les modèles Quartier et Habitant</td><td class="est">45 min</td><td class="tot" rowspan="5"><span class="pill-tot">3 h 15 min</span></td></tr><tr class=""><td class="task">Développer l&#x27;écran « Où habitez-vous ? »</td><td class="est">60 min</td></tr><tr class=""><td class="task">Limiter à 3 quartiers et enregistrer les préférences de notification</td><td class="est">30 min</td></tr><tr class=""><td class="task">Rattacher un signalement à son quartier selon sa position</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester le choix des quartiers</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="5"><span class="pill-id">US-74</span></td><td class="story" rowspan="5">En tant que citoyen, je veux soutenir le signalement d&#x27;un autre habitant (« Moi aussi ») afin qu&#x27;il soit traité plus vite.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Ajouter les soutiens au modèle Signalement</td><td class="est">15 min</td><td class="tot" rowspan="5"><span class="pill-tot">2 h</span></td></tr><tr class="alt"><td class="task">Développer « Moi aussi » et ses règles (pas le sien, pas un résolu)</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Proposer les signalements proches au lieu d&#x27;un doublon</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Remonter les plus soutenus dans la file de traitement</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester le soutien</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/5</span><strong>PAGE 03 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des signalements et vie de quartier</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 03 / 06</p><strong>11 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="6"><span class="pill-id">US-75</span></td><td class="story" rowspan="6">En tant que citoyen, je veux discuter avec les habitants de mon quartier afin d&#x27;échanger sur les problèmes locaux.</td><td class="prof" rowspan="6"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir les modèles Message et LectureSalon</td><td class="est">45 min</td><td class="tot" rowspan="6"><span class="pill-tot">4 h 15 min</span></td></tr><tr class=""><td class="task">Développer l&#x27;envoi (500 caractères, un message toutes les 3 s)</td><td class="est">45 min</td></tr><tr class=""><td class="task">Développer le partage d&#x27;un signalement, la réponse et le signalement d&#x27;un message</td><td class="est">60 min</td></tr><tr class=""><td class="task">Développer la page du salon avec rafraîchissement automatique</td><td class="est">60 min</td></tr><tr class=""><td class="task">Calculer les messages non lus</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester la discussion</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="6"><span class="pill-id">US-76</span></td><td class="story" rowspan="6">En tant que citoyen, je veux créer des sondages et voter dans le salon afin de consulter mes voisins.</td><td class="prof" rowspan="6"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir les modèles Sondage, Choix et Vote</td><td class="est">45 min</td><td class="tot" rowspan="6"><span class="pill-tot">4 h 15 min</span></td></tr><tr class="alt"><td class="task">Développer la création (2 à 6 choix, durée, 2 sondages en cours max)</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Développer le vote anonyme et les résultats cachés avant de voter</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Fermer le sondage à sa date de fin et publier le résultat</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Développer la carte sondage dans le salon</td><td class="est">60 min</td></tr><tr class="alt last"><td class="task">Tester les sondages</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/5</span><strong>PAGE 03 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des signalements et vie de quartier</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 03 / 06</p><strong>11 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="6"><span class="pill-id">US-77</span></td><td class="story" rowspan="6">En tant que citoyen, je veux recevoir des notifications afin d&#x27;être informé de ce qui me concerne.</td><td class="prof" rowspan="6"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle Notification</td><td class="est">30 min</td><td class="tot" rowspan="6"><span class="pill-tot">4 h</span></td></tr><tr class=""><td class="task">Notifier les nouveaux signalements selon les préférences, avec regroupement</td><td class="est">60 min</td></tr><tr class=""><td class="task">Notifier l&#x27;auteur et les soutiens quand un signalement avance</td><td class="est">45 min</td></tr><tr class=""><td class="task">Notifier les messages de la Mairie et les résultats de sondage</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer la cloche et la page des notifications</td><td class="est">60 min</td></tr><tr class=" last"><td class="task">Tester les notifications</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-78</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux créer les quartiers sur la carte afin d&#x27;y rattacher automatiquement les signalements.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Développer la création d&#x27;un quartier sur la carte (centre et rayon)</td><td class="est">60 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h</span></td></tr><tr class="alt"><td class="task">Vérifier le nom unique et le rayon (300 m à 6 km)</td><td class="est">15 min</td></tr><tr class="alt"><td class="task">Rattacher à nouveau les signalements après chaque changement</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester la gestion des quartiers</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 3/5</span><strong>PAGE 03 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des signalements et vie de quartier</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 03 / 06</p><strong>11 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-79</span></td><td class="story" rowspan="5">En tant qu&#x27;administrateur, je veux envoyer un message à un quartier ou à toute la ville afin d&#x27;informer les habitants.</td><td class="prof" rowspan="5"><span class="pill-adm">Admin</span></td><td class="task">Concevoir le modèle Annonce</td><td class="est">15 min</td><td class="tot" rowspan="5"><span class="pill-tot">2 h 30 min</span></td></tr><tr class=""><td class="task">Notifier les habitants du quartier choisi ou toute la ville</td><td class="est">45 min</td></tr><tr class=""><td class="task">Publier le message « Mairie » dans le salon</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer le formulaire d&#x27;envoi</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester l&#x27;envoi des messages</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-80</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux modérer les salons afin de supprimer les messages inappropriés.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Compter les signalements de chaque message</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 30 min</span></td></tr><tr class="alt"><td class="task">Afficher les messages signalés par salon</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Développer la suppression d&#x27;un message par l&#x27;admin</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester la modération</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-81</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux publier des sondages officiels afin de consulter les habitants.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Marquer le sondage « Mairie » et lever la limite de nombre</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class=""><td class="task">Interdire le vote à l&#x27;admin et lui montrer les résultats</td><td class="est">30 min</td></tr><tr class=""><td class="task">Permettre de fermer ou supprimer n&#x27;importe quel sondage</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester les sondages officiels</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 4/5</span><strong>PAGE 03 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des signalements et vie de quartier</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 03 / 06</p><strong>11 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="6"><span class="pill-id">US-82</span></td><td class="story" rowspan="6">En tant qu&#x27;administrateur, je veux consulter les statistiques des signalements afin de piloter les interventions.</td><td class="prof" rowspan="6"><span class="pill-adm">Admin</span></td><td class="task">Calculer les chiffres clés : taux de réparation, délai moyen, retards, urgents</td><td class="est">60 min</td><td class="tot" rowspan="6"><span class="pill-tot">4 h</span></td></tr><tr class=""><td class="task">Calculer la carte de chaleur jour × heure</td><td class="est">30 min</td></tr><tr class=""><td class="task">Calculer la répartition par catégorie, quartier et équipe (% en 3 jours)</td><td class="est">60 min</td></tr><tr class=""><td class="task">Calculer le top 5 des signalements les plus soutenus</td><td class="est">15 min</td></tr><tr class=""><td class="task">Développer la page statistiques</td><td class="est">60 min</td></tr><tr class=" last"><td class="task">Tester les statistiques</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="6"><span class="pill-id">US-83</span></td><td class="story" rowspan="6">En tant qu&#x27;administrateur, je veux consulter le bilan citoyen du mois afin de le présenter au conseil municipal.</td><td class="prof" rowspan="6"><span class="pill-adm">Admin</span></td><td class="task">Calculer les chiffres du mois et les citoyens mobilisés</td><td class="est">60 min</td><td class="tot" rowspan="6"><span class="pill-tot">3 h 45 min</span></td></tr><tr class="alt"><td class="task">Comparer avec le mois précédent</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Déterminer l&#x27;équipe la plus rapide et le quartier le plus actif</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Développer la page bilan</td><td class="est">60 min</td></tr><tr class="alt"><td class="task">Générer l&#x27;export CSV</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester le bilan</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 5/5</span><strong>PAGE 03 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion de la marketplace</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 27 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 04 / 06</p><strong>15 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-84</span></td><td class="story" rowspan="4">En tant qu&#x27;utilisateur, je veux ajouter un produit à mes favoris afin de le retrouver facilement.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle Favori</td><td class="est">15 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class=""><td class="task">Développer le bouton cœur</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer la page « Mes favoris »</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester les favoris</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-85</span></td><td class="story" rowspan="4">En tant qu&#x27;utilisateur, je veux signaler un produit avec un motif afin d&#x27;alerter l&#x27;administration.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle SignalementProduit et ses motifs</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class="alt"><td class="task">Limiter à un signalement par produit et par utilisateur</td><td class="est">15 min</td></tr><tr class="alt"><td class="task">Développer la fenêtre de signalement</td><td class="est">45 min</td></tr><tr class="alt last"><td class="task">Tester le signalement d&#x27;un produit</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-86</span></td><td class="story" rowspan="4">En tant qu&#x27;acheteur, je veux consulter mes commandes afin de suivre mes achats et les annuler si besoin.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir les modèles Commande et CommandeItem</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 15 min</span></td></tr><tr class=""><td class="task">Développer la page « Mes commandes »</td><td class="est">45 min</td></tr><tr class=""><td class="task">Développer l&#x27;annulation tant que la commande est « En attente »</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester mes commandes</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/5</span><strong>PAGE 04 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion de la marketplace</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 27 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 04 / 06</p><strong>15 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-87</span></td><td class="story" rowspan="4">En tant que vendeur, je veux gérer les commandes reçues afin de les confirmer, refuser ou marquer remises.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Développer la page « Mes ventes »</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 15 min</span></td></tr><tr class=""><td class="task">Développer les actions confirmer, refuser et « Remise »</td><td class="est">45 min</td></tr><tr class=""><td class="task">Contrôler les changements de statut autorisés</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester mes ventes</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-88</span></td><td class="story" rowspan="4">En tant qu&#x27;acheteur, je veux choisir le mode de remise afin de recevoir ma commande comme je le souhaite.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Ajouter le mode de remise à la commande</td><td class="est">15 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 30 min</span></td></tr><tr class="alt"><td class="task">Rendre l&#x27;adresse obligatoire pour la livraison</td><td class="est">30 min</td></tr><tr class="alt"><td class="task">Développer le choix retrait / livraison dans le panier</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester le mode de remise</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-89</span></td><td class="story" rowspan="5">En tant qu&#x27;acheteur, je veux noter un vendeur après une commande remise afin de partager mon expérience.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle AvisVendeur</td><td class="est">30 min</td><td class="tot" rowspan="5"><span class="pill-tot">2 h 30 min</span></td></tr><tr class=""><td class="task">Autoriser un seul avis par commande remise</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer le formulaire d&#x27;avis en étoiles</td><td class="est">45 min</td></tr><tr class=""><td class="task">Afficher la note moyenne sur le profil du vendeur</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester les avis</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/5</span><strong>PAGE 04 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion de la marketplace</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 27 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 04 / 06</p><strong>15 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-90</span></td><td class="story" rowspan="4">En tant qu&#x27;utilisateur, je veux voir le badge « Vendeur de confiance » afin d&#x27;acheter auprès de vendeurs fiables.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Calculer les ventes remises et la note moyenne de chaque vendeur</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h</span></td></tr><tr class=""><td class="task">Attribuer automatiquement le badge (N ventes, note ≥ 4,0)</td><td class="est">30 min</td></tr><tr class=""><td class="task">Afficher le badge sur les produits et le profil</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester le badge</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-91</span></td><td class="story" rowspan="3">En tant qu&#x27;utilisateur, je veux rechercher un produit par son nom afin de le trouver rapidement.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Implémenter la recherche par nom de produit</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class="alt"><td class="task">Développer la barre de recherche</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester la recherche par produit</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-92</span></td><td class="story" rowspan="3">En tant qu&#x27;utilisateur, je veux rechercher par nom de vendeur afin de voir tous ses produits.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Étendre la recherche au nom du vendeur</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Afficher les produits du vendeur trouvé</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester la recherche par vendeur</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 3/5</span><strong>PAGE 04 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion de la marketplace</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 27 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 04 / 06</p><strong>15 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-93</span></td><td class="story" rowspan="3">En tant qu&#x27;utilisateur, je veux trier les produits par type afin de cibler une catégorie.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Développer le filtre et le tri par catégorie</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class=""><td class="task">Ajouter le sélecteur de catégorie</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester le tri par type</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-94</span></td><td class="story" rowspan="3">En tant qu&#x27;utilisateur, je veux trier les produits par disponibilité afin de voir ceux encore en vente.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Développer le filtre par statut (disponibles, vendus)</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class="alt"><td class="task">Ajouter le sélecteur de disponibilité</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester le tri par disponibilité</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-95</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux traiter les signalements de produits afin de retirer les annonces abusives.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Développer la page des signalements de produits</td><td class="est">60 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 30 min</span></td></tr><tr class=""><td class="task">Retirer le produit ou rejeter le signalement, avec motif obligatoire</td><td class="est">45 min</td></tr><tr class=""><td class="task">Clôturer les autres signalements du même produit</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester le traitement des signalements</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 4/5</span><strong>PAGE 04 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion de la marketplace</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 27 h 15 min</p>
+    </div>
+    <div class="badge"><p>GESTION 04 / 06</p><strong>15 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-96</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux consulter les statistiques de la marketplace afin de suivre son activité.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Calculer les produits par catégorie et la part de produits bio</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 30 min</span></td></tr><tr class=""><td class="task">Calculer les ventes par mois et le top des vendeurs</td><td class="est">45 min</td></tr><tr class=""><td class="task">Développer la page statistiques</td><td class="est">60 min</td></tr><tr class=" last"><td class="task">Tester les statistiques</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-97</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux exporter les produits et les commandes en CSV afin de les analyser.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Développer l&#x27;export CSV des produits avec filtres</td><td class="est">45 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 45 min</span></td></tr><tr class="alt"><td class="task">Développer l&#x27;export CSV des commandes</td><td class="est">45 min</td></tr><tr class="alt last"><td class="task">Tester les exports</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-98</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux consulter l&#x27;historique des actions admin afin de savoir qui a fait quoi et pourquoi.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Concevoir le modèle HistoriqueAdminMarketplace</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h</span></td></tr><tr class=""><td class="task">Journaliser chaque action admin avec son motif</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer la page historique en lecture seule</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester l&#x27;historique</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 5/5</span><strong>PAGE 04 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des événements</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 45 min</p>
+    </div>
+    <div class="badge"><p>GESTION 05 / 06</p><strong>25 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-99</span></td><td class="story" rowspan="4">En tant que citoyen, je veux proposer un événement afin qu&#x27;il soit publié après validation.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Ajouter le statut de modération (en attente, publié, refusé)</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h</span></td></tr><tr class=""><td class="task">Mettre la proposition en attente et la masquer du public</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer le formulaire de proposition</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester la proposition</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-100</span></td><td class="story" rowspan="4">En tant que citoyen, je veux suivre le statut de ma proposition afin de connaître la décision et son motif.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Afficher le statut des propositions du citoyen</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 30 min</span></td></tr><tr class="alt"><td class="task">Afficher le motif en cas de refus</td><td class="est">15 min</td></tr><tr class="alt"><td class="task">Notifier le citoyen de la décision</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester le suivi du statut</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-101</span></td><td class="story" rowspan="3">En tant que citoyen, je veux voir le nombre de places restantes afin de savoir si je peux participer.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Calculer les places restantes</td><td class="est">15 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Afficher « Il reste X places » sur les cartes et le détail</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester l&#x27;affichage des places</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/9</span><strong>PAGE 05 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des événements</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 45 min</p>
+    </div>
+    <div class="badge"><p>GESTION 05 / 06</p><strong>25 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-102</span></td><td class="story" rowspan="4">En tant que citoyen, je veux rejoindre la liste d&#x27;attente d&#x27;un événement complet afin d&#x27;obtenir une place.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle ListeAttenteEvenement</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 30 min</span></td></tr><tr class=""><td class="task">Désactiver la participation quand l&#x27;événement est complet</td><td class="est">15 min</td></tr><tr class=""><td class="task">Développer « Rejoindre la liste d&#x27;attente »</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester la liste d&#x27;attente</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-103</span></td><td class="story" rowspan="3">En tant que citoyen en liste d&#x27;attente, je veux recevoir automatiquement une place libérée afin de participer.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Promouvoir automatiquement le premier de la liste</td><td class="est">45 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 30 min</span></td></tr><tr class="alt"><td class="task">Notifier le citoyen par la cloche et par e-mail</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester la place libérée</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-104</span></td><td class="story" rowspan="3">En tant que citoyen, je veux connaître le matériel nécessaire afin de bien me préparer.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Ajouter les champs matériel fourni et matériel à apporter</td><td class="est">15 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Afficher le matériel sur la page de détail</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester l&#x27;affichage du matériel</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/9</span><strong>PAGE 05 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des événements</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 45 min</p>
+    </div>
+    <div class="badge"><p>GESTION 05 / 06</p><strong>25 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-105</span></td><td class="story" rowspan="3">En tant que citoyen, je veux voir si un événement est adapté aux familles et accessible PMR afin de choisir en conséquence.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Ajouter les champs enfants bienvenus et accessible PMR</td><td class="est">15 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Afficher les indications sur les cartes et le détail</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester les indications famille et accessibilité</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-106</span></td><td class="story" rowspan="3">En tant que citoyen, je veux ajouter un événement à mon calendrier afin de ne pas l&#x27;oublier.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Générer le fichier .ics (titre, description, lieu, début, fin)</td><td class="est">45 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class="alt"><td class="task">Développer le bouton « Ajouter à mon calendrier »</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester l&#x27;import dans Google Calendar et Outlook</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-107</span></td><td class="story" rowspan="3">En tant que citoyen, je veux partager un événement afin d&#x27;inviter mes proches.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Développer le partage sur WhatsApp</td><td class="est">15 min</td><td class="tot" rowspan="3"><span class="pill-tot">45 min</span></td></tr><tr class=""><td class="task">Développer la copie du lien de l&#x27;événement</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester le partage</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 3/9</span><strong>PAGE 05 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des événements</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 45 min</p>
+    </div>
+    <div class="badge"><p>GESTION 05 / 06</p><strong>25 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-108</span></td><td class="story" rowspan="4">En tant que citoyen, je veux ajouter un événement à mes favoris afin de le retrouver facilement.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle FavoriEvenement</td><td class="est">15 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class=""><td class="task">Développer le bouton cœur</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer la page « Mes favoris »</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester les favoris</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-109</span></td><td class="story" rowspan="4">En tant que participant confirmé, je veux télécharger un certificat de participation afin de justifier mon engagement.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Générer le certificat PDF personnalisé</td><td class="est">60 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class="alt"><td class="task">Réserver le téléchargement aux participants confirmés</td><td class="est">15 min</td></tr><tr class="alt"><td class="task">Développer le bouton de téléchargement</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester le certificat</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-110</span></td><td class="story" rowspan="3">En tant que citoyen, je veux être informé qu&#x27;un événement est reporté afin de connaître sa nouvelle date.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Calculer la date effective d&#x27;un événement reporté</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class=""><td class="task">Afficher la bannière « Reporté pour cause de pluie »</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester la bannière de report</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 4/9</span><strong>PAGE 05 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des événements</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 45 min</p>
+    </div>
+    <div class="badge"><p>GESTION 05 / 06</p><strong>25 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-111</span></td><td class="story" rowspan="3">En tant que citoyen, je veux voir le compteur d&#x27;impact sur l&#x27;accueil afin de mesurer l&#x27;effet des événements.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Calculer l&#x27;impact total des événements terminés</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 30 min</span></td></tr><tr class=""><td class="task">Afficher le compteur sur la page d&#x27;accueil</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester le compteur d&#x27;impact</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-112</span></td><td class="story" rowspan="3">En tant que citoyen, je veux rechercher un événement par son titre afin de le trouver rapidement.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Implémenter la recherche par titre</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class="alt"><td class="task">Développer la barre de recherche</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester la recherche par titre</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-113</span></td><td class="story" rowspan="3">En tant que citoyen, je veux rechercher un événement par lieu afin de trouver ceux près de chez moi.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Étendre la recherche au lieu (quartier, ville, adresse)</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Afficher les résultats par lieu</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester la recherche par lieu</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 5/9</span><strong>PAGE 05 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des événements</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 45 min</p>
+    </div>
+    <div class="badge"><p>GESTION 05 / 06</p><strong>25 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-114</span></td><td class="story" rowspan="3">En tant que citoyen, je veux trier les événements par type afin de trouver ceux qui m&#x27;intéressent.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Développer le filtre et le tri par type d&#x27;événement</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class=""><td class="task">Ajouter le sélecteur de type</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester le tri par type</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-115</span></td><td class="story" rowspan="3">En tant que citoyen, je veux filtrer les événements accessibles PMR afin de participer sans difficulté.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Développer le filtre accessible PMR</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class="alt"><td class="task">Ajouter le bouton de filtre</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester le filtre PMR</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-116</span></td><td class="story" rowspan="3">En tant que parent, je veux filtrer les événements où les enfants sont bienvenus afin de participer en famille.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Développer le filtre famille et enfants</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Ajouter le bouton de filtre</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester le filtre famille</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 6/9</span><strong>PAGE 05 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des événements</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 45 min</p>
+    </div>
+    <div class="badge"><p>GESTION 05 / 06</p><strong>25 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-117</span></td><td class="story" rowspan="5">En tant qu&#x27;administrateur, je veux approuver ou refuser les propositions d&#x27;événements afin de contrôler ce qui est publié.</td><td class="prof" rowspan="5"><span class="pill-adm">Admin</span></td><td class="task">Développer la file des propositions en attente</td><td class="est">45 min</td><td class="tot" rowspan="5"><span class="pill-tot">2 h 30 min</span></td></tr><tr class=""><td class="task">Développer l&#x27;approbation d&#x27;un événement</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer le refus avec motif obligatoire</td><td class="est">30 min</td></tr><tr class=""><td class="task">Notifier le citoyen de la décision</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester la validation</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-118</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux publier directement mes événements afin qu&#x27;ils soient visibles sans validation.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Publier automatiquement un événement créé par l&#x27;admin</td><td class="est">15 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class="alt"><td class="task">Prévenir les citoyens par e-mail</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester la publication directe</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-119</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux voir les compteurs de modération afin de suivre les propositions.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Calculer les événements publiés, en attente et refusés</td><td class="est">15 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Afficher les compteurs sur le tableau de bord</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester les compteurs</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 7/9</span><strong>PAGE 05 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des événements</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 45 min</p>
+    </div>
+    <div class="badge"><p>GESTION 05 / 06</p><strong>25 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-120</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux gérer les participants et la liste d&#x27;attente afin d&#x27;organiser l&#x27;événement.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Afficher les participants et la liste d&#x27;attente</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class=""><td class="task">Retirer un participant ou une personne en attente</td><td class="est">30 min</td></tr><tr class=""><td class="task">Promouvoir la liste d&#x27;attente quand une place se libère</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester la gestion des participants</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-121</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux saisir l&#x27;impact d&#x27;un événement terminé afin de valoriser ses résultats.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Ajouter les champs d&#x27;impact (déchets, arbres, personnes, description)</td><td class="est">15 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 30 min</span></td></tr><tr class="alt"><td class="task">Développer le formulaire d&#x27;impact après l&#x27;événement</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Réserver la saisie à l&#x27;admin et à l&#x27;organisateur</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester la saisie de l&#x27;impact</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-122</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux déclarer un report météo afin de prévenir les inscrits de la nouvelle date.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Développer la déclaration de report avec nouvelle date</td><td class="est">45 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class=""><td class="task">Mettre à jour le calendrier de l&#x27;événement</td><td class="est">15 min</td></tr><tr class=""><td class="task">Prévenir les inscrits par notification et e-mail</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester le report météo</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 8/9</span><strong>PAGE 05 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des événements</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 33 h 45 min</p>
+    </div>
+    <div class="badge"><p>GESTION 05 / 06</p><strong>25 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-123</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux être alerté des nouvelles propositions afin de les traiter rapidement.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Notifier les administrateurs à chaque proposition</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Afficher l&#x27;alerte dans la cloche de l&#x27;admin</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester l&#x27;alerte de proposition</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 9/9</span><strong>PAGE 05 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des animaux</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h</p>
+    </div>
+    <div class="badge"><p>GESTION 06 / 06</p><strong>21 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-124</span></td><td class="story" rowspan="4">En tant qu&#x27;utilisateur, je veux commenter un cas afin d&#x27;échanger sur sa prise en charge.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle CommentaireAnimal</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 15 min</span></td></tr><tr class=""><td class="task">Valider le commentaire (1 à 500 caractères) avec anti-spam</td><td class="est">30 min</td></tr><tr class=""><td class="task">Développer la section « Discussion » du détail d&#x27;un cas</td><td class="est">60 min</td></tr><tr class=" last"><td class="task">Tester les commentaires</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-125</span></td><td class="story" rowspan="3">En tant qu&#x27;utilisateur, je veux voir le rôle de chaque auteur de commentaire afin de savoir qui parle.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Déterminer le rôle : Admin, Partenaire, Auteur du signalement</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class="alt"><td class="task">Afficher le badge de rôle sur le commentaire</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester les badges de rôle</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-126</span></td><td class="story" rowspan="3">En tant qu&#x27;utilisateur, je veux supprimer mon commentaire afin de retirer ce que j&#x27;ai écrit.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Développer la suppression douce réservée à l&#x27;auteur</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Ajouter une confirmation avant suppression</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester la suppression</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 1/7</span><strong>PAGE 06 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des animaux</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h</p>
+    </div>
+    <div class="badge"><p>GESTION 06 / 06</p><strong>21 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-127</span></td><td class="story" rowspan="3">En tant qu&#x27;utilisateur, je veux voir le nombre de commentaires d&#x27;un cas afin de repérer les cas actifs.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Compter les commentaires de chaque cas</td><td class="est">15 min</td><td class="tot" rowspan="3"><span class="pill-tot">45 min</span></td></tr><tr class=""><td class="task">Afficher l&#x27;icône bulle et le compteur sur la carte du cas</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester le compteur</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-128</span></td><td class="story" rowspan="3">En tant qu&#x27;auteur d&#x27;un cas, je veux être notifié des commentaires afin de suivre la discussion.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Notifier l&#x27;auteur du cas dans la cloche</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class="alt"><td class="task">Regrouper les commentaires d&#x27;une même personne en moins de 10 min</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester les notifications de commentaire</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-129</span></td><td class="story" rowspan="4">En tant qu&#x27;auteur d&#x27;un cas résolu, je veux noter l&#x27;intervention du partenaire afin d&#x27;évaluer sa qualité.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle NotePartenaire</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h 45 min</span></td></tr><tr class=""><td class="task">Réserver la note à l&#x27;auteur d&#x27;un cas résolu</td><td class="est">15 min</td></tr><tr class=""><td class="task">Développer le formulaire d&#x27;étoiles avec commentaire optionnel</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester la notation</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 2/7</span><strong>PAGE 06 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des animaux</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h</p>
+    </div>
+    <div class="badge"><p>GESTION 06 / 06</p><strong>21 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-130</span></td><td class="story" rowspan="3">En tant qu&#x27;auteur d&#x27;un cas, je veux modifier ma note afin de corriger mon avis.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Mettre à jour la note existante (une seule par cas)</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Préremplir le formulaire avec la note actuelle</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester la modification de la note</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="4"><span class="pill-id">US-131</span></td><td class="story" rowspan="4">En tant que citoyen, je veux voir mes badges et mes niveaux afin de suivre mon engagement.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Définir les 5 badges et leurs seuils bronze, argent, or</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 30 min</span></td></tr><tr class="alt"><td class="task">Calculer les compteurs et les niveaux du citoyen</td><td class="est">45 min</td></tr><tr class="alt"><td class="task">Développer la section « Mes badges » avec barres de progression</td><td class="est">60 min</td></tr><tr class="alt last"><td class="task">Tester les badges</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-132</span></td><td class="story" rowspan="3">En tant que citoyen, je veux savoir ce qu&#x27;il me manque pour le niveau suivant afin de rester motivé.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Calculer le nombre d&#x27;actions restantes avant le prochain niveau</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Afficher le message de progression</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester la progression</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 3/7</span><strong>PAGE 06 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des animaux</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h</p>
+    </div>
+    <div class="badge"><p>GESTION 06 / 06</p><strong>21 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-133</span></td><td class="story" rowspan="4">En tant que citoyen, je veux voir le classement de mon quartier afin de me comparer à mes voisins.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Déterminer le quartier du citoyen</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h 15 min</span></td></tr><tr class=""><td class="task">Calculer le top 5 du quartier à partir des points</td><td class="est">45 min</td></tr><tr class=""><td class="task">Afficher le classement avec ma ligne en évidence et les noms anonymisés</td><td class="est">45 min</td></tr><tr class=" last"><td class="task">Tester le classement</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-134</span></td><td class="story" rowspan="3">En tant que citoyen, je veux être averti quand j&#x27;obtiens un nouveau badge afin de célébrer ma progression.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Comparer les niveaux avant et après chaque action</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class="alt"><td class="task">Afficher la notification de nouveau badge</td><td class="est">30 min</td></tr><tr class="alt last"><td class="task">Tester l&#x27;annonce du badge</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-135</span></td><td class="story" rowspan="4">En tant que citoyen, je veux voir les cas autour de moi afin d&#x27;aider les animaux proches.</td><td class="prof" rowspan="4"><span class="pill-cit">Citoyen</span></td><td class="task">Récupérer la position du citoyen</td><td class="est">30 min</td><td class="tot" rowspan="4"><span class="pill-tot">2 h</span></td></tr><tr class=""><td class="task">Filtrer par rayon (500 m, 1 km, 3 km) et trier par distance</td><td class="est">45 min</td></tr><tr class=""><td class="task">Afficher la distance sur chaque carte</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester « Autour de moi »</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 4/7</span><strong>PAGE 06 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des animaux</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h</p>
+    </div>
+    <div class="badge"><p>GESTION 06 / 06</p><strong>21 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-136</span></td><td class="story" rowspan="3">En tant que citoyen, je veux rechercher un cas par lieu afin de trouver ceux d&#x27;un quartier ou d&#x27;une ville.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Implémenter la recherche par quartier, ville ou adresse</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class=""><td class="task">Développer la barre de recherche</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester la recherche par lieu</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-137</span></td><td class="story" rowspan="3">En tant que citoyen, je veux rechercher un cas par espèce afin de trouver un type d&#x27;animal.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Étendre la recherche au nom d&#x27;espèce</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class="alt"><td class="task">Afficher les résultats par espèce</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester la recherche par espèce</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-138</span></td><td class="story" rowspan="3">En tant que citoyen, je veux trier les cas par espèce afin de parcourir la liste plus facilement.</td><td class="prof" rowspan="3"><span class="pill-cit">Citoyen</span></td><td class="task">Développer le tri alphabétique par espèce</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Ajouter le sélecteur de tri</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester le tri par espèce</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 5/7</span><strong>PAGE 06 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des animaux</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h</p>
+    </div>
+    <div class="badge"><p>GESTION 06 / 06</p><strong>21 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="5"><span class="pill-id">US-139</span></td><td class="story" rowspan="5">En tant que citoyen, je veux me porter volontaire sur un cas afin de prendre en charge l&#x27;animal.</td><td class="prof" rowspan="5"><span class="pill-cit">Citoyen</span></td><td class="task">Concevoir le modèle EngagementVolontaire</td><td class="est">30 min</td><td class="tot" rowspan="5"><span class="pill-tot">2 h 30 min</span></td></tr><tr class=""><td class="task">Développer « Je m&#x27;en occupe » sur un cas ouvert</td><td class="est">45 min</td></tr><tr class=""><td class="task">Prévenir l&#x27;auteur du cas</td><td class="est">30 min</td></tr><tr class=""><td class="task">Clôturer les engagements à la fin du cas</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester l&#x27;engagement volontaire</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-140</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux supprimer n&#x27;importe quel commentaire afin de modérer les discussions.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Autoriser la suppression de tout commentaire par l&#x27;admin</td><td class="est">15 min</td><td class="tot" rowspan="3"><span class="pill-tot">45 min</span></td></tr><tr class="alt"><td class="task">Afficher le bouton de suppression pour l&#x27;admin</td><td class="est">15 min</td></tr><tr class="alt last"><td class="task">Tester la modération</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-141</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux voir la note moyenne de chaque partenaire afin d&#x27;évaluer leur travail.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Calculer la note moyenne et le nombre d&#x27;avis</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class=""><td class="task">Afficher « ★ 4,3 (12 avis) » sur la fiche partenaire</td><td class="est">30 min</td></tr><tr class=" last"><td class="task">Tester la moyenne des partenaires</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 6/7</span><strong>PAGE 06 / 06</strong></footer>
+</section>
+<section class="sheet">
+  <div class="top"></div>
+  <header class="head">
+    <div>
+      <p class="crumb">SMART CITY <span>/</span> SPRINT 2 <span>/</span> SPRINT BACKLOG</p>
+      <h1>Gestion des animaux</h1>
+      <div class="rule"></div>
+      <p class="sub">Sprint backlog : tâches et estimation par user story <b>•</b> Total du module : 29 h</p>
+    </div>
+    <div class="badge"><p>GESTION 06 / 06</p><strong>21 user stories</strong></div>
+  </header>
+  <table>
+    <colgroup><col class="c-id"><col class="c-story"><col class="c-prof"><col class="c-task"><col class="c-est"><col class="c-tot"></colgroup>
+    <thead><tr><th>ID</th><th>USER STORY</th><th>PROFIL</th><th>TÂCHES</th><th class="est">ESTIMATION<br>(min)</th><th class="tot">TOTAL US</th></tr></thead>
+    <tbody><tr class=""><td class="id" rowspan="3"><span class="pill-id">US-142</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux classer les partenaires par note afin d&#x27;identifier les meilleurs.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Trier par note moyenne, partenaires sans avis en dernier</td><td class="est">30 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Afficher « Pas encore noté »</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester le classement</td><td class="est">15 min</td></tr><tr class="alt"><td class="id" rowspan="3"><span class="pill-id">US-143</span></td><td class="story" rowspan="3">En tant qu&#x27;administrateur, je veux lire les avis des citoyens afin de comprendre les notes.</td><td class="prof" rowspan="3"><span class="pill-adm">Admin</span></td><td class="task">Charger les derniers commentaires de chaque partenaire</td><td class="est">15 min</td><td class="tot" rowspan="3"><span class="pill-tot">1 h 15 min</span></td></tr><tr class="alt"><td class="task">Développer le dépliage de la fiche partenaire</td><td class="est">45 min</td></tr><tr class="alt last"><td class="task">Tester la lecture des avis</td><td class="est">15 min</td></tr><tr class=""><td class="id" rowspan="4"><span class="pill-id">US-144</span></td><td class="story" rowspan="4">En tant qu&#x27;administrateur, je veux supprimer une note inappropriée afin de garder des avis fiables.</td><td class="prof" rowspan="4"><span class="pill-adm">Admin</span></td><td class="task">Réserver la suppression d&#x27;une note à l&#x27;admin</td><td class="est">15 min</td><td class="tot" rowspan="4"><span class="pill-tot">1 h</span></td></tr><tr class=""><td class="task">Développer le bouton de suppression</td><td class="est">15 min</td></tr><tr class=""><td class="task">Recalculer la note moyenne du partenaire</td><td class="est">15 min</td></tr><tr class=" last"><td class="task">Tester la suppression d&#x27;une note</td><td class="est">15 min</td></tr></tbody>
+  </table>
+  <footer class="foot"><span>Estimation en minutes <b>•</b> Sprint backlog, partie 7/7</span><strong>PAGE 06 / 06</strong></footer>
+</section>
+</main>
+<script>
+{
+  const deck = document.getElementById("deck");
+  const fit = () => {
+    const s = Math.min(1, (window.innerWidth - 24) / 1123);
+    deck.style.transform = s < 1 ? `scale(${s})` : "";
+    deck.style.height = s < 1 ? `${deck.scrollHeight * s}px` : "";
+  };
+  window.addEventListener("resize", fit);
+  fit();
+}
+</script>
+</body>
+</html>

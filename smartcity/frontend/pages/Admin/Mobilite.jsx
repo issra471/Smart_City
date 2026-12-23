@@ -1,7 +1,7 @@
 // Tableau de gestion de la mobilité : trajets en cours, stock des stations, alertes, réservations à venir.
 import { useState } from "react";
 import { Head, Link, router, usePoll } from "@inertiajs/react";
-import { AlertTriangle, ArrowRight, ArrowUpRight, Bike, CalendarCheck, ChartColumn, Inbox, Leaf, MapPin, Plus, QrCode, TriangleAlert, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowRight, ArrowUpRight, Bike, CalendarCheck, ChartColumn, Inbox, Leaf, MapPin, Plus, QrCode, Shuffle, TriangleAlert, Wrench } from "lucide-react";
 import { AlertReporter, AlertRow } from "../../components/Alertes";
 import FinishTrip from "../../components/FinishTrip";
 import PanneList from "../../components/PanneList";
@@ -128,6 +128,12 @@ export default function AdminMobilite({ stations, kpis, next, ongoing, pannes, l
     <>
       <Head title="Gestion mobilité" />
       <PageHeader eyebrow="Gestion" title="Mobilité" subtitle={`${kpis.stations} stations · ${kpis.upcoming} réservation${kpis.upcoming > 1 ? "s" : ""} à venir · ${kpis.maintenance} unité${kpis.maintenance > 1 ? "s" : ""} en maintenance`} icon={Bike}>
+        <Btn href={urls.reequilibrage} variant="ghost" icon={Shuffle}>
+          Rééquilibrage
+        </Btn>
+        <Btn href={urls.maintenance} variant="ghost" icon={Wrench}>
+          Maintenance
+        </Btn>
         <Btn href={urls.stats} variant="ghost" icon={ChartColumn}>
           Statistiques
         </Btn>

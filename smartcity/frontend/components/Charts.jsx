@@ -2,10 +2,14 @@
 // Une seule teinte (le vert de l'app) ; chaque mesure a son infobulle au survol.
 import { cn } from "../lib/ui";
 
+/** Côté d'ancrage de l'infobulle selon la place de la barre : au bord, elle s'ouvre vers l'intérieur (pas de débordement sur mobile). */
+export const tipSide = (i, n) => (i < n / 4 ? "start" : i >= n - n / 4 ? "end" : "center");
+const TIP_SIDE = { center: "left-1/2 -translate-x-1/2", start: "left-0", end: "right-0" };
+
 /** Infobulle affichée au survol de son parent `group`. */
-export function Tip({ children, className }) {
+export function Tip({ children, className, side = "center" }) {
   return (
-    <span className={cn("pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 rounded-lg bg-deep px-2.5 py-1.5 text-[11px] leading-tight whitespace-nowrap text-paper opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-visible:opacity-100", className)}>
+    <span className={cn("pointer-events-none absolute bottom-full z-10 mb-1.5 rounded-lg", TIP_SIDE[side], "bg-deep px-2.5 py-1.5 text-[11px] leading-tight whitespace-nowrap text-paper opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-visible:opacity-100", className)}>
       {children}
     </span>
   );
@@ -23,7 +27,7 @@ export function Bars({ values, labels, tips, highlight = null, showLabel = () =>
               className={cn("w-full rounded-t-[4px] transition-colors", i === highlight ? "bg-deep" : "bg-green/60 group-hover:bg-green")}
               style={{ height: v ? `max(3px, ${(v / max) * 100}%)` : 0 }}
             />
-            <Tip>{tips ? tips[i] : v}</Tip>
+            <Tip side={tipSide(i, values.length)}>{tips ? tips[i] : v}</Tip>
           </div>
         ))}
       </div>
@@ -39,7 +43,7 @@ export function Bars({ values, labels, tips, highlight = null, showLabel = () =>
 }
 
 /** Barres groupées : deux mesures de même unité côte à côte (ex. reçus / réparés). Couleurs validées pour le daltonisme. */
-export function GroupedBars({ data, series, height = "h-48", ariaLabel }) {
+export function GroupedBars({ data, series, height = "h-48", ariaLabel, gap = "gap-3", showLabel = () => true }) {
   const max = Math.max(1, ...data.flatMap((d) => series.map((s) => d[s.key])));
   return (
     <div role="img" aria-label={ariaLabel}>
@@ -50,22 +54,22 @@ export function GroupedBars({ data, series, height = "h-48", ariaLabel }) {
           </span>
         ))}
       </div>
-      <div className={cn("flex items-end gap-3 border-b border-line", height)}>
-        {data.map((d) => (
-          <div key={d.label} tabIndex={0} className="group relative flex h-full flex-1 items-end justify-center gap-[2px] outline-none">
+      <div className={cn("flex items-end border-b border-line", gap, height)}>
+        {data.map((d, i) => (
+          <div key={d.label} tabIndex={0} className="group relative flex h-full min-w-0 flex-1 items-end justify-center gap-[2px] outline-none">
             {series.map((s) => (
               <div key={s.key} className="w-full max-w-7 rounded-t-[4px] transition-opacity group-hover:opacity-85" style={{ background: s.color, height: d[s.key] ? `max(3px, ${(d[s.key] / max) * 100}%)` : 0 }} />
             ))}
-            <Tip>
+            <Tip side={tipSide(i, data.length)}>
               <b>{d.label}</b> · {series.map((s) => `${s.label.toLowerCase()} : ${d[s.key]}`).join(" · ")}
             </Tip>
           </div>
         ))}
       </div>
-      <div className="mt-1.5 flex gap-3">
-        {data.map((d) => (
-          <span key={d.label} className="flex-1 text-center text-[10px] text-muted">
-            {d.label}
+      <div className={cn("mt-1.5 flex", gap)}>
+        {data.map((d, i) => (
+          <span key={d.label} className="min-w-0 flex-1 text-center text-[10px] whitespace-nowrap text-muted">
+            {showLabel(i) ? d.label : ""}
           </span>
         ))}
       </div>
@@ -116,7 +120,7 @@ export function Heatmap({ data, days }) {
                   className={cn("group relative aspect-square rounded-[4px] outline-none", !v && "bg-ink/5")}
                   style={v ? { backgroundColor: `rgb(8 122 91 / ${0.12 + 0.88 * (v / max)})` } : undefined}
                 >
-                  <Tip>
+                  <Tip side={tipSide(h, 24)}>
                     {days[d]} {h}h–{h + 1}h : <b>{v}</b> départ{v > 1 ? "s" : ""}
                   </Tip>
                 </div>

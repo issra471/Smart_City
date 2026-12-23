@@ -12,6 +12,10 @@ SECRET_KEY = "change-me-in-production"
 DEBUG = True
 # En développement, le téléphone joint le serveur par l'IP du PC (scan des QR des stations).
 ALLOWED_HOSTS = ["*"] if DEBUG else []
+# Démonstration sur téléphone par un lien https temporaire (npm run demo, tunnel Cloudflare) :
+# le https est indispensable pour que le navigateur autorise la localisation et le micro.
+CSRF_TRUSTED_ORIGINS = ["https://*.trycloudflare.com"]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -79,9 +83,23 @@ STATICFILES_DIRS = [BASE_DIR / "static", ("dist", BASE_DIR / "frontend_dist")]
 # --- Front React ---------------------------------------------------------
 # `npm run dev`   -> VITE_DEV=1 : Django charge React depuis Vite (rechargement instantané)
 # sinon           -> Django sert les fichiers compilés par `npm run build`
+def _ip_wifi():
+    """IP du PC sur le Wi-Fi (aucun paquet envoyé). Le téléphone qui scanne un QR charge React par cette adresse :
+    « localhost » désignerait le téléphone lui-même."""
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("10.255.255.255", 1))
+            return s.getsockname()[0]
+        except OSError:
+            return "localhost"
+
+
 DJANGO_VITE = {
     "default": {
         "dev_mode": os.environ.get("VITE_DEV") == "1",
+        "dev_server_host": _ip_wifi(),
         "static_url_prefix": "dist",
         "manifest_path": BASE_DIR / "frontend_dist" / "manifest.json",
     }
@@ -122,3 +140,18 @@ if os.environ.get("EMAIL_HOST_USER") and os.environ.get("EMAIL_HOST_PASSWORD"):
 elif DEBUG:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
     DEFAULT_FROM_EMAIL = "Smart City <noreply@smartcity.local>"
+
+# ------------------------------------------------------------------ IA (sprint 3)
+# Clés gratuites dans .env : GROQ_API_KEY (console.groq.com) et GEMINI_API_KEY (aistudio.google.com).
+IA = {
+    "GROQ_API_KEY": os.environ.get("GROQ_API_KEY", ""),
+    "GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY", ""),
+    # Groq : dialogue, appels de fonctions, rédaction. Plusieurs modèles, chacun avec son quota gratuit (100 requêtes/jour) :
+    # si le premier est épuisé, on passe au suivant.
+    "MODELES_TEXTE": os.environ.get("IA_MODELES_TEXTE", "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b"),
+    # Gemini : si tous les modèles Groq sont épuisés (plusieurs modèles, chacun son quota ; surcharge -> suivant).
+    "MODELES_SECOURS": os.environ.get("IA_MODELES_SECOURS", "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash"),
+    "MODELE_IMAGE": os.environ.get("IA_MODELE_IMAGE", "gemini-3.5-flash-lite"),  # rapide (2 s) et fiable sur les photos de pannes  # Gemini : analyse de photos
+    "MODELE_EMBEDDING": os.environ.get("IA_MODELE_EMBEDDING", "gemini-embedding-001"),  # Gemini : vecteurs du RAG
+    "MODELE_VOIX": os.environ.get("IA_MODELE_VOIX", "whisper-large-v3,whisper-large-v3-turbo"),  # Groq : messages vocaux -> texte
+}

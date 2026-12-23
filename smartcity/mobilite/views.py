@@ -17,22 +17,29 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import redirect_to_login
+from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.files.base import ContentFile
 from django.db import transaction
-from django.db.models import Count, Prefetch, Q, Sum
+from django.db.models import Count, F, Prefetch, Q, Sum
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 
 from accounts.admin_views import StaffRequiredMixin
 from core.inertia_utils import InertiaFormMixin, InertiaMixin, display_name, iso
 from core.views import ModuleCreateView
+from .badges import bilan_coach, calculer_badges, nouveaux_badges, trajets_termines
 from .forms import ReservationForm, StationForm, TransportForm
-from .models import Alerte, Panne, Reservation, Station, Transport
+from .ia import emplacements, maintenance, photos, propositions, rapport, reequilibrage
+from .ia.service import IAIndisponible
+from .models import Alerte, Deplacement, Panne, Reservation, Revision, Station, Transport
 from .stats import PERIODES, bilan, bilan_csv_rows, statistiques
+from .views_ia import cle_analyse_panne
 
 APPROUVES = Prefetch("transports", queryset=Transport.stock().order_by("type"), to_attr="approuves")
 
@@ -125,6 +132,7 @@ def reservation_payload(r, now, admin=False):
         data["cancel_url"] = reverse("mobilite:annuler", args=[r.pk])
         data["edit_url"] = reverse("mobilite:modifier", args=[r.pk])
         data["finish_url"] = reverse("mobilite:terminer", args=[r.pk])
+        data["photo_url"] = reverse("mobilite:panne_analyser", args=[r.pk])  # IA : panne par photo
         data["code"] = r.code
         data["from_pos"] = [r.depart.latitude, r.depart.longitude]
         data["to_pos"] = [r.arrivee.latitude, r.arrivee.longitude]
@@ -143,14 +151,22 @@ def panne_payload(p):
         "type_label": p.get_type_display(),
         "problems": p.libelles(),
         "comment": p.commentaire,
+        "photo": p.photo.url if p.photo else None,
+        "severity": p.gravite,
+        "severity_label": p.get_gravite_display() if p.gravite else "",
+        "ai": p.analyse_ia.get("description", "") if p.analyse_ia else "",
         "user": display_name(p.reservation.user),
         "date": iso(p.created_at),
         "repair_url": reverse("mobilite:panne_reparee", args=[p.pk]),
     }
 
 
-def pannes_a_reparer():
-    return Panne.objects.filter(statut="a_reparer").select_related("station", "reservation__user")
+def pannes_a_reparer(station=None):
+    """Pannes à réparer, les plus graves d'abord (gravité estimée par l'IA), puis les plus anciennes."""
+    pannes = Panne.objects.filter(statut="a_reparer").select_related("station", "reservation__user")
+    if station is not None:
+        pannes = pannes.filter(station=station)
+    return sorted(pannes, key=lambda p: (Panne.ORDRE_GRAVITE.get(p.gravite, 3), p.created_at))
 
 
 # ------------------------------------------------------------------ Alertes trafic
@@ -349,7 +365,7 @@ class TransportCreate(ModuleCreateView):
     def intro(self):
         if self.request.user.is_staff:
             return "Les unités sont ajoutées tout de suite au stock de la station (aucune approbation nécessaire)."
-        return "Choisissez la station, le type de transport et le nombre d'unités. Un administrateur validera votre proposition."
+        return "Choisissez la station, le type et le nombre d'unités, puis prenez une photo des véhicules : l'IA la vérifie, un administrateur décide."
 
     def get_initial(self):
         return {"station": self.request.GET.get("station")}
@@ -359,7 +375,12 @@ class TransportCreate(ModuleCreateView):
 
     def form_valid(self, form):
         if not self.request.user.is_staff:
-            self.success_message = "Proposition envoyée. Un administrateur doit l'approuver."
+            form.instance.analyse_ia = form.analyse
+            self.success_message = (
+                "Proposition envoyée : l'IA a vérifié votre photo, un administrateur va décider."
+                if form.analyse
+                else "Proposition envoyée. Un administrateur doit l'approuver."
+            )
             return super().form_valid(form)
         self.success_message = "Transport ajouté à la station."
         response = super().form_valid(form)
@@ -376,6 +397,21 @@ class TransportCreate(ModuleCreateView):
         if self.request.user.is_staff:
             props["list_url"] = reverse("mobilite:admin")
         return props
+
+
+class CoachEco(LoginRequiredMixin, InertiaMixin, TemplateView):
+    """« Mon coach éco » (IA, sprint 3) : bilan du mois, badges et ce qu'il reste pour le prochain (frontend/pages/Mobilite/Coach.jsx).
+    Le message personnel du coach est chargé à part (views_ia.message_coach) pour afficher la page tout de suite."""
+
+    component = "Mobilite/Coach"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and request.user.is_staff:
+            return redirect("mobilite:admin")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_props(self, context):
+        return {"bilan": bilan_coach(self.request.user), "message_url": reverse("mobilite:coach_message")}
 
 
 class MesReservations(LoginRequiredMixin, InertiaMixin, ListView):
@@ -458,14 +494,30 @@ def terminer(request, pk):
     with transaction.atomic():
         r = get_object_or_404(Reservation.objects.select_for_update().select_related("arrivee", "transport"), pk=pk, user=request.user)
         if r.statut == "en_cours":
+            badges_avant = calculer_badges(trajets_termines(request.user))
             permis = Panne.PAR_TYPE.get(r.transport.type, [])
             problemes = [p for p in request.POST.get("problemes", "").split(",") if p in permis]
             r.terminer(en_panne=1 if problemes else 0)
             if problemes:
-                Panne.objects.create(reservation=r, station=r.arrivee, type=r.transport.type, problemes=problemes, commentaire=request.POST.get("commentaire", "").strip()[:300])
+                panne = Panne(reservation=r, station=r.arrivee, type=r.transport.type, problemes=problemes, commentaire=request.POST.get("commentaire", "").strip()[:300])
+                # Photo analysée par l'IA pendant le trajet : la gravité vient de l'analyse gardée côté serveur.
+                analyse = cache.get(cle_analyse_panne(r.pk))
+                photo = request.FILES.get("photo")
+                if analyse:
+                    panne.analyse_ia = analyse
+                    panne.gravite = analyse["gravite"] if analyse["gravite"] in dict(Panne.GRAVITES) else ""
+                if photo:
+                    try:
+                        panne.photo.save(f"panne-{r.code}.jpg", ContentFile(photos.preparer_photo(photo)), save=False)
+                    except photos.PhotoInvalide:
+                        pass  # la déclaration passe quand même, sans photo
+                panne.save()
+                cache.delete(cle_analyse_panne(r.pk))
                 messages.success(request, f"Trajet terminé en {r.duree_minutes()} min. Merci pour le signalement : le véhicule part en maintenance à {r.arrivee.nom}.")
             else:
                 messages.success(request, f"Trajet terminé en {r.duree_minutes()} min, véhicule rangé à {r.arrivee.nom}. Merci d'avoir roulé vert !")
+            for nom in nouveaux_badges(badges_avant, calculer_badges(trajets_termines(request.user))):
+                messages.success(request, f"🏅 Nouveau badge : « {nom} » ! Retrouvez vos badges dans « Mon coach éco ».")
     return redirect("mobilite:reservations")
 
 
@@ -509,6 +561,9 @@ class AdminMobilite(StaffRequiredMixin, InertiaMixin, TemplateView):
                 "public": reverse("mobilite:list"),
                 "stats": reverse("mobilite:admin_stats"),
                 "bilan": reverse("mobilite:admin_bilan"),
+                "reequilibrage": reverse("mobilite:admin_reequilibrage"),
+                "maintenance": reverse("mobilite:admin_maintenance"),
+                "emplacements": reverse("mobilite:admin_emplacements"),
             },
         }
 
@@ -530,7 +585,27 @@ class AdminBilan(StaffRequiredMixin, InertiaMixin, TemplateView):
     component = "Admin/Bilan"
 
     def get_props(self, context):
-        return {**bilan(self.request.GET.get("mois")), "urls": {"export": reverse("mobilite:admin_bilan_csv"), "stats": reverse("mobilite:admin_stats")}}
+        b = bilan(self.request.GET.get("mois"))
+        return {
+            **b,
+            "en_cours": rapport.a_date_egale(b["month"]),
+            "emplacements": emplacements.resume(emplacements.analyse()),
+            "urls": {
+                "export": reverse("mobilite:admin_bilan_csv"),
+                "stats": reverse("mobilite:admin_stats"),
+                "rapport": reverse("mobilite:bilan_rapport"),
+                "emplacements": reverse("mobilite:admin_emplacements"),
+            },
+        }
+
+
+class AdminEmplacements(StaffRequiredMixin, InertiaMixin, TemplateView):
+    """Où ouvrir les prochaines stations : lieux réels notés selon les critères de la ville (frontend/pages/Admin/Emplacements.jsx)."""
+
+    component = "Admin/Emplacements"
+
+    def get_props(self, context):
+        return {"analyse": emplacements.analyse(), "urls": {"bilan": reverse("mobilite:admin_bilan"), "back": reverse("mobilite:admin")}}
 
 
 @staff_required
@@ -542,6 +617,233 @@ def bilan_csv(request):
     for row in bilan_csv_rows():
         writer.writerow([str(v).replace(".", ",") if isinstance(v, float) else v for v in row])
     return response
+
+
+# ------------------------------------------------------------------ Rééquilibrage (IA)
+
+ANNULATION = timedelta(hours=2)  # un déplacement noté par erreur peut être annulé pendant 2 heures
+
+
+def _choix(valeur, permis, defaut):
+    try:
+        v = int(valeur)
+    except (TypeError, ValueError):
+        return defaut
+    return v if v in permis else defaut
+
+
+def deplacement_payload(d, now):
+    return {
+        "id": d.pk,
+        "from": d.depart.nom,
+        "to": d.arrivee.nom,
+        "type": d.type,
+        "type_label": d.get_type_display(),
+        "units": d.nombre,
+        "by": display_name(d.par) if d.par else "",
+        "ai": d.propose_par_ia,
+        "date": iso(d.created_at),
+        "undo_url": reverse("mobilite:deplacement_annuler", args=[d.pk]) if now - d.created_at <= ANNULATION else None,
+    }
+
+
+class AdminReequilibrage(StaffRequiredMixin, InertiaMixin, TemplateView):
+    """Rééquilibrage des stations à partir de la prévision de la demande (frontend/pages/Admin/Reequilibrage.jsx)."""
+
+    component = "Admin/Reequilibrage"
+
+    def get_props(self, context):
+        horizon = _choix(self.request.GET.get("horizon"), reequilibrage.HORIZONS, reequilibrage.HORIZON_DEFAUT)
+        garde = _choix(self.request.GET.get("garde"), reequilibrage.GARDES, reequilibrage.GARDE_DEFAUT)
+        now = timezone.now()
+        recents = Deplacement.objects.select_related("depart", "arrivee", "par").filter(created_at__gte=now - timedelta(days=7))[:12]
+        return {
+            "plan": reequilibrage.plan(horizon, garde),
+            "horizons": list(reequilibrage.HORIZONS),
+            "gardes": list(reequilibrage.GARDES),
+            "history": [deplacement_payload(d, now) for d in recents],
+            "urls": {
+                "self": reverse("mobilite:admin_reequilibrage"),
+                "faire": reverse("mobilite:deplacement_faire"),
+                "feuille": reverse("mobilite:reequilibrage_feuille"),
+                "back": reverse("mobilite:admin"),
+            },
+        }
+
+
+def _retour_reequilibrage(request):
+    """Revient sur la page de rééquilibrage avec le même horizon et le même seuil."""
+    params = {k: request.POST[k] for k in ("horizon", "garde") if request.POST.get(k, "").isdigit()}
+    return redirect(reverse("mobilite:admin_reequilibrage") + (f"?{urlencode(params)}" if params else ""))
+
+
+def _deplacer(depart, arrivee, type_, nombre):
+    """Déplace des unités disponibles d'une station à l'autre. À appeler dans une transaction.
+    Renvoie un message d'erreur, ou None si c'est fait."""
+    source = Transport.stock().select_for_update().filter(station=depart, type=type_).first()
+    dispo = source.unites_disponibles if source else 0
+    if dispo < nombre:
+        mot = reequilibrage.NOMS[type_][0]
+        reste = f"il ne reste {'aucune' if type_ in reequilibrage.FEMININ else 'aucun'} {mot} disponible" if dispo == 0 else f"il ne reste que {reequilibrage.vehicules(type_, dispo)} disponible{'s' if dispo > 1 else ''}"
+        return f"Impossible : {reste} à {depart.nom}."
+    Transport.objects.filter(pk=source.pk).update(unites_disponibles=F("unites_disponibles") - nombre)
+    cible = Transport.stock().select_for_update().filter(station=arrivee, type=type_).first()
+    if cible:
+        Transport.objects.filter(pk=cible.pk).update(unites_disponibles=F("unites_disponibles") + nombre)
+    else:
+        Transport.objects.create(station=arrivee, type=type_, unites_disponibles=nombre, statut="approuve")
+    return None
+
+
+def _deplaces(type_, nombre):
+    """« 2 vélos déplacés », « 1 trottinette déplacée »."""
+    return f"{reequilibrage.vehicules(type_, nombre)} déplacé{'e' if type_ in reequilibrage.FEMININ else ''}{'s' if nombre > 1 else ''}"
+
+
+@require_POST
+@staff_required
+def deplacement_faire(request):
+    """« C'est fait » : l'équipe a déplacé les véhicules ; le stock des deux stations est mis à jour."""
+    type_ = request.POST.get("type")
+    try:
+        ids = [int(request.POST.get("depart")), int(request.POST.get("arrivee"))]
+        nombre = _entier(request.POST.get("nombre"), "Nombre")
+    except (TypeError, ValueError):
+        ids, nombre = [], 0
+    stations = Station.objects.in_bulk(ids)
+    if type_ not in reequilibrage.TYPES or nombre < 1 or len(set(ids)) != 2 or len(stations) != 2:
+        messages.error(request, "Déplacement invalide.")
+        return _retour_reequilibrage(request)
+    depart, arrivee = stations[ids[0]], stations[ids[1]]
+    with transaction.atomic():
+        erreur = _deplacer(depart, arrivee, type_, nombre)
+        if erreur:
+            messages.error(request, erreur)
+            return _retour_reequilibrage(request)
+        Deplacement.objects.create(
+            depart=depart, arrivee=arrivee, type=type_, nombre=nombre, par=request.user, propose_par_ia=request.POST.get("ia") == "1", raison=request.POST.get("raison", "")[:300]
+        )
+    messages.success(request, f"C'est noté : {_deplaces(type_, nombre)} de {depart.nom} à {arrivee.nom}. Le plan a été recalculé.")
+    return _retour_reequilibrage(request)
+
+
+@require_POST
+@staff_required
+def deplacement_annuler(request, pk):
+    """Annule un déplacement noté par erreur (dans les 2 heures) : les véhicules reviennent à leur station de départ."""
+    with transaction.atomic():
+        d = get_object_or_404(Deplacement.objects.select_for_update().select_related("depart", "arrivee"), pk=pk)
+        if timezone.now() - d.created_at > ANNULATION:
+            messages.error(request, "Ce déplacement date de plus de 2 heures : corrigez le stock depuis la page de la station.")
+            return _retour_reequilibrage(request)
+        erreur = _deplacer(d.arrivee, d.depart, d.type, d.nombre)
+        if erreur:
+            messages.error(request, f"Annulation impossible. {erreur}")
+            return _retour_reequilibrage(request)
+        d.delete()
+    messages.success(request, f"Déplacement annulé : {reequilibrage.vehicules(d.type, d.nombre)} de retour à {d.depart.nom}.")
+    return _retour_reequilibrage(request)
+
+
+# ------------------------------------------------------------------ Maintenance prédictive (IA)
+
+
+def revision_payload(r, now):
+    return {
+        "id": r.pk,
+        "station": r.station.nom,
+        "type": r.type,
+        "type_label": r.get_type_display(),
+        "vehicules": r.vehicules,
+        "en_reparation": r.en_reparation,
+        "by": display_name(r.par) if r.par else "",
+        "date": iso(r.created_at),
+        "undo_url": reverse("mobilite:revision_annuler", args=[r.pk]) if now - r.created_at <= ANNULATION else None,
+    }
+
+
+class AdminMaintenance(StaffRequiredMixin, InertiaMixin, TemplateView):
+    """Maintenance prédictive : véhicules à réviser cette semaine (frontend/pages/Admin/Maintenance.jsx)."""
+
+    component = "Admin/Maintenance"
+
+    def get_props(self, context):
+        now = timezone.now()
+        recentes = Revision.objects.select_related("station", "par").filter(created_at__gte=now - timedelta(days=14))[:12]
+        evitees = Revision.objects.filter(created_at__gte=now - timedelta(days=30)).aggregate(n=Sum("en_reparation"))["n"] or 0
+        return {
+            "plan": maintenance.plan(),
+            "controle": maintenance.controle(),
+            "evitees": evitees,
+            "pannes": [panne_payload(p) for p in pannes_a_reparer()],
+            "history": [revision_payload(r, now) for r in recentes],
+            "urls": {
+                "faire": reverse("mobilite:revision_faire"),
+                "ordre": reverse("mobilite:maintenance_ordre"),
+                "back": reverse("mobilite:admin"),
+                "self": reverse("mobilite:admin_maintenance"),
+            },
+        }
+
+
+def _mis_en_reparation(type_, n):
+    """« 1 vélo mis en réparation », « 2 trottinettes mises en réparation »."""
+    fem = type_ in reequilibrage.FEMININ
+    return f"{reequilibrage.vehicules(type_, n)} mis{'es' if fem and n > 1 else 'e' if fem else ''} en réparation"
+
+
+@require_POST
+@staff_required
+def revision_faire(request):
+    """« Révision faite » : les véhicules en mauvais état passent en maintenance (non réservables)."""
+    type_ = request.POST.get("type")
+    try:
+        station = Station.objects.get(pk=int(request.POST.get("station")))
+        trouves = _entier(request.POST.get("en_reparation") or 0, "En mauvais état")
+    except (TypeError, ValueError, Station.DoesNotExist):
+        station, trouves = None, 0
+    if station is None or type_ not in maintenance.TYPES:
+        messages.error(request, "Révision invalide.")
+        return redirect("mobilite:admin_maintenance")
+    with transaction.atomic():
+        stock = Transport.stock().select_for_update().filter(station=station, type=type_).first()
+        if stock is None:
+            messages.error(request, f"{station.nom} n'a plus ce type de véhicule.")
+            return redirect("mobilite:admin_maintenance")
+        if trouves > stock.unites_disponibles:
+            messages.error(request, f"Impossible : il n'y a que {reequilibrage.vehicules(type_, stock.unites_disponibles)} disponible{'s' if stock.unites_disponibles > 1 else ''} à {station.nom}.")
+            return redirect("mobilite:admin_maintenance")
+        controles = stock.unites_disponibles + stock.en_maintenance
+        if trouves:
+            Transport.objects.filter(pk=stock.pk).update(unites_disponibles=F("unites_disponibles") - trouves, en_maintenance=F("en_maintenance") + trouves)
+        try:
+            risque = float(request.POST.get("risque", ""))
+        except ValueError:
+            risque = None
+        Revision.objects.create(station=station, type=type_, vehicules=controles, en_reparation=trouves, risque=risque, par=request.user)
+    fem = type_ in reequilibrage.FEMININ
+    pronom, accord = ("les", "es" if fem else "s") if trouves > 1 else ("la" if fem else "le", "e" if fem else "")
+    suite = f" : {_mis_en_reparation(type_, trouves)}. Remettez-{pronom} en service depuis la page de la station une fois réparé{accord}." if trouves else " : tout est en bon état."
+    messages.success(request, f"Révision notée à {station.nom}{suite}")
+    return redirect("mobilite:admin_maintenance")
+
+
+@require_POST
+@staff_required
+def revision_annuler(request, pk):
+    """Annule une révision notée par erreur (dans les 2 heures) : les véhicules mis en réparation redeviennent disponibles."""
+    with transaction.atomic():
+        r = get_object_or_404(Revision.objects.select_for_update().select_related("station"), pk=pk)
+        if timezone.now() - r.created_at > ANNULATION:
+            messages.error(request, "Cette révision date de plus de 2 heures : corrigez le stock depuis la page de la station.")
+            return redirect("mobilite:admin_maintenance")
+        stock = Transport.stock().select_for_update().filter(station=r.station_id, type=r.type).first()
+        retour = min(r.en_reparation, stock.en_maintenance) if stock else 0
+        if retour:
+            Transport.objects.filter(pk=stock.pk).update(unites_disponibles=F("unites_disponibles") + retour, en_maintenance=F("en_maintenance") - retour)
+        r.delete()
+    messages.success(request, f"Révision annulée à {r.station.nom}." + (f" {reequilibrage.vehicules(r.type, retour).capitalize()} de nouveau disponible{'s' if retour > 1 else ''}." if retour else ""))
+    return redirect("mobilite:admin_maintenance")
 
 
 class StationFormMixin(StaffRequiredMixin, InertiaFormMixin):
@@ -566,6 +868,18 @@ class StationFormMixin(StaffRequiredMixin, InertiaFormMixin):
 
 
 class ItemCreate(StationFormMixin, CreateView):
+    def get_initial(self):
+        """Pré-rempli depuis « Nouvelles stations » (emplacement conseillé) : nom, repère et position."""
+        g = self.request.GET
+        initial = {k: g[k][:200] for k in ("nom", "adresse") if g.get(k)}
+        try:
+            lat, lng = float(g.get("lat", "")), float(g.get("lng", ""))
+        except ValueError:
+            return initial
+        if -90 <= lat <= 90 and -180 <= lng <= 180:
+            initial.update(latitude=lat, longitude=lng)
+        return initial
+
     def form_valid(self, form):
         response = super().form_valid(form)
         messages.success(self.request, "Station ajoutée. Ajoutez maintenant ses transports.")
@@ -614,7 +928,7 @@ class AdminStation(StaffRequiredMixin, InertiaMixin, DetailView):
             "upcoming": [reservation_payload(r, now, admin=True) for r in upcoming[:20]],
             "upcoming_count": upcoming.count(),
             "pending": [proposal_payload(t) for t in Transport.objects.filter(station=s, statut="en_attente").select_related("station", "propose_par")],
-            "pannes": [panne_payload(p) for p in pannes_a_reparer().filter(station=s)],
+            "pannes": [panne_payload(p) for p in pannes_a_reparer(station=s)],
             "urls": {"back": reverse("mobilite:admin"), "proposals": reverse("mobilite:admin_transports")},
         }
 
@@ -879,9 +1193,37 @@ class AdminTransports(StaffRequiredMixin, InertiaMixin, ListView):
     queryset = Transport.objects.exclude(statut="retire").exclude(propose_par__is_staff=True).exclude(propose_par__isnull=True).select_related("station", "propose_par")
 
     def get_props(self, context):
-        rows = [{**proposal_payload(t), "decide_url": reverse("mobilite:transport_decide", args=[t.pk])} for t in context["object_list"]]
-        rows.sort(key=lambda r: r["status"] != "en_attente")  # en attente d'abord
+        rows = []
+        for t in context["object_list"]:
+            row = {**proposal_payload(t), "decide_url": reverse("mobilite:transport_decide", args=[t.pk]), "photo": t.photo.url if t.photo else None, "ai": t.analyse_ia or None}
+            if t.statut == "en_attente":
+                # Avis de la ville (IA + données) : recalculé à chaque affichage, le stock et la demande changent.
+                row["avis"] = propositions.avis(t)
+                row["analyse_url"] = reverse("mobilite:proposition_analyser", args=[t.pk]) if t.photo else None
+            rows.append(row)
+        ordre = {"accepter": 0, "verifier": 1, "refuser": 2}
+        rows.sort(key=lambda r: (r["status"] != "en_attente", ordre.get((r.get("avis") or {}).get("verdict"), 3), r["date"]))
         return {"rows": rows, "station_create_url": reverse("mobilite:create"), "back_url": reverse("mobilite:admin")}
+
+
+@require_POST
+@staff_required
+def proposition_analyser(request, pk):
+    """Relance l'analyse de la photo d'une proposition en attente (IA indisponible ou quota atteint à l'envoi)."""
+    t = get_object_or_404(Transport, pk=pk, statut="en_attente")
+    if not t.photo:
+        messages.error(request, "Cette proposition n'a pas de photo.")
+        return redirect("mobilite:admin_transports")
+    with t.photo.open("rb") as f:
+        jpeg = f.read()
+    try:
+        t.analyse_ia = propositions.analyser_photo(jpeg, t.type, t.unites_disponibles)
+    except IAIndisponible as exc:
+        messages.error(request, str(exc))
+        return redirect("mobilite:admin_transports")
+    t.save(update_fields=["analyse_ia"])
+    messages.success(request, "Photo analysée par l'IA : l'avis est à jour.")
+    return redirect("mobilite:admin_transports")
 
 
 @require_POST

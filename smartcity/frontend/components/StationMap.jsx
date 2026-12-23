@@ -3,6 +3,9 @@
 // - `route` : parcours réel (liste de [lat, lng]) ; la partie qui traverse une alerte de `hitIds` passe en rouge.
 // - `alertes` : zones de circulation (bouchon, accident…) dessinées en cercles qui pulsent.
 // - `onMapClick` + `marker` : mode « choisir une position » (station de l'admin, emplacement d'une alerte).
+// - `me` + `radiusKm` + `nearIds` : position du citoyen, cercle de disponibilité et stations à l'intérieur.
+// - `moves` : déplacements de véhicules (rééquilibrage), flèches courbes animées ; `activeMove` met l'un d'eux en avant.
+// - `focus` : points à cadrer (la carte s'y déplace quand ils changent). Une station peut imposer son repère via `s.pin`.
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -51,14 +54,42 @@ function drawFlows(g, flows) {
       .addTo(g);
 }
 
+/** Déplacements du rééquilibrage : courbe animée de la station qui donne vers celle qui reçoit, avec le nombre. */
+function drawMoves(g, map, moves, activeId) {
+  const Z = 14; // calcul en pixels à un zoom fixe : la courbe garde sa forme à tous les zooms
+  for (const mv of moves) {
+    const a = map.project(mv.from, Z);
+    const b = map.project(mv.to, Z);
+    const d = b.subtract(a);
+    // Point de contrôle décalé sur la droite du trajet : un aller et un retour entre deux stations ne se superposent pas.
+    const c = a.add(d.multiplyBy(0.5)).add(L.point(-d.y, d.x).multiplyBy(0.18));
+    const pts = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      pts.push(map.unproject(a.multiplyBy((1 - t) ** 2).add(c.multiplyBy(2 * (1 - t) * t)).add(b.multiplyBy(t * t)), Z));
+    }
+    const on = activeId == null || activeId === mv.id;
+    const color = mv.urgent ? "#e0603a" : "#087a5b";
+    L.polyline(pts, { color, weight: on ? 9 : 5, opacity: on ? 0.18 : 0.08, lineCap: "round", interactive: false }).addTo(g);
+    L.polyline(pts, { color, weight: on ? 4 : 3, opacity: on ? 1 : 0.35, lineCap: "round", className: "st-move-line" })
+      .bindTooltip(esc(mv.label), { sticky: true })
+      .addTo(g);
+    // Pastille au milieu de la courbe : flèche dans le sens du trajet + nombre de véhicules.
+    const mid = map.unproject(a.multiplyBy(0.25).add(c.multiplyBy(0.5)).add(b.multiplyBy(0.25)), Z);
+    const angle = (Math.atan2(d.y, d.x) * 180) / Math.PI;
+    const html = `<div class="st-move${on ? "" : " st-move--dim"}" style="--c:${color}"><svg viewBox="0 0 24 24" style="rotate:${angle}deg"><path d="M4 12h14M12 5l7 7-7 7"/></svg><b>${esc(mv.count)}</b></div>`;
+    L.marker(mid, { icon: L.divIcon({ className: "", iconSize: [0, 0], html }), zIndexOffset: on ? 700 : 650, keyboard: false, interactive: false }).addTo(g);
+  }
+}
+
 const NONE = []; // même tableau à chaque rendu : la carte n'est pas redessinée pour rien
 
-export default function StationMap({ stations = NONE, fromId = null, toId = null, route = null, alertes = NONE, hitIds = NONE, flows = NONE, onPick, onMapClick, marker = null, markerLabel = "Nouvelle station", className = "" }) {
+export default function StationMap({ stations = NONE, fromId = null, toId = null, route = null, alertes = NONE, hitIds = NONE, flows = NONE, onPick, onMapClick, marker = null, markerLabel = "Nouvelle station", me = null, radiusKm = null, nearIds = NONE, onMeMove, moves = NONE, activeMove = null, focus = null, className = "" }) {
   const el = useRef(null);
   const map = useRef(null);
   const layer = useRef(null);
   const handlers = useRef({});
-  handlers.current = { onPick, onMapClick };
+  handlers.current = { onPick, onMapClick, onMeMove };
 
   // Création de la carte (une seule fois).
   useEffect(() => {
@@ -83,17 +114,54 @@ export default function StationMap({ stations = NONE, fromId = null, toId = null
     const to = stations.find((s) => s.id === toId);
     const hits = alertes.filter((a) => hitIds.includes(a.id));
     if (flows.length) drawFlows(g, flows);
+    if (moves.length) drawMoves(g, map.current, moves, activeMove);
+    if (me && radiusKm) {
+      L.circle([me.lat, me.lng], { radius: radiusKm * 1000, color: "#087a5b", weight: 2, dashArray: "6 8", fillColor: "#c8f169", fillOpacity: 0.16, className: "st-radius", interactive: false }).addTo(g);
+    }
     for (const a of alertes) drawAlert(g, a, hitIds.includes(a.id));
     if (route?.length > 1) drawRoute(g, route, hits);
     else if (from && to) L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: "#0b2a23", weight: 4, dashArray: "2 10", lineCap: "round" }).addTo(g);
     for (const s of stations) {
-      const kind = s.id === fromId ? "from" : s.id === toId ? "to" : s.units === 0 ? "empty" : s.level === "bas" ? "low" : "";
-      const badge = s.id === fromId ? "A" : s.id === toId ? "B" : (s.units ?? "•");
+      const kind = s.pin?.kind ?? (s.id === fromId ? "from" : s.id === toId ? "to" : s.units === 0 ? "empty" : nearIds.includes(s.id) ? "near" : s.level === "bas" ? "low" : "");
+      const badge = s.pin?.badge ?? (s.id === fromId ? "A" : s.id === toId ? "B" : (s.units ?? "•"));
       const mk = L.marker([s.lat, s.lng], { icon: pin(kind, badge, s.name), zIndexOffset: kind === "from" || kind === "to" ? 500 : 0, riseOnHover: true, keyboard: false }).addTo(g);
       mk.on("click", (e) => (L.DomEvent.stopPropagation(e), handlers.current.onPick?.(s.id)));
     }
     if (marker) L.marker([marker.lat, marker.lng], { icon: pin("new", "+", markerLabel), zIndexOffset: 800, interactive: false }).addTo(g);
-  }, [stations, fromId, toId, marker, route, alertes, flows, hitIds.join(",")]);
+    if (me) {
+      // Halo de précision : la zone où le citoyen se trouve probablement (position devinée sans GPS).
+      if (me.accuracy > 60 && me.accuracy < 30000)
+        L.circle([me.lat, me.lng], { radius: me.accuracy, color: "#2f7fe0", weight: 1, opacity: 0.35, fillColor: "#2f7fe0", fillOpacity: 0.07, interactive: false }).addTo(g);
+      const movable = !!handlers.current.onMeMove;
+      const mk = L.marker([me.lat, me.lng], {
+        icon: L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13], html: `<div class="st-me${movable ? " st-me--movable" : ""}"><i></i></div>` }),
+        zIndexOffset: 900,
+        draggable: movable,
+        keyboard: false,
+        autoPan: true,
+      }).addTo(g);
+      mk.bindTooltip(movable ? "<b>Vous êtes ici</b><br>Glissez pour corriger" : "<b>Vous êtes ici</b>", { direction: "top", offset: [0, -14], className: "st-me-tip" });
+      mk.on("dragstart", () => mk.closeTooltip());
+      mk.on("dragend", () => {
+        const { lat, lng } = mk.getLatLng();
+        handlers.current.onMeMove?.(lat, lng);
+      });
+    }
+  }, [stations, fromId, toId, marker, route, alertes, flows, moves, activeMove, hitIds.join(","), me?.lat, me?.lng, radiusKm, nearIds.join(",")]);
+
+  // Cadrage demandé par la page (ex. le déplacement choisi dans la liste) : à chaque nouveau tableau de points.
+  useEffect(() => {
+    if (!focus?.length || !map.current) return;
+    if (focus.length === 1) map.current.flyTo(focus[0], 14, { duration: 0.8 });
+    else map.current.flyToBounds(focus, { padding: [70, 70], maxZoom: 14, duration: 0.8 });
+  }, [focus]);
+
+  // La carte se centre sur le citoyen et son cercle dès qu'il se localise ou change de rayon.
+  useEffect(() => {
+    if (!me || !map.current) return;
+    const bounds = L.latLng(me.lat, me.lng).toBounds((radiusKm || 1) * 2000);
+    map.current.flyToBounds(bounds, { padding: [30, 30], duration: 0.8, maxZoom: 15 });
+  }, [me?.lat, me?.lng, radiusKm]);
 
   // Leaflet ajoute ses propres classes au bloc de la carte : React ne doit jamais réécrire sa className
   // (sinon le fond de carte disparaît). Ce qui change selon l'état va sur le cadre autour.

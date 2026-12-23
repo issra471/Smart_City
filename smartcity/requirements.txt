@@ -2,3 +2,11 @@ Django>=5.0,<6.0
 Pillow>=10.0
 django-vite
 inertia-django
+
+# Sprint 3 : IA
+groq
+google-genai
+scikit-learn
+pandas
+numpy
+python-dotenv
