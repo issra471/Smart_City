@@ -557,3 +557,284 @@ class BadgesEtClassementTests(TestCase):
         bilan = json.loads(dash.content)["props"]["animaux_bilan"]
         self.assertEqual(len(bilan["badges"]), 5)
         self.assertEqual(bilan["counters"]["signalements"], 1)
+
+
+class AnimauxIALogiqueTests(TestCase):
+    """Tests unitaires de la logique IA (sans GPU ; les probabilités du modèle vision sont simulées)."""
+
+    def tearDown(self):
+        from .ia import services
+        services.reinitialiser_limites()
+
+    def _image_bytes(self, fmt="JPEG", size=(64, 64), color=(120, 180, 90)):
+        import io
+        from PIL import Image
+
+        buf = io.BytesIO()
+        Image.new("RGB", size, color).save(buf, format=fmt)
+        return buf.getvalue()
+
+    def test_niveaux_confiance_et_mapping_classes(self):
+        from .ia import services
+
+        classes = ["chat", "chien", "oiseau", "petit_mammifere", "tortue"]
+
+        # 0.92 -> eleve + mapping petit_mammifere -> petit
+        res_eleve = services.interpreter_probabilites([0.02, 0.03, 0.01, 0.92, 0.02], classes)
+        self.assertEqual(res_eleve["niveau"], "eleve")
+        self.assertEqual(res_eleve["classe"], "petit_mammifere")
+        self.assertEqual(res_eleve["animal"], "petit")
+        self.assertEqual(len(res_eleve["top3"]), 3)
+
+        # 0.60 -> moyen
+        res_moyen = services.interpreter_probabilites([0.60, 0.25, 0.05, 0.05, 0.05], classes)
+        self.assertEqual(res_moyen["niveau"], "moyen")
+        self.assertEqual(res_moyen["animal"], "chat")
+
+        # 0.30 -> faible
+        res_faible = services.interpreter_probabilites([0.30, 0.25, 0.20, 0.15, 0.10], classes)
+        self.assertEqual(res_faible["niveau"], "faible")
+
+        # Mapping complet
+        self.assertEqual(services.CLASSE_VERS_ANIMAL["chat"], "chat")
+        self.assertEqual(services.CLASSE_VERS_ANIMAL["chien"], "chien")
+        self.assertEqual(services.CLASSE_VERS_ANIMAL["oiseau"], "oiseau")
+        self.assertEqual(services.CLASSE_VERS_ANIMAL["tortue"], "tortue")
+        self.assertEqual(services.CLASSE_VERS_ANIMAL["petit_mammifere"], "petit")
+        self.assertNotIn("autre", services.CLASSE_VERS_ANIMAL)
+
+    def test_validation_images_invalide_trop_grosse_et_format_interdit(self):
+        from .ia import services
+
+        # Fichier texte renommé en .jpg
+        with self.assertRaises(services.ImageInvalide):
+            services.preparer_image(b"ceci n'est pas une image jpg")
+
+        # Format interdit (BMP)
+        bmp_bytes = self._image_bytes(fmt="BMP")
+        with self.assertRaises(services.ImageInvalide):
+            services.preparer_image(bmp_bytes)
+
+        # Format interdit (GIF)
+        gif_bytes = self._image_bytes(fmt="GIF")
+        with self.assertRaises(services.ImageInvalide):
+            services.preparer_image(gif_bytes)
+
+        # Image trop grosse (> 5 Mo)
+        trop_gros = b"0" * (services.TAILLE_MAX_PHOTO_MO * 1024 * 1024 + 10)
+        with self.assertRaises(services.ImageTropGrosse):
+            services.lire_image(trop_gros)
+
+        # Image JPEG valide -> float32 (224, 224, 3), valeurs dans [0, 255]
+        arr = services.preparer_image(self._image_bytes(fmt="JPEG"))
+        self.assertEqual(arr.shape, (224, 224, 3))
+        self.assertEqual(str(arr.dtype), "float32")
+        self.assertGreater(float(arr.max()), 1.0)  # pas divisé par 255
+
+    def test_orientation_regle_securite_et_validations(self):
+        from .ia import services
+
+        cfg = services.charger_config()
+        # Chaque symptôme critique déclenche la règle de sécurité => urgence immédiate + vétérinaire
+        for symptome in cfg["critiques"]:
+            with self.subTest(symptome=symptome):
+                res = services.orienter([symptome], "chat", "adulte", 0)
+                self.assertEqual(res["urgence"], "urgence_immediate")
+                self.assertTrue(res["regle_securite"])
+                self.assertEqual(res["prise_en_charge"], "veterinaire")
+
+        # Symptôme banal
+        res_banal = services.orienter(["demangeaisons"], "chat", "adulte", 1)
+        self.assertFalse(res_banal["regle_securite"])
+        self.assertIn(res_banal["urgence"], cfg["urgences"])
+
+        # Entrées invalides
+        for args in [
+            (["symptome_inconnu"], "chat", "adulte", 1),
+            ([], "chat", "adulte", 1),
+            (["boite"], "dinosaure", "adulte", 1),
+            (["boite"], "autre", "adulte", 1),
+            (["boite"], "chat", "centenaire", 1),
+            (["boite"], "chat", "adulte", -1),
+            (["boite"], "chat", "adulte", 366),
+        ]:
+            with self.subTest(args=args):
+                with self.assertRaises(services.EntreeInvalide):
+                    services.orienter(*args)
+
+
+class AnimauxIAEndpointsEtPersistanceTests(TestCase):
+    """Tests d'intégration des endpoints IA, de la persistance serveur, des permissions et du suivi qualité."""
+
+    def setUp(self):
+        from .ia import services
+
+        services.reinitialiser_limites()
+        self.citoyen = creer_citoyen("ia_citoyen")
+        self.autre_citoyen = creer_citoyen("ia_autre")
+        self.admin = User.objects.create_user(username="ia_admin", password="Password123!", is_staff=True)
+
+    def tearDown(self):
+        from .ia import services
+
+        services.reinitialiser_limites()
+
+    def _uploaded_jpeg(self, name="chat.jpg"):
+        import io
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        buf = io.BytesIO()
+        Image.new("RGB", (80, 80), (200, 140, 80)).save(buf, format="JPEG")
+        return SimpleUploadedFile(name, buf.getvalue(), content_type="image/jpeg")
+
+    def test_endpoints_auth_erreurs_rate_limit_et_503(self):
+        import json
+        from unittest.mock import patch
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from .ia import services
+
+        url_espece = reverse("animaux:ia_predire_espece")
+        url_orienter = reverse("animaux:ia_orienter")
+        url_config = reverse("animaux:ia_config")
+
+        # Anonyme refusé (401 JSON)
+        self.assertEqual(self.client.get(url_config).status_code, 401)
+        self.assertEqual(self.client.post(url_orienter, data=json.dumps({}), content_type="application/json").status_code, 401)
+        self.assertEqual(self.client.post(url_espece).status_code, 401)
+
+        # Citoyen connecté : config OK
+        self.client.force_login(self.citoyen)
+        r_cfg = self.client.get(url_config)
+        self.assertEqual(r_cfg.status_code, 200)
+        self.assertTrue(r_cfg.json()["ok"])
+        self.assertTrue(len(r_cfg.json()["symptomes"]) > 0)
+
+        # Orientation valide -> 200
+        r_ok = self.client.post(
+            url_orienter,
+            data=json.dumps({"symptomes": ["convulsions"], "espece": "chat", "age": "adulte", "duree_jours": 0}),
+            content_type="application/json",
+        )
+        self.assertEqual(r_ok.status_code, 200)
+        self.assertEqual(r_ok.json()["urgence"], "urgence_immediate")
+        self.assertTrue(r_ok.json()["regle_securite"])
+
+        # Orientation invalide -> 400
+        for bad in [
+            {"symptomes": ["inconnu"], "espece": "chat", "age": "adulte", "duree_jours": 1},
+            {"symptomes": ["boite"], "espece": "autre", "age": "adulte", "duree_jours": 1},
+            {"symptomes": ["boite"], "espece": "chat", "age": "adulte", "duree_jours": 999},
+        ]:
+            r_bad = self.client.post(url_orienter, data=json.dumps(bad), content_type="application/json")
+            self.assertEqual(r_bad.status_code, 400)
+            self.assertFalse(r_bad.json()["ok"])
+
+        # Image texte renommée en .jpg -> 400
+        faux_jpg = SimpleUploadedFile("faux.jpg", b"pas une image", content_type="image/jpeg")
+        r_fake = self.client.post(url_espece, {"image": faux_jpg})
+        self.assertEqual(r_fake.status_code, 400)
+
+        # Prédiction espèce avec inférence simulée -> 200
+        classes = ["chat", "chien", "oiseau", "petit_mammifere", "tortue"]
+        with patch.object(services, "_inferer", return_value=([0.92, 0.04, 0.02, 0.01, 0.01], classes)):
+            r_sp = self.client.post(url_espece, {"image": self._uploaded_jpeg()})
+            self.assertEqual(r_sp.status_code, 200)
+            body = r_sp.json()
+            self.assertEqual(body["niveau"], "eleve")
+            self.assertEqual(body["animal"], "chat")
+
+        # IA indisponible -> 503 propre
+        with patch.object(services, "_inferer", side_effect=services.IAIndisponible()):
+            r_503 = self.client.post(url_espece, {"image": self._uploaded_jpeg()})
+            self.assertEqual(r_503.status_code, 503)
+            self.assertEqual(r_503.json()["code"], "ia_indisponible")
+
+        # Limite d'appels par minute -> 429
+        services.reinitialiser_limites()
+        with patch.object(services, "LIMITE_APPELS_PAR_MINUTE", 2):
+            payload_ok = json.dumps({"symptomes": ["boite"], "espece": "chat", "age": "adulte", "duree_jours": 1})
+            self.assertEqual(self.client.post(url_orienter, data=payload_ok, content_type="application/json").status_code, 200)
+            self.assertEqual(self.client.post(url_orienter, data=payload_ok, content_type="application/json").status_code, 200)
+            self.assertEqual(self.client.post(url_orienter, data=payload_ok, content_type="application/json").status_code, 429)
+
+    def test_creation_signalement_sans_ia_fonctionne_normalement(self):
+        from unittest.mock import patch
+        from .ia import services
+        from .models import PredictionIA
+
+        self.client.force_login(self.citoyen)
+        with patch.object(services, "_inferer", side_effect=services.IAIndisponible()), patch.object(
+            services, "_charger_module_orientation", side_effect=services.IAIndisponible()
+        ):
+            resp = self.client.post(
+                reverse("animaux:create"),
+                valid_observation_data(ia_symptomes='["convulsions"]', ia_age="adulte", ia_duree_jours="0"),
+            )
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(Observation.objects.count(), 1)
+        self.assertEqual(PredictionIA.objects.count(), 0)
+
+    def test_creation_avec_ia_recalcule_serveur_permissions_et_qualite(self):
+        import json
+        import shutil
+        import tempfile
+        from unittest.mock import patch
+        from django.test import override_settings
+        from .ia import services
+        from .models import PredictionIA
+
+        tmpdir = tempfile.mkdtemp()
+        try:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                self.client.force_login(self.citoyen)
+                classes = ["chat", "chien", "oiseau", "petit_mammifere", "tortue"]
+                with patch.object(services, "_inferer", return_value=([0.85, 0.10, 0.02, 0.02, 0.01], classes)):
+                    # Le navigateur tente d'envoyer de fausses valeurs d'IA : elles doivent être ignorées et recalculées
+                    resp = self.client.post(
+                        reverse("animaux:create"),
+                        valid_observation_data(
+                            animal="chien",  # citoyen corrige en chien alors que l'IA prédit chat
+                            photo=self._uploaded_jpeg(),
+                            ia_symptomes=json.dumps(["convulsions"]),
+                            ia_age="adulte",
+                            ia_duree_jours="1",
+                            urgence_ia="surveiller",  # tentative de falsification
+                            espece_predite="tortue",  # tentative de falsification
+                        ),
+                    )
+                self.assertEqual(resp.status_code, 302)
+                obs = Observation.objects.get()
+                pred = PredictionIA.objects.get(signalement=obs)
+                self.assertEqual(pred.espece_predite, "chat")
+                self.assertEqual(pred.espece_finale, "chien")
+                self.assertEqual(pred.urgence_ia, "urgence_immediate")
+                self.assertTrue(pred.regle_securite)
+
+                # Auteur voit sa propre évaluation (version simple : complet=False)
+                d_auteur = self.client.get(reverse("animaux:detail", args=[obs.pk]), HTTP_X_INERTIA="true")
+                ia_auteur = json.loads(d_auteur.content)["props"]["ia"]
+                self.assertIsNotNone(ia_auteur)
+                self.assertFalse(ia_auteur["complet"])
+                self.assertEqual(ia_auteur["orientation"]["urgence"], "urgence_immediate")
+
+                # Un autre citoyen ne voit PAS l'évaluation IA
+                self.client.force_login(self.autre_citoyen)
+                d_autre = self.client.get(reverse("animaux:detail", args=[obs.pk]), HTTP_X_INERTIA="true")
+                self.assertIsNone(json.loads(d_autre.content)["props"]["ia"])
+
+                # Admin voit la carte complète + bloc Qualité de l'IA
+                self.client.force_login(self.admin)
+                d_admin = self.client.get(reverse("animaux:detail", args=[obs.pk]), HTTP_X_INERTIA="true")
+                ia_admin = json.loads(d_admin.content)["props"]["ia"]
+                self.assertTrue(ia_admin["complet"])
+                self.assertFalse(ia_admin["concordance"])
+
+                p_admin = self.client.get(reverse("animaux:admin"), HTTP_X_INERTIA="true")
+                qualite = json.loads(p_admin.content)["props"]["ia_quality"]
+                self.assertEqual(qualite["predictions"], 1)
+                self.assertEqual(qualite["corrections"], 1)
+                self.assertEqual(qualite["taux_global"], 0.0)
+                self.assertEqual(qualite["regles_securite"], 1)
+        finally:
+            shutil.rmtree(tmpdir, ignore_errors=True)

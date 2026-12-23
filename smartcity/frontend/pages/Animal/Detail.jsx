@@ -2,8 +2,9 @@
 // résultat, messages de la ville et panneau de gestion pour l'administration. Observation : simple partage.
 import { isValidElement, lazy, Suspense, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
-import { ArrowLeft, Ban, CalendarClock, Clock3, Hash, HandHeart, LoaderCircle, MapPin, MessageCircle, MessageSquareText, PawPrint, Pencil, Send, ShieldCheck, Star, Trash2, UserRound, Users } from "lucide-react";
+import { ArrowLeft, Ban, CalendarClock, CheckCircle2, Clock3, Hash, HandHeart, LoaderCircle, MapPin, MessageCircle, MessageSquareText, PawPrint, Pencil, Send, ShieldCheck, Sparkles, Star, Trash2, UserRound, Users } from "lucide-react";
 import DjangoForm from "../../components/DjangoForm";
+import { ResultatOrientation, SuggereIA, UrgenceIABadge } from "../../components/OrientationIA";
 import ProgressStepper from "../../components/ProgressStepper";
 import VolunteerAction from "../../components/VolunteerAction";
 import { adminLayout, appLayout } from "../../layouts/AppShell";
@@ -304,6 +305,105 @@ function DiscussionCard({ comments, canComment, disabledReason, commentUrl }) {
   );
 }
 
+function OrientationIACard({ ia }) {
+  if (!ia) return null;
+
+  // Vue simplifiée pour le citoyen auteur du signalement
+  if (!ia.complet) {
+    if (!ia.orientation) return null;
+    return (
+      <Card className="p-6 sm:p-7">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-serif text-2xl">
+            <Sparkles className="size-5 text-green" /> Orientation IA
+          </h2>
+        </div>
+        <ResultatOrientation result={{ ...ia.orientation, avertissement: ia.avertissement }} compact />
+      </Card>
+    );
+  }
+
+  // Vue complète pour l'administration
+  const detailsBloc = (
+    <div className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-4 text-sm">
+      {ia.symptomes?.length > 0 && (
+        <div>
+          <p className="text-xs font-semibold text-muted">Symptômes cochés</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {ia.symptomes.map((s) => (
+              <span key={s} className="rounded-full bg-paper/80 px-2.5 py-0.5 text-xs font-medium text-ink">
+                {s}
+              </span>
+            ))}
+          </div>
+          {(ia.age || ia.duree_jours != null) && (
+            <p className="mt-1.5 text-xs text-muted">
+              {ia.age && <>Âge : <b className="text-ink">{ia.age}</b></>}
+              {ia.age && ia.duree_jours != null && " · "}
+              {ia.duree_jours != null && <>Durée : <b className="text-ink">{ia.duree_jours} j</b></>}
+            </p>
+          )}
+        </div>
+      )}
+
+      {ia.espece_ia && (
+        <div className="rounded-2xl bg-paper/80 px-4 py-3">
+          <p className="text-xs font-semibold text-muted">Reconnaissance photo</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+            <span>
+              IA : <b>{ia.espece_ia.label}</b> ({ia.espece_ia.confiance} %)
+            </span>
+            <span className="text-muted">vs</span>
+            <span>
+              Citoyen : <b>{ia.espece_finale}</b>
+            </span>
+            {ia.concordance != null && (
+              <Badge tone={ia.concordance ? "green" : "amber"}>
+                {ia.concordance ? (
+                  <>
+                    <CheckCircle2 className="size-3" /> Concordant
+                  </>
+                ) : (
+                  "Corrigé par le citoyen"
+                )}
+              </Badge>
+            )}
+          </div>
+          {ia.top3?.length > 1 && (
+            <p className="mt-1.5 text-xs text-muted">
+              Top 3 : {ia.top3.map((t) => `${t.label} (${t.probabilite} %)`).join(" · ")}
+            </p>
+          )}
+        </div>
+      )}
+
+      {ia.version_regles && <p className="text-[11px] text-muted">Règles : {ia.version_regles}</p>}
+    </div>
+  );
+
+  return (
+    <Card className="p-6 sm:p-7">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-serif text-2xl">
+          <Sparkles className="size-5 text-green" /> Orientation IA
+        </h2>
+        {!ia.orientation && <SuggereIA />}
+      </div>
+      {ia.orientation ? (
+        <ResultatOrientation
+          result={{ ...ia.orientation, pistes: ia.pistes, avertissement: ia.avertissement }}
+          extra={detailsBloc}
+        />
+      ) : (
+        <div>
+          {detailsBloc}
+          <p className="mt-3 text-xs text-muted">{ia.avertissement}</p>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export default function AnimalDetail({
   item: a,
   steps,
@@ -313,6 +413,7 @@ export default function AnimalDetail({
   comment_disabled_reason = "",
   comment_url = "",
   rating = null,
+  ia = null,
   can_edit,
   can_delete,
   can_support,
@@ -343,6 +444,7 @@ export default function AnimalDetail({
               <CaseBadge a={a} />
               {a.urgent && <Badge tone={STATUS_TONE[a.status]} dot>{a.status_label}</Badge>}
               {a.urgent && !["resolu", "rejete"].includes(a.status) && <Badge tone={PRIORITY_TONE[a.priority]}>Priorité {a.priority_label.toLowerCase()}</Badge>}
+              {a.ia_urgency && <UrgenceIABadge urgence={a.ia_urgency} />}
               {a.partner && a.urgent && (
                 <Badge tone="ink">
                   <HandHeart className="size-3" /> {a.partner}
@@ -457,6 +559,7 @@ export default function AnimalDetail({
         </div>
 
         <div className="flex flex-col gap-5 lg:sticky lg:top-6">
+          <OrientationIACard ia={ia} />
           {a.urgent ? (
             <>
               <Card className="p-6 sm:p-7">

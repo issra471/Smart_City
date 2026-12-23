@@ -1,9 +1,14 @@
 from django.urls import path
 from . import views
+from .ia import views as ia_views
 
 app_name = "animaux"
 urlpatterns = [
     path("", views.ItemList.as_view(), name="list"),
+    # IA locale (JSON) : photo -> espèce, symptômes -> orientation, configuration du formulaire
+    path("ia/predire-espece/", ia_views.predire_espece_view, name="ia_predire_espece"),
+    path("ia/orienter/", ia_views.orienter_view, name="ia_orienter"),
+    path("ia/config/", ia_views.config_view, name="ia_config"),
     path("nouveau/", views.ItemCreate.as_view(), name="create"),
     path("<int:pk>/", views.ItemDetail.as_view(), name="detail"),
     path("<int:pk>/modifier/", views.ItemUpdate.as_view(), name="update"),

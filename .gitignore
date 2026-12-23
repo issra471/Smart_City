@@ -22,3 +22,7 @@ media/
 # Checkpoints intermédiaires d'entraînement ML
 **/checkpoint-*/
 lora_materiel/
+
+# Environnement IA Animaux et sauvegardes SQLite
+.venv-ia/
+db.sqlite3.backup*
