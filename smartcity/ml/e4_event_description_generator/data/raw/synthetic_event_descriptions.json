@@ -1,0 +1,3782 @@
+[
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Plantation participative à Marcory",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Marcory.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des animateurs partageront des conseils avec les habitants à Grand-Bassam.",
+    "output": "Campagne de sensibilisation",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Plantation participative à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des jeunes et des familles planteront des arbres urbains à Bingerville.",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Bingerville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Marché de quartier à Yopougon",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Yopougon.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de plage a Plateau pour aidez le quartier",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Plateau.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Collecte solidaire à Yopougon",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Yopougon.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Bingerville",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Bingerville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des habitants sont invités à nettoyer les espaces publics à Plateau.",
+    "output": "Nettoyage citoyen",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les producteurs locaux présenteront leurs produits à Plateau.",
+    "output": "Marché de quartier",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des volontaires ramasseront les déchets près du littoral à Cocody.",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Cocody.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de concert a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Grand-Bassam.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de quartier a Koumassi avec les habitants",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Koumassi.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Koumassi",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Koumassi.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Bingerville",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Bingerville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire marché local a Cocody avec les habitants",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Cocody.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de plage a Abobo pour aidez le quartier",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Abobo.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Bingerville.",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Bingerville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Plantation participative à Cocody",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Cocody.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Plateau",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Plateau.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des habitants sont invités à nettoyer les espaces publics à Koumassi.",
+    "output": "Nettoyage citoyen",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de vaccination ou dépistage a Cocody pour aidez le quartier",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Cocody.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire plantation d'arbres a Cocody avec les habitants",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Cocody.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de sensibilisation à Plateau",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Plateau.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire vaccination ou dépistage a Yopougon avec les habitants",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Yopougon.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Cocody",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Cocody.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Marché de quartier à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les producteurs locaux présenteront leurs produits à Abobo.",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Abobo.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire plantation d'arbres a Marcory avec les habitants",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Marcory.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Bingerville",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Bingerville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des volontaires ramasseront les déchets près du littoral à Yopougon.",
+    "output": "Nettoyage de plage",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des volontaires ramasseront les déchets près du littoral à Cocody.",
+    "output": "Nettoyage de plage",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire collecte de dons a Koumassi avec les habitants",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Koumassi.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de santé à Abobo",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Abobo.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des artistes locaux présenteront une soirée musicale à Plateau.",
+    "output": "Concert citoyen",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de sensibilisation a Treichville pour aidez le quartier",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Treichville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Yopougon",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Yopougon.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de santé à Koumassi",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Koumassi.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des habitants sont invités à nettoyer les espaces publics à Abobo.",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Abobo.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Plantation participative à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des jeunes et des familles planteront des arbres urbains à Cocody.",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Cocody.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des volontaires ramasseront les déchets près du littoral à Koumassi.",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Koumassi.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire tournoi sportif a Marcory avec les habitants",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Marcory.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Marché de quartier à Treichville",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Treichville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Cocody",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Cocody.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Bingerville",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Bingerville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de santé à Grand-Bassam",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Grand-Bassam.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de santé à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative une équipe médicale proposera des dépistages gratuits à Cocody.",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Cocody.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de sensibilisation à Koumassi",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Koumassi.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Grand-Bassam",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Grand-Bassam.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire collecte de dons a Marcory avec les habitants",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Marcory.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Plantation participative à Plateau",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Plateau.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de santé à Grand-Bassam",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Grand-Bassam.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Marché de quartier à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les producteurs locaux présenteront leurs produits à Cocody.",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Cocody.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de marché local a Plateau pour aidez le quartier",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Plateau.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de sensibilisation à Abobo",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Abobo.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Collecte solidaire à Plateau",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Plateau.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Cocody",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Cocody.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Collecte solidaire à Abobo",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Abobo.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de sensibilisation a Cocody pour aidez le quartier",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Cocody.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Marché de quartier à Koumassi",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Koumassi.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Abobo",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Abobo.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de collecte de dons a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Grand-Bassam.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Marché de quartier à Bingerville",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Bingerville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire tournoi sportif a Cocody avec les habitants",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Cocody.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Bingerville",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Bingerville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des jeunes et des familles planteront des arbres urbains à Marcory.",
+    "output": "Plantation participative",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Koumassi.",
+    "output": "Collecte solidaire",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des artistes locaux présenteront une soirée musicale à Yopougon.",
+    "output": "Concert citoyen",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des jeunes et des familles planteront des arbres urbains à Abobo.",
+    "output": "Plantation participative",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de plage a Bingerville pour aidez le quartier",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Bingerville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Concert citoyen à Grand-Bassam",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Grand-Bassam.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de atelier de recyclage a Treichville pour aidez le quartier",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Treichville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des habitants sont invités à nettoyer les espaces publics à Grand-Bassam.",
+    "output": "Nettoyage citoyen",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de quartier a Plateau pour aidez le quartier",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Plateau.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire vaccination ou dépistage a Grand-Bassam avec les habitants",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Grand-Bassam.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de plantation d'arbres a Yopougon pour aidez le quartier",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Yopougon.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les producteurs locaux présenteront leurs produits à Koumassi.",
+    "output": "Marché de quartier",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Collecte solidaire à Marcory",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Marcory.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Concert citoyen à Koumassi",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Koumassi.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de quartier a Cocody pour aidez le quartier",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Cocody.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de plantation d'arbres a Plateau pour aidez le quartier",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Plateau.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Koumassi",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Koumassi.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Concert citoyen à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des artistes locaux présenteront une soirée musicale à Cocody.",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Cocody.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Bingerville.",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Bingerville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire concert a Marcory avec les habitants",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Marcory.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Marcory.",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Marcory.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage de plage à Treichville",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Treichville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Concert citoyen à Bingerville",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Bingerville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Abobo.",
+    "output": "Collecte solidaire",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Koumassi.",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Koumassi.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de vaccination ou dépistage a Koumassi pour aidez le quartier",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Koumassi.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des animateurs partageront des conseils avec les habitants à Plateau.",
+    "output": "Campagne de sensibilisation",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de collecte de dons a Cocody pour aidez le quartier",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Cocody.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des animateurs partageront des conseils avec les habitants à Grand-Bassam.",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Grand-Bassam.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Atelier de recyclage à Grand-Bassam",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Grand-Bassam.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Grand-Bassam.",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Grand-Bassam.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de sensibilisation à Marcory",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Marcory.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Bingerville",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Bingerville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage de plage à Grand-Bassam",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Grand-Bassam.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Tournoi sportif à Plateau",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Plateau.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de tournoi sportif a Treichville pour aidez le quartier",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Treichville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Concert citoyen à Cocody",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Cocody.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage citoyen à Treichville",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Treichville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de quartier a Plateau avec les habitants",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Plateau.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Concert citoyen à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des artistes locaux présenteront une soirée musicale à Yopougon.",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Yopougon.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Plantation participative à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des jeunes et des familles planteront des arbres urbains à Plateau.",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Plateau.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Marché de quartier à Koumassi",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Koumassi.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Yopougon.",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Yopougon.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Marché de quartier à Plateau",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Plateau.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Plantation participative à Koumassi",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Koumassi.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de plantation d'arbres a Bingerville pour aidez le quartier",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Bingerville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Yopougon",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Yopougon.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Tournoi sportif à Abobo",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Abobo.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire concert a Treichville avec les habitants",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Treichville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de atelier de recyclage a Koumassi pour aidez le quartier",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Koumassi.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Plantation participative à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des jeunes et des familles planteront des arbres urbains à Marcory.",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Marcory.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des jeunes et des familles planteront des arbres urbains à Grand-Bassam.",
+    "output": "Plantation participative",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des jeunes et des familles planteront des arbres urbains à Treichville.",
+    "output": "Plantation participative",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de santé à Cocody",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Cocody.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Plantation participative à Marcory",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Marcory.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des jeunes et des familles planteront des arbres urbains à Bingerville.",
+    "output": "Plantation participative",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative une équipe médicale proposera des dépistages gratuits à Abobo.",
+    "output": "Campagne de santé",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Plateau",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Plateau.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des artistes locaux présenteront une soirée musicale à Cocody.",
+    "output": "Concert citoyen",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage citoyen à Grand-Bassam",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Grand-Bassam.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des habitants sont invités à nettoyer les espaces publics à Bingerville.",
+    "output": "Nettoyage citoyen",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire sensibilisation a Abobo avec les habitants",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Abobo.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Cocody.",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Cocody.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire concert a Grand-Bassam avec les habitants",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Grand-Bassam.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Tournoi sportif à Cocody",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Cocody.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage de plage à Plateau",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Plateau.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de santé à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative une équipe médicale proposera des dépistages gratuits à Yopougon.",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Yopougon.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Concert citoyen à Yopougon",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Yopougon.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de concert a Koumassi pour aidez le quartier",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Koumassi.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des artistes locaux présenteront une soirée musicale à Marcory.",
+    "output": "Concert citoyen",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Cocody",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Cocody.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Treichville.",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Treichville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de atelier de recyclage a Marcory pour aidez le quartier",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Marcory.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de santé à Cocody",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Cocody.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de concert a Plateau pour aidez le quartier",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Plateau.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Marché de quartier à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les producteurs locaux présenteront leurs produits à Koumassi.",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Koumassi.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire plantation d'arbres a Abobo avec les habitants",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Abobo.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Marcory.",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Marcory.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de tournoi sportif a Abobo pour aidez le quartier",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Abobo.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Marcory",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Marcory.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Yopougon.",
+    "output": "Tournoi sportif",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Tournoi sportif à Treichville",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Treichville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire collecte de dons a Yopougon avec les habitants",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Yopougon.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Abobo.",
+    "output": "Atelier de recyclage",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative une équipe médicale proposera des dépistages gratuits à Bingerville.",
+    "output": "Campagne de santé",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des animateurs partageront des conseils avec les habitants à Yopougon.",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Yopougon.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Collecte solidaire à Bingerville",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Bingerville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de collecte de dons a Plateau pour aidez le quartier",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Plateau.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des animateurs partageront des conseils avec les habitants à Bingerville.",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Bingerville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire atelier de recyclage a Koumassi avec les habitants",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Koumassi.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Concert citoyen à Cocody",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Cocody.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des volontaires ramasseront les déchets près du littoral à Yopougon.",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Yopougon.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de sensibilisation a Yopougon pour aidez le quartier",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Yopougon.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les producteurs locaux présenteront leurs produits à Cocody.",
+    "output": "Marché de quartier",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de quartier a Abobo avec les habitants",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Abobo.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de santé à Abobo",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Abobo.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Concert citoyen à Grand-Bassam",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Grand-Bassam.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Plantation participative à Bingerville",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Bingerville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Marché de quartier à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les producteurs locaux présenteront leurs produits à Bingerville.",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Bingerville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de collecte de dons a Yopougon pour aidez le quartier",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Yopougon.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Bingerville.",
+    "output": "Tournoi sportif",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Concert citoyen à Bingerville",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Bingerville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des habitants sont invités à nettoyer les espaces publics à Yopougon.",
+    "output": "Nettoyage citoyen",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire sensibilisation a Grand-Bassam avec les habitants",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Grand-Bassam.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Treichville",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Treichville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de vaccination ou dépistage a Abobo pour aidez le quartier",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Abobo.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des animateurs partageront des conseils avec les habitants à Yopougon.",
+    "output": "Campagne de sensibilisation",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Concert citoyen à Marcory",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Marcory.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Collecte solidaire à Treichville",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Treichville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Marché de quartier à Marcory",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Marcory.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de sensibilisation a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Grand-Bassam.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de atelier de recyclage a Plateau pour aidez le quartier",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Plateau.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Marché de quartier à Grand-Bassam",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Grand-Bassam.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de quartier a Abobo pour aidez le quartier",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Abobo.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de sensibilisation a Marcory pour aidez le quartier",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Marcory.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage citoyen à Cocody",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Cocody.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de plage a Yopougon avec les habitants",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Yopougon.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Concert citoyen à Koumassi",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Koumassi.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Marcory",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Marcory.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de santé à Yopougon",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Yopougon.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des volontaires ramasseront les déchets près du littoral à Grand-Bassam.",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Grand-Bassam.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire vaccination ou dépistage a Marcory avec les habitants",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Marcory.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Grand-Bassam",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Grand-Bassam.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des habitants sont invités à nettoyer les espaces publics à Cocody.",
+    "output": "Nettoyage citoyen",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de collecte de dons a Abobo pour aidez le quartier",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Abobo.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage de plage à Yopougon",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Yopougon.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des animateurs partageront des conseils avec les habitants à Koumassi.",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Koumassi.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage citoyen à Koumassi",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Koumassi.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Marché de quartier à Cocody",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Cocody.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire concert a Cocody avec les habitants",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Cocody.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de concert a Bingerville pour aidez le quartier",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Bingerville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Concert citoyen à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des artistes locaux présenteront une soirée musicale à Bingerville.",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Bingerville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Marché de quartier à Marcory",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Marcory.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Treichville",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Treichville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des jeunes et des familles planteront des arbres urbains à Plateau.",
+    "output": "Plantation participative",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Bingerville.",
+    "output": "Collecte solidaire",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Plantation participative à Grand-Bassam",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Grand-Bassam.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire concert a Koumassi avec les habitants",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Koumassi.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Grand-Bassam.",
+    "output": "Tournoi sportif",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Concert citoyen à Abobo",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Abobo.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de santé à Treichville",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Treichville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Abobo",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Abobo.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des habitants sont invités à nettoyer les espaces publics à Marcory.",
+    "output": "Nettoyage citoyen",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les producteurs locaux présenteront leurs produits à Abobo.",
+    "output": "Marché de quartier",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des habitants sont invités à nettoyer les espaces publics à Treichville.",
+    "output": "Nettoyage citoyen",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de tournoi sportif a Koumassi pour aidez le quartier",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Koumassi.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire sensibilisation a Yopougon avec les habitants",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Yopougon.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Marché de quartier à Plateau",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Plateau.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Plateau.",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Plateau.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Koumassi",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Koumassi.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de sensibilisation à Treichville",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Treichville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des habitants sont invités à nettoyer les espaces publics à Abobo.",
+    "output": "Nettoyage citoyen",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Yopougon.",
+    "output": "Atelier de recyclage",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative une équipe médicale proposera des dépistages gratuits à Treichville.",
+    "output": "Campagne de santé",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Marcory",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Marcory.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire plantation d'arbres a Koumassi avec les habitants",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Koumassi.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des volontaires ramasseront les déchets près du littoral à Plateau.",
+    "output": "Nettoyage de plage",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de atelier de recyclage a Yopougon pour aidez le quartier",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Yopougon.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Cocody.",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Cocody.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de collecte de dons a Treichville pour aidez le quartier",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Treichville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de plantation d'arbres a Koumassi pour aidez le quartier",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Koumassi.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de santé à Plateau",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Plateau.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Plantation participative à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des jeunes et des familles planteront des arbres urbains à Abobo.",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Abobo.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage de plage à Marcory",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Marcory.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Plateau.",
+    "output": "Collecte solidaire",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire vaccination ou dépistage a Koumassi avec les habitants",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Koumassi.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des habitants sont invités à nettoyer les espaces publics à Treichville.",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Treichville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de plage a Cocody pour aidez le quartier",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Cocody.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Koumassi",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Koumassi.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Koumassi.",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Koumassi.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Plantation participative à Koumassi",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Koumassi.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de collecte de dons a Marcory pour aidez le quartier",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Marcory.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Plantation participative à Abobo",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Abobo.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des animateurs partageront des conseils avec les habitants à Bingerville.",
+    "output": "Campagne de sensibilisation",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire marché local a Yopougon avec les habitants",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Yopougon.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de marché local a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Grand-Bassam.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de concert a Treichville pour aidez le quartier",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Treichville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de quartier a Yopougon avec les habitants",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Yopougon.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de santé à Yopougon",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Yopougon.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Yopougon.",
+    "output": "Collecte solidaire",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative une équipe médicale proposera des dépistages gratuits à Yopougon.",
+    "output": "Campagne de santé",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Treichville",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Treichville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Tournoi sportif à Marcory",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Marcory.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Koumassi",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Koumassi.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Marcory",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Marcory.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Grand-Bassam",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Grand-Bassam.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de plage a Abobo avec les habitants",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Abobo.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Cocody.",
+    "output": "Collecte solidaire",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Plantation participative à Yopougon",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Yopougon.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire concert a Plateau avec les habitants",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Plateau.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de santé à Marcory",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Marcory.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Treichville.",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Treichville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de santé à Bingerville",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Bingerville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Plantation participative à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des jeunes et des familles planteront des arbres urbains à Yopougon.",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Yopougon.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de plantation d'arbres a Cocody pour aidez le quartier",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Cocody.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de quartier a Grand-Bassam avec les habitants",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Grand-Bassam.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Plantation participative à Abobo",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Abobo.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Concert citoyen à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des artistes locaux présenteront une soirée musicale à Marcory.",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Marcory.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Atelier de recyclage à Yopougon",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Yopougon.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire sensibilisation a Plateau avec les habitants",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Plateau.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les producteurs locaux présenteront leurs produits à Bingerville.",
+    "output": "Marché de quartier",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de plage a Koumassi avec les habitants",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Koumassi.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Atelier de recyclage à Plateau",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Plateau.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire vaccination ou dépistage a Treichville avec les habitants",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Treichville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de marché local a Yopougon pour aidez le quartier",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Yopougon.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de marché local a Bingerville pour aidez le quartier",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Bingerville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Plateau.",
+    "output": "Atelier de recyclage",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Plantation participative à Treichville",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Treichville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage de plage à Abobo",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Abobo.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Marcory",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Marcory.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire marché local a Marcory avec les habitants",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Marcory.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de tournoi sportif a Marcory pour aidez le quartier",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Marcory.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Abobo.",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Abobo.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des habitants sont invités à nettoyer les espaces publics à Koumassi.",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Koumassi.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Grand-Bassam",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Grand-Bassam.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Marché de quartier à Cocody",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Cocody.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Concert citoyen à Yopougon",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Yopougon.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de plantation d'arbres a Abobo pour aidez le quartier",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Abobo.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de santé à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative une équipe médicale proposera des dépistages gratuits à Grand-Bassam.",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Grand-Bassam.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage de plage à Koumassi",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Koumassi.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire vaccination ou dépistage a Bingerville avec les habitants",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Bingerville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des volontaires ramasseront les déchets près du littoral à Marcory.",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Marcory.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire atelier de recyclage a Grand-Bassam avec les habitants",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Grand-Bassam.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des jeunes et des familles planteront des arbres urbains à Cocody.",
+    "output": "Plantation participative",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de marché local a Cocody pour aidez le quartier",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Cocody.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de sensibilisation a Abobo pour aidez le quartier",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Abobo.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des habitants sont invités à nettoyer les espaces publics à Yopougon.",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Yopougon.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de atelier de recyclage a Abobo pour aidez le quartier",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Abobo.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de plage a Bingerville avec les habitants",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Bingerville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de tournoi sportif a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Grand-Bassam.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de quartier a Treichville avec les habitants",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Treichville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Marché de quartier à Yopougon",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Yopougon.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage citoyen à Plateau",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Plateau.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des volontaires ramasseront les déchets près du littoral à Abobo.",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Abobo.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire sensibilisation a Bingerville avec les habitants",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Bingerville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Concert citoyen à Plateau",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Plateau.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de vaccination ou dépistage a Yopougon pour aidez le quartier",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Yopougon.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de santé à Marcory",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Marcory.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage citoyen à Abobo",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Abobo.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Plantation participative à Yopougon",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Yopougon.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Concert citoyen à Plateau",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Plateau.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Yopougon.",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Yopougon.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Concert citoyen à Treichville",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Treichville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de vaccination ou dépistage a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Grand-Bassam.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de santé à Treichville",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Treichville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Marché de quartier à Abobo",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Abobo.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative une équipe médicale proposera des dépistages gratuits à Grand-Bassam.",
+    "output": "Campagne de santé",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des volontaires ramasseront les déchets près du littoral à Abobo.",
+    "output": "Nettoyage de plage",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Marché de quartier à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les producteurs locaux présenteront leurs produits à Plateau.",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Plateau.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire concert a Abobo avec les habitants",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Abobo.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des artistes locaux présenteront une soirée musicale à Treichville.",
+    "output": "Concert citoyen",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des animateurs partageront des conseils avec les habitants à Marcory.",
+    "output": "Campagne de sensibilisation",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Cocody.",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Cocody.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Tournoi sportif à Grand-Bassam",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Grand-Bassam.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Plantation participative à Bingerville",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Bingerville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Collecte solidaire à Cocody",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Cocody.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Treichville.",
+    "output": "Atelier de recyclage",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Concert citoyen à Treichville",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Treichville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Marché de quartier à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les producteurs locaux présenteront leurs produits à Grand-Bassam.",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Grand-Bassam.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de quartier a Marcory pour aidez le quartier",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Marcory.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire collecte de dons a Plateau avec les habitants",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Plateau.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Marcory.",
+    "output": "Collecte solidaire",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Treichville",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Treichville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de quartier a Koumassi pour aidez le quartier",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Koumassi.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Yopougon.",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Yopougon.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de plage a Cocody avec les habitants",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Cocody.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Grand-Bassam.",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Grand-Bassam.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire collecte de dons a Abobo avec les habitants",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Abobo.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative une équipe médicale proposera des dépistages gratuits à Koumassi.",
+    "output": "Campagne de santé",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Grand-Bassam",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Grand-Bassam.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire concert a Bingerville avec les habitants",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Bingerville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de collecte de dons a Koumassi pour aidez le quartier",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Koumassi.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de concert a Cocody pour aidez le quartier",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Cocody.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de sensibilisation à Grand-Bassam",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Grand-Bassam.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire plantation d'arbres a Grand-Bassam avec les habitants",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Grand-Bassam.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire marché local a Abobo avec les habitants",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Abobo.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Treichville.",
+    "output": "Tournoi sportif",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des volontaires ramasseront les déchets près du littoral à Treichville.",
+    "output": "Nettoyage de plage",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Grand-Bassam.",
+    "output": "Collecte solidaire",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de quartier a Bingerville pour aidez le quartier",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Bingerville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Concert citoyen à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des artistes locaux présenteront une soirée musicale à Plateau.",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Plateau.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire atelier de recyclage a Bingerville avec les habitants",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Bingerville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire marché local a Koumassi avec les habitants",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Koumassi.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de plage a Marcory pour aidez le quartier",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Marcory.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de marché local a Abobo pour aidez le quartier",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Abobo.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Treichville",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Treichville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des animateurs partageront des conseils avec les habitants à Abobo.",
+    "output": "Campagne de sensibilisation",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de vaccination ou dépistage a Marcory pour aidez le quartier",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Marcory.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des volontaires ramasseront les déchets près du littoral à Marcory.",
+    "output": "Nettoyage de plage",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de sensibilisation à Bingerville",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Bingerville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des animateurs partageront des conseils avec les habitants à Abobo.",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Abobo.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Marché de quartier à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les producteurs locaux présenteront leurs produits à Treichville.",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Treichville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Marcory.",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Marcory.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Plantation participative à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des jeunes et des familles planteront des arbres urbains à Grand-Bassam.",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Grand-Bassam.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de vaccination ou dépistage a Bingerville pour aidez le quartier",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Bingerville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de plage a Treichville pour aidez le quartier",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Treichville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Plateau",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Plateau.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de tournoi sportif a Cocody pour aidez le quartier",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Cocody.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des animateurs partageront des conseils avec les habitants à Cocody.",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Cocody.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des artistes locaux présenteront une soirée musicale à Bingerville.",
+    "output": "Concert citoyen",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Tournoi sportif à Bingerville",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Bingerville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des habitants sont invités à nettoyer les espaces publics à Plateau.",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Plateau.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Marché de quartier à Bingerville",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Bingerville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de plage a Yopougon pour aidez le quartier",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Yopougon.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire plantation d'arbres a Plateau avec les habitants",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Plateau.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage de plage à Bingerville",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Bingerville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire marché local a Bingerville avec les habitants",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Bingerville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de quartier a Bingerville avec les habitants",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Bingerville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Yopougon",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Yopougon.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les producteurs locaux présenteront leurs produits à Treichville.",
+    "output": "Marché de quartier",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de concert a Marcory pour aidez le quartier",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Marcory.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de quartier a Cocody avec les habitants",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Cocody.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage citoyen à Bingerville",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Bingerville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de quartier a Yopougon pour aidez le quartier",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Yopougon.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Marcory",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Marcory.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Plateau",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Plateau.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire collecte de dons a Grand-Bassam avec les habitants",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Grand-Bassam.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des volontaires ramasseront les déchets près du littoral à Bingerville.",
+    "output": "Nettoyage de plage",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de quartier a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Grand-Bassam.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Treichville.",
+    "output": "Collecte solidaire",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative une équipe médicale proposera des dépistages gratuits à Cocody.",
+    "output": "Campagne de santé",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Plantation participative à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des jeunes et des familles planteront des arbres urbains à Treichville.",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Treichville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Yopougon",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Yopougon.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Abobo",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Abobo.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des artistes locaux présenteront une soirée musicale à Grand-Bassam.",
+    "output": "Concert citoyen",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire tournoi sportif a Grand-Bassam avec les habitants",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Grand-Bassam.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire vaccination ou dépistage a Cocody avec les habitants",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Cocody.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des volontaires ramasseront les déchets près du littoral à Koumassi.",
+    "output": "Nettoyage de plage",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Marcory.",
+    "output": "Atelier de recyclage",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de sensibilisation a Bingerville pour aidez le quartier",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Bingerville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Atelier de recyclage à Bingerville",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Bingerville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire vaccination ou dépistage a Plateau avec les habitants",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Plateau.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Treichville.",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Treichville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Yopougon",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Yopougon.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Grand-Bassam",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Grand-Bassam.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des artistes locaux présenteront une soirée musicale à Koumassi.",
+    "output": "Concert citoyen",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire collecte de dons a Cocody avec les habitants",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Cocody.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Plantation participative à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des jeunes et des familles planteront des arbres urbains à Koumassi.",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Koumassi.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage citoyen à Marcory",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Marcory.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Marcory.",
+    "output": "Tournoi sportif",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les producteurs locaux présenteront leurs produits à Marcory.",
+    "output": "Marché de quartier",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire atelier de recyclage a Yopougon avec les habitants",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Yopougon.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Koumassi",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Koumassi.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Abobo",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Abobo.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Bingerville.",
+    "output": "Atelier de recyclage",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Plateau.",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Plateau.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Abobo",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Abobo.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire tournoi sportif a Abobo avec les habitants",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Abobo.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de plantation d'arbres a Treichville pour aidez le quartier",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Treichville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de plage a Grand-Bassam avec les habitants",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Grand-Bassam.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Plateau.",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Plateau.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Abobo.",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Abobo.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des animateurs partageront des conseils avec les habitants à Treichville.",
+    "output": "Campagne de sensibilisation",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des artistes locaux présenteront une soirée musicale à Abobo.",
+    "output": "Concert citoyen",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de santé à Plateau",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Plateau.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Marché de quartier à Abobo",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Abobo.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Tournoi sportif à Yopougon",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Yopougon.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des volontaires ramasseront les déchets près du littoral à Plateau.",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Plateau.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des habitants sont invités à nettoyer les espaces publics à Marcory.",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Marcory.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Cocody. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des habitants sont invités à nettoyer les espaces publics à Cocody.",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Cocody.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Plantation participative à Treichville",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Treichville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire plantation d'arbres a Bingerville avec les habitants",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Bingerville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de plage a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Grand-Bassam.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Atelier de recyclage à Cocody",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Cocody.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de sensibilisation à Cocody",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Cocody.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire sensibilisation a Koumassi avec les habitants",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Koumassi.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des animateurs partageront des conseils avec les habitants à Koumassi.",
+    "output": "Campagne de sensibilisation",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Abobo.",
+    "output": "Tournoi sportif",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Koumassi.",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Koumassi.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de tournoi sportif a Yopougon pour aidez le quartier",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Yopougon.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de concert a Abobo pour aidez le quartier",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Abobo.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Marché de quartier à Yopougon. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les producteurs locaux présenteront leurs produits à Yopougon.",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Yopougon.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de plantation d'arbres a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Grand-Bassam.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire tournoi sportif a Plateau avec les habitants",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Plateau.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de collecte de dons a Bingerville pour aidez le quartier",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Bingerville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Marché de quartier à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les producteurs locaux présenteront leurs produits à Marcory.",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Marcory.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Plantation participative à Plateau",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Plateau.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les producteurs locaux présenteront leurs produits à Yopougon.",
+    "output": "Marché de quartier",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire vaccination ou dépistage a Abobo avec les habitants",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Abobo.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Plateau",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Plateau.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Plateau.",
+    "output": "Tournoi sportif",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Atelier de recyclage à Marcory",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Marcory.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Abobo.",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Abobo.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Marché de quartier à Grand-Bassam",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Grand-Bassam.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Yopougon",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Yopougon.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des animateurs partageront des conseils avec les habitants à Cocody.",
+    "output": "Campagne de sensibilisation",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des jeunes et des familles planteront des arbres urbains à Yopougon.",
+    "output": "Plantation participative",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire atelier de recyclage a Abobo avec les habitants",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Abobo.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de santé à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative une équipe médicale proposera des dépistages gratuits à Plateau.",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Plateau.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire atelier de recyclage a Treichville avec les habitants",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Treichville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Cocody.",
+    "output": "Atelier de recyclage",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire marché local a Grand-Bassam avec les habitants",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Grand-Bassam.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de tournoi sportif a Bingerville pour aidez le quartier",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Bingerville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des habitants sont invités à nettoyer les espaces publics à Grand-Bassam.",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Grand-Bassam.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de tournoi sportif a Plateau pour aidez le quartier",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Plateau.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Plateau. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des animateurs partageront des conseils avec les habitants à Plateau.",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Plateau.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Grand-Bassam.",
+    "output": "Atelier de recyclage",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de vaccination ou dépistage a Plateau pour aidez le quartier",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Plateau.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de quartier a Treichville pour aidez le quartier",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Treichville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Concert citoyen à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des artistes locaux présenteront une soirée musicale à Koumassi.",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Koumassi.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de plage a Marcory avec les habitants",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Marcory.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Concert citoyen à Marcory",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Marcory.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire plantation d'arbres a Yopougon avec les habitants",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Yopougon.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de santé à Koumassi. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative une équipe médicale proposera des dépistages gratuits à Koumassi.",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Koumassi.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative une équipe médicale proposera des dépistages gratuits à Marcory.",
+    "output": "Campagne de santé",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Concert citoyen à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des artistes locaux présenteront une soirée musicale à Abobo.",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Abobo.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de atelier de recyclage a Grand-Bassam pour aidez le quartier",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Grand-Bassam.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Bingerville.",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Bingerville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de santé à Bingerville",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Bingerville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire marché local a Plateau avec les habitants",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Plateau.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de santé à Abobo. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative une équipe médicale proposera des dépistages gratuits à Abobo.",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Abobo.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire sensibilisation a Cocody avec les habitants",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Cocody.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire plantation d'arbres a Treichville avec les habitants",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Treichville.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Grand-Bassam.",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Grand-Bassam.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de sensibilisation a Koumassi pour aidez le quartier",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Koumassi.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Collecte solidaire à Koumassi",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Koumassi.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Atelier de recyclage à Abobo",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Abobo.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative une équipe médicale proposera des dépistages gratuits à Plateau.",
+    "output": "Campagne de santé",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de marché local a Koumassi pour aidez le quartier",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Koumassi.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Campagne de sensibilisation à Yopougon",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Yopougon.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire concert a Yopougon avec les habitants",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Yopougon.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Concert citoyen à Abobo",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Abobo.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de atelier de recyclage a Bingerville pour aidez le quartier",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Bingerville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de atelier de recyclage a Cocody pour aidez le quartier",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Cocody.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage de plage à Cocody",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Cocody.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire sensibilisation a Marcory avec les habitants",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Marcory.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Koumassi.",
+    "output": "Atelier de recyclage",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de marché local a Marcory pour aidez le quartier",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Marcory.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de vaccination ou dépistage a Treichville pour aidez le quartier",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Treichville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire sensibilisation a Treichville avec les habitants",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Treichville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire collecte de dons a Bingerville avec les habitants",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Bingerville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des habitants sont invités à nettoyer les espaces publics à Bingerville.",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Bingerville.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire atelier de recyclage a Cocody avec les habitants",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Cocody.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Atelier de recyclage à Plateau",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Plateau.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire collecte de dons a Treichville avec les habitants",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Treichville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Collecte solidaire à Treichville",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Treichville.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Koumassi.",
+    "output": "Tournoi sportif",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Cocody",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Cocody.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de quartier a Marcory avec les habitants",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Marcory.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Plantation participative à Grand-Bassam",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Grand-Bassam.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de marché local a Treichville pour aidez le quartier",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Treichville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire tournoi sportif a Bingerville avec les habitants",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Bingerville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire tournoi sportif a Koumassi avec les habitants",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Koumassi.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire tournoi sportif a Yopougon avec les habitants",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Yopougon.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des animateurs partageront des conseils avec les habitants à Marcory.",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Marcory.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de plage a Plateau avec les habitants",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Plateau.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire atelier de recyclage a Plateau avec les habitants",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Plateau.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des jeunes et des familles planteront des arbres urbains à Koumassi.",
+    "output": "Plantation participative",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Marché de quartier à Treichville",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Treichville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de nettoyage de plage a Koumassi pour aidez le quartier",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Koumassi.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire tournoi sportif a Treichville avec les habitants",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Treichville.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire nettoyage de plage a Treichville avec les habitants",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Treichville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de concert a Yopougon pour aidez le quartier",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Yopougon.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Tournoi sportif à Koumassi",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Koumassi.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Tournoi sportif à Abobo",
+    "output": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Abobo.",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Atelier de recyclage à Koumassi",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Koumassi.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Concert citoyen à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des artistes locaux présenteront une soirée musicale à Treichville.",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Treichville.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Collecte solidaire à Grand-Bassam",
+    "output": "Une initiative des dons utiles seront collectés pour les familles nécessiteuses à Grand-Bassam.",
+    "category": "collecte de dons",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative les producteurs locaux présenteront leurs produits à Grand-Bassam.",
+    "output": "Marché de quartier",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de santé à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative une équipe médicale proposera des dépistages gratuits à Bingerville.",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Bingerville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Nettoyage citoyen à Yopougon",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Yopougon.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de sensibilisation à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des animateurs partageront des conseils avec les habitants à Treichville.",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Treichville.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Bingerville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des volontaires ramasseront les déchets près du littoral à Bingerville.",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Bingerville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire marché local a Treichville avec les habitants",
+    "output": "Une initiative les producteurs locaux présenteront leurs produits à Treichville.",
+    "category": "marché local",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Plantation participative à Cocody",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Cocody.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Nettoyage de plage à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des volontaires ramasseront les déchets près du littoral à Treichville.",
+    "output": "Une initiative des volontaires ramasseront les déchets près du littoral à Treichville.",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Nettoyage citoyen à Cocody",
+    "output": "Une initiative des habitants sont invités à nettoyer les espaces publics à Cocody.",
+    "category": "nettoyage de quartier",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Enrichis légèrement cette description sans ajouter de date, heure, budget ou partenaire.",
+    "input": "Atelier de recyclage à Treichville",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Treichville.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de sensibilisation a Plateau pour aidez le quartier",
+    "output": "Une initiative des animateurs partageront des conseils avec les habitants à Plateau.",
+    "category": "sensibilisation",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de santé à Marcory. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative une équipe médicale proposera des dépistages gratuits à Marcory.",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Marcory.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Concert citoyen à Grand-Bassam. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative des artistes locaux présenteront une soirée musicale à Grand-Bassam.",
+    "output": "Une initiative des artistes locaux présenteront une soirée musicale à Grand-Bassam.",
+    "category": "concert",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Améliore et professionnalise cette description d'événement citoyen.",
+    "input": "on veut faire atelier de recyclage a Marcory avec les habitants",
+    "output": "Une initiative les participants apprendront à fabriquer des objets à partir de déchets à Marcory.",
+    "category": "atelier de recyclage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative des volontaires ramasseront les déchets près du littoral à Grand-Bassam.",
+    "output": "Nettoyage de plage",
+    "category": "nettoyage de plage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Reformule clairement cette description d'événement citoyen.",
+    "input": "Campagne de santé à Koumassi",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Koumassi.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Résume cette description d'événement citoyen.",
+    "input": "Campagne de santé à Treichville. Cette activité citoyenne permettra aux habitants de participer à une initiative locale. Une initiative une équipe médicale proposera des dépistages gratuits à Treichville.",
+    "output": "Une initiative une équipe médicale proposera des dépistages gratuits à Treichville.",
+    "category": "vaccination ou dépistage",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Génère un titre court pour cet événement.",
+    "input": "Une initiative plusieurs équipes locales s'affronteront dans une compétition ouverte à Cocody.",
+    "output": "Tournoi sportif",
+    "category": "tournoi sportif",
+    "source": "synthetic"
+  },
+  {
+    "instruction": "Corrige les fautes d'orthographe et améliore la qualité rédactionnelle.",
+    "input": "projet de plantation d'arbres a Marcory pour aidez le quartier",
+    "output": "Une initiative des jeunes et des familles planteront des arbres urbains à Marcory.",
+    "category": "plantation d'arbres",
+    "source": "synthetic"
+  }
+]

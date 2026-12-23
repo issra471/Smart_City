@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 
 // Chaque vue Django `render(request, "Home", ...)` -> frontend/pages/Home.jsx
 const pages = import.meta.glob("./pages/**/*.jsx");
+let inertiaRoot = null;
 
 createInertiaApp({
   title: (title) => (title ? `${title} · Smart City` : "Smart City"),
@@ -31,7 +32,10 @@ createInertiaApp({
     try {
       sessionStorage.removeItem("reload-after-build");
     } catch {}
-    createRoot(el).render(<App {...props} />);
+    if (!inertiaRoot) {
+      inertiaRoot = createRoot(el);
+    }
+    inertiaRoot.render(<App {...props} />);
   },
   // Même cookie / en-tête CSRF que Django
   http: { xsrfCookieName: "csrftoken", xsrfHeaderName: "X-CSRFToken" },

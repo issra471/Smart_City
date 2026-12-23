@@ -254,6 +254,15 @@ class PasswordResetCompleteView(MessagePage, auth_views.PasswordResetCompleteVie
 
 # --- Profil (frontend/pages/Account/*) ------------------------------------
 
+def _animaux_bilan(user):
+    """Badges et classement du module Animaux, affichés sur le profil des citoyens (pas des admins)."""
+    if user.is_staff:
+        return None
+    from animaux.badges import bilan_citoyen_animaux
+
+    return bilan_citoyen_animaux(user)
+
+
 class ProfileUpdateView(LoginRequiredMixin, InertiaFormMixin, UpdateView):
     model = get_user_model()
     form_class = ProfileForm
@@ -288,6 +297,7 @@ class ProfileUpdateView(LoginRequiredMixin, InertiaFormMixin, UpdateView):
                 "is_staff": user.is_staff,
                 "face_id_enabled": profile.face_id_enabled,
             },
+            "animaux_bilan": _animaux_bilan(user),
         }
 
     def form_valid(self, form):

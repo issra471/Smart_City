@@ -3,6 +3,9 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
 import { AlertCircle, ArrowLeft, Check, ImagePlus, LoaderCircle, MapPin, Minus, PawPrint, Plus, ShieldAlert, X } from "lucide-react";
 import SupportButton from "../../components/SupportButton";
+import { BoutonPhotoIA, ResultatPhotoIA, useAnalysePhoto } from "../../components/IAPhoto";
+import { SuggereIA } from "../../components/OrientationIA";
+import SymptomesIA, { SYMPTOMES_VIDES } from "../../components/SymptomesIA";
 import { appLayout } from "../../layouts/AppShell";
 import { ANIMAL_ICONS, Btn, CASE_ICONS, Card, animalColor, cn } from "../../lib/ui";
 
@@ -71,7 +74,7 @@ function Tile({ on, onClick, icon: I, label, hint, tone = "green" }) {
   );
 }
 
-export default function AnimalForm({ form, cases, animals, nearby, editing, current_photo, action, cancel_url }) {
+export default function AnimalForm({ form, cases, animals, nearby, editing, current_photo, action, cancel_url, ia = null }) {
   const init = Object.fromEntries(form.fields.map((f) => [f.name, f.value]));
   const serverErrors = Object.fromEntries(form.fields.map((f) => [f.name, f.errors]));
   const [step, setStep] = useState(0);
@@ -92,6 +95,14 @@ export default function AnimalForm({ form, cases, animals, nearby, editing, curr
   const [edited, setEdited] = useState({});
   const [localError, setLocalError] = useState("");
   const fileInput = useRef(null);
+  // Aide IA (facultative) : badge « Suggéré par l'IA », analyse de la photo et symptômes cochés.
+  const [iaBadge, setIaBadge] = useState(null);
+  const [symp, setSymp] = useState(SYMPTOMES_VIDES);
+  const { etat: analyse, analyser, reset: resetAnalyse } = useAnalysePhoto(ia);
+  const animalRef = useRef(animal);
+  const badgeRef = useRef(iaBadge);
+  animalRef.current = animal;
+  badgeRef.current = iaBadge;
 
   const urgent = cases.find((c) => c.value === cas)?.urgent ?? false;
   const errors = Object.fromEntries(Object.entries(serverErrors).map(([k, v]) => [k, edited[k] ? [] : v]));
@@ -102,6 +113,41 @@ export default function AnimalForm({ form, cases, animals, nearby, editing, curr
     const i = STEPS.findIndex((s) => s.fields.some((f) => serverErrors[f]?.length));
     if (i >= 0) setStep(i);
   }, [form]);
+
+  // Choix de l'animal. `badge` : objet (suggestion de l'IA), null (efface) ; sans argument, le badge disparaît si la valeur change.
+  function chooseAnimal(value, badge) {
+    if (badge !== undefined) setIaBadge(badge);
+    else if (value !== animalRef.current) setIaBadge(null);
+    setAnimal(value);
+    touch("animal");
+    setLocalError("");
+  }
+
+  // « Remplir depuis une photo » : la photo devient AUSSI la photo du signalement (même champ, pas de second envoi).
+  function photoIA(file) {
+    setPhoto(file);
+    touch("photo");
+    analyser(file);
+  }
+
+  // Résultat de l'analyse : niveau élevé => champ pré-rempli (sauf si le citoyen a déjà choisi autre chose à la main).
+  useEffect(() => {
+    if (analyse.phase === "ok") {
+      const { niveau, top3 } = analyse.resultat;
+      if (niveau === "eleve" && top3[0].animal && (!animalRef.current || badgeRef.current)) {
+        chooseAnimal(top3[0].animal, { confiance: Math.round(top3[0].probabilite * 100) });
+      }
+    } else if (analyse.phase === "erreur" && ["image_invalide", "fichier_non_image"].includes(analyse.code)) {
+      setPhoto(null); // un fichier qui n'est pas une image ne peut pas être la photo du signalement
+    }
+  }, [analyse]);
+
+  // Préchauffage discret du modèle d'espèce en arrière-plan dès l'ouverture du formulaire.
+  useEffect(() => {
+    if (!editing && ia?.actif && ia?.urls?.config) {
+      fetch(`${ia.urls.config}?prechauffer=1`, { credentials: "same-origin" }).catch(() => {});
+    }
+  }, [editing, ia?.actif, ia?.urls?.config]);
 
   useEffect(() => {
     if (!photo) return setPreview(null);
@@ -156,6 +202,8 @@ export default function AnimalForm({ form, cases, animals, nearby, editing, curr
     if (step < STEPS.length - 1) return next();
     const data = { cas, animal, espece, description, nombre, vu_le: vuLe, lieu, latitude: pos ? pos.lat.toFixed(6) : "", longitude: pos ? pos.lng.toFixed(6) : "" };
     if (photo) data.photo = photo;
+    // Symptômes cochés : le serveur recalcule l'orientation, aucune valeur d'IA n'est envoyée.
+    if (!editing && symp.symptomes.length) Object.assign(data, { ia_symptomes: JSON.stringify(symp.symptomes), ia_age: symp.age, ia_duree_jours: symp.duree });
     router.post(action, data, { forceFormData: true, preserveScroll: true, preserveState: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
   }
 
@@ -207,6 +255,8 @@ export default function AnimalForm({ form, cases, animals, nearby, editing, curr
         {/* Étape 1 : le cas et l'animal */}
         {step === 0 && (
           <Card className="p-6 sm:p-8">
+            {!editing && <BoutonPhotoIA ia={ia} onChoisir={photoIA} chargement={analyse.phase === "chargement"} />}
+            {!editing && <ResultatPhotoIA etat={analyse} apercu={preview} animals={animals} animalActuel={animal} onAppliquer={(t, suggestion) => chooseAnimal(t.animal, suggestion ? { confiance: Math.round(t.probabilite * 100) } : null)} />}
             <h2 className="font-serif text-2xl">Que se passe-t-il ?</h2>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
               {cases.map((c) => (
@@ -226,9 +276,14 @@ export default function AnimalForm({ form, cases, animals, nearby, editing, curr
             <h2 className="mt-8 font-serif text-2xl">Quel animal ?</h2>
             <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-6">
               {animals.map((a) => (
-                <Tile key={a.value} on={animal === a.value} onClick={() => (setAnimal(a.value), touch("animal"), setLocalError(""))} icon={ANIMAL_ICONS[a.value] || PawPrint} label={a.label} />
+                <Tile key={a.value} on={animal === a.value} onClick={() => chooseAnimal(a.value)} icon={ANIMAL_ICONS[a.value] || PawPrint} label={a.label} />
               ))}
             </div>
+            {iaBadge && (
+              <p className="mt-3">
+                <SuggereIA>Suggéré par l'IA ({iaBadge.confiance} %)</SuggereIA>
+              </p>
+            )}
             <Err list={errors.animal} />
 
             {cas && (
@@ -367,9 +422,11 @@ export default function AnimalForm({ form, cases, animals, nearby, editing, curr
                 </label>
               </div>
 
+              {!editing && cas !== "mort" && <SymptomesIA ia={ia} animal={animal} onPickAnimal={(v) => chooseAnimal(v, null)} value={symp} onChange={setSymp} />}
+
               <div className="mt-5">
                 <p className="text-sm font-semibold">Photo {editing && current_photo ? "(remplacer)" : "(conseillée)"}</p>
-                <input ref={fileInput} type="file" accept="image/*" className="sr-only" onChange={(e) => (setPhoto(e.target.files[0] || null), touch("photo"))} />
+                <input ref={fileInput} type="file" accept="image/*" className="sr-only" onChange={(e) => (setPhoto(e.target.files[0] || null), touch("photo"), resetAnalyse())} />
                 {preview || current_photo ? (
                   <div className="relative mt-2 overflow-hidden rounded-2xl border border-line">
                     <img src={preview || current_photo} alt="" className="max-h-72 w-full object-cover" />
@@ -378,7 +435,7 @@ export default function AnimalForm({ form, cases, animals, nearby, editing, curr
                         Changer
                       </button>
                       {photo && (
-                        <button type="button" aria-label="Retirer la photo" onClick={() => (setPhoto(null), (fileInput.current.value = ""))} className="grid size-8 cursor-pointer place-items-center rounded-full bg-deep/80 text-paper backdrop-blur hover:bg-deep">
+                        <button type="button" aria-label="Retirer la photo" onClick={() => (setPhoto(null), resetAnalyse(), (fileInput.current.value = ""))} className="grid size-8 cursor-pointer place-items-center rounded-full bg-deep/80 text-paper backdrop-blur hover:bg-deep">
                           <X className="size-4" />
                         </button>
                       )}

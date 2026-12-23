@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { AlertCircle, ArrowUpRight, Award, Binoculars, Clock3, LoaderCircle, LocateFixed, MapPin, MessageCircle, PawPrint, Plus, RotateCcw, Search, ShieldCheck, Siren, X } from "lucide-react";
 import SupportButton from "../../components/SupportButton";
+import { UrgenceIABadge } from "../../components/OrientationIA";
 import ProgressStepper from "../../components/ProgressStepper";
 import VolunteerAction from "../../components/VolunteerAction";
 import { appLayout } from "../../layouts/AppShell";
@@ -63,6 +64,7 @@ function Card({ a, selected, onSelect }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <CaseBadge a={a} />
           {a.urgent && <Badge tone={STATUS_TONE[a.status]} dot>{a.status_label}</Badge>}
+          {a.ia_urgency && <UrgenceIABadge urgence={a.ia_urgency} />}
           {a.result_label && <Badge tone="green">{a.result_label}</Badge>}
           {a.volunteer_count > 0 && (
             <Badge tone="lime">

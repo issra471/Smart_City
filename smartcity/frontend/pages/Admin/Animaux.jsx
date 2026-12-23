@@ -1,10 +1,11 @@
 // Tableau de gestion des animaux (administration) : carte, file d'attente triée, actions rapides.
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
-import { AlarmClock, ArrowUpRight, Binoculars, CheckCheck, Flame, HandHeart, Inbox, LoaderCircle, MessageCircle, PawPrint, Search, ThumbsUp, UserX, Users, X } from "lucide-react";
+import { AlarmClock, ArrowUpRight, BarChart3, Binoculars, CheckCheck, Flame, HandHeart, Inbox, LoaderCircle, MessageCircle, PawPrint, Search, ShieldAlert, Sparkles, ThumbsUp, UserX, Users, X } from "lucide-react";
 import { adminLayout } from "../../layouts/AppShell";
+import { UrgenceIABadge } from "../../components/OrientationIA";
 import ProgressStepper from "../../components/ProgressStepper";
-import { ANIMAL_ICONS, Badge, Btn, Chips, EmptyState, PageHeader, STATUS_TONE, animalColor, cn, fmtRelative } from "../../lib/ui";
+import { ANIMAL_ICONS, Badge, Btn, Card, Chips, EmptyState, PageHeader, STATUS_TONE, animalColor, cn, fmtRelative } from "../../lib/ui";
 import { CaseBadge } from "../Animal/List";
 
 const ReportMap = lazy(() => import("../../components/ReportMap"));
@@ -50,6 +51,7 @@ function Row({ a, rank, selected, onSelect, statuses, priorities, partners, resu
                 <Flame className="size-3" /> Urgent
               </Badge>
             )}
+            {a.ia_urgency && <UrgenceIABadge urgence={a.ia_urgency} />}
             {a.late && (
               <Badge tone="coral">
                 <AlarmClock className="size-3" /> +24 h
@@ -126,10 +128,128 @@ function Row({ a, rank, selected, onSelect, statuses, priorities, partners, resu
   );
 }
 
-export default function AdminAnimaux({ items, animals, statuses, priorities, results, partners, partners_url, active_volunteers_total = 0 }) {
+function QualiteIABlock({ stats }) {
+  if (!stats) return null;
+  const URGENCE_BAR = {
+    surveiller: "bg-green",
+    consulter_48h: "bg-[#e0922a]",
+    urgence_immediate: "bg-[#d9442f]",
+  };
+  const totalUrgences = (stats.urgences || []).reduce((acc, u) => acc + (u.total || 0), 0);
+
+  return (
+    <Card className="mb-6 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="grid size-10 place-items-center rounded-xl bg-deep text-lime">
+            <BarChart3 className="size-5" />
+          </span>
+          <div>
+            <h2 className="font-serif text-2xl leading-tight">Qualité de l'IA</h2>
+            <p className="text-xs text-muted">Suivi réel des prédictions d'espèces et des orientations d'urgence</p>
+          </div>
+        </div>
+        <Badge tone="lime">
+          <Sparkles className="size-3" /> {stats.predictions} prédiction{stats.predictions > 1 ? "s" : ""}
+        </Badge>
+      </div>
+
+      {stats.predictions === 0 ? (
+        <p className="mt-4 rounded-2xl bg-pale px-4 py-3 text-sm text-muted">
+          Aucune prédiction IA enregistrée pour le moment. Les indicateurs apparaîtront dès le premier signalement avec photo ou symptômes.
+        </p>
+      ) : (
+        <div className="mt-5 grid gap-5 lg:grid-cols-3">
+          {/* Indicateurs clés */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-pale p-3.5">
+              <p className="text-xs text-muted">Concordance espèce</p>
+              <p className="mt-1 font-serif text-3xl font-medium text-green">
+                {stats.taux_global != null ? `${stats.taux_global} %` : "—"}
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted">
+                {stats.concordantes}/{stats.predictions_espece} validée{stats.concordantes > 1 ? "s" : ""}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-pale p-3.5">
+              <p className="text-xs text-muted">Corrections citoyens</p>
+              <p className="mt-1 font-serif text-3xl font-medium text-ink">{stats.corrections}</p>
+              <p className="mt-0.5 text-[11px] text-muted">
+                {stats.taux_confiance_elevee != null
+                  ? `${stats.taux_confiance_elevee} % si ≥ ${stats.seuil_eleve} %`
+                  : `Seuil élevé : ${stats.seuil_eleve} %`}
+              </p>
+            </div>
+            <div className="col-span-2 flex items-center justify-between rounded-2xl border border-line bg-paper px-3.5 py-2.5 text-xs">
+              <span className="text-muted">Orientations symptômes</span>
+              <span className="font-semibold text-ink">
+                {stats.orientations}
+                {stats.regles_securite > 0 && (
+                  <span className="ml-2 inline-flex items-center gap-1 text-[#b3261e]">
+                    <ShieldAlert className="size-3" /> {stats.regles_securite} sécurité
+                  </span>
+                )}
+              </span>
+            </div>
+          </div>
+
+          {/* Concordance par espèce */}
+          <div className="rounded-2xl border border-line bg-paper p-4">
+            <p className="text-xs font-semibold tracking-wide text-muted uppercase">Précision par espèce</p>
+            {stats.par_espece?.length ? (
+              <ul className="mt-3 flex flex-col gap-2.5">
+                {stats.par_espece.map((e) => (
+                  <li key={e.animal} className="text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">{e.label}</span>
+                      <span className="text-xs text-muted tabular-nums">
+                        {e.corrects}/{e.total} ({e.taux != null ? `${e.taux} %` : "—"})
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-pale">
+                      <div className="h-full rounded-full bg-green" style={{ width: `${e.taux || 0}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-xs text-muted">Aucune prédiction photo pour l'instant.</p>
+            )}
+          </div>
+
+          {/* Répartition des urgences IA */}
+          <div className="rounded-2xl border border-line bg-paper p-4">
+            <p className="text-xs font-semibold tracking-wide text-muted uppercase">Urgences suggérées</p>
+            <ul className="mt-3 flex flex-col gap-2.5">
+              {(stats.urgences || []).map((u) => {
+                const pct = totalUrgences ? Math.round((100 * u.total) / totalUrgences) : 0;
+                return (
+                  <li key={u.value} className="text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">{u.label}</span>
+                      <span className="text-xs text-muted tabular-nums">
+                        {u.total} ({pct} %)
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-pale">
+                      <div className={cn("h-full rounded-full", URGENCE_BAR[u.value] || "bg-green")} style={{ width: `${pct}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export default function AdminAnimaux({ items, animals, statuses, priorities, results, partners, partners_url, active_volunteers_total = 0, ia_quality = null, ia_urgencies = [] }) {
   const [view, setView] = useState("todo");
   const [partner, setPartner] = useState("");
   const [animal, setAnimal] = useState("");
+  const [iaUrgency, setIaUrgency] = useState("");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
 
@@ -153,9 +273,10 @@ export default function AdminAnimaux({ items, animals, statuses, priorities, res
         current.test(a) &&
         (!partner || (partner === "none" ? !a.partner_id : String(a.partner_id) === partner)) &&
         (!animal || a.animal === animal) &&
+        (!iaUrgency || (iaUrgency === "none" ? !a.ia_urgency : a.ia_urgency?.value === iaUrgency)) &&
         (!q || a.title.toLowerCase().includes(q) || (a.address || "").toLowerCase().includes(q)),
     );
-  }, [items, view, partner, animal, query]);
+  }, [items, view, partner, animal, iaUrgency, query]);
 
   const tiles = [
     ["todo", count("todo"), "animaux à aider", "#e0603a"],
@@ -197,10 +318,12 @@ export default function AdminAnimaux({ items, animals, statuses, priorities, res
         })}
       </div>
 
+      <QualiteIABlock stats={ia_quality} />
+
       <div className="mb-3">
         <Chips options={VIEWS.map((v) => ({ value: v.value, label: v.label, icon: v.icon, count: count(v.value) }))} value={view} onChange={setView} />
       </div>
-      <div className="mb-6 grid gap-2 sm:grid-cols-3">
+      <div className="mb-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <select className={cn(SELECT, "rounded-full px-4 py-2.5 text-sm")} value={partner} onChange={(e) => setPartner(e.target.value)} aria-label="Filtrer par partenaire">
           <option value="">Tous les partenaires</option>
           {partners.map((p) => (
@@ -217,6 +340,15 @@ export default function AdminAnimaux({ items, animals, statuses, priorities, res
               {a.label}
             </option>
           ))}
+        </select>
+        <select className={cn(SELECT, "rounded-full px-4 py-2.5 text-sm")} value={iaUrgency} onChange={(e) => setIaUrgency(e.target.value)} aria-label="Filtrer par urgence IA">
+          <option value="">Toutes urgences IA</option>
+          {ia_urgencies.map((u) => (
+            <option key={u.value} value={u.value}>
+              IA : {u.label}
+            </option>
+          ))}
+          <option value="none">Sans évaluation IA</option>
         </select>
         <label className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" />

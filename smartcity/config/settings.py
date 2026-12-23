@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "evenements",
     "animaux",
     "marketplace",
+    "ia_evenements",
 ]
 
 MIDDLEWARE = [
@@ -116,8 +117,6 @@ LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "home"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-import os
-
 _env_file = BASE_DIR / ".env"
 if _env_file.exists():
     for _line in _env_file.read_text(encoding="utf-8").splitlines():
@@ -126,6 +125,15 @@ if _env_file.exists():
             continue
         _k, _v = _line.split("=", 1)
         os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
+# --- Recommandation d'événements (RecoMF) ---
+_reco_model_path = Path(os.environ.get(
+    "RECO_MODEL_PATH",
+    str(BASE_DIR.parent / "ml" / "e3_recommandation" / "reco_model_from_db.pt"),
+))
+RECO_MODEL_PATH = (
+    _reco_model_path if _reco_model_path.is_absolute() else BASE_DIR / _reco_model_path
+).resolve()
 
 if os.environ.get("EMAIL_HOST_USER") and os.environ.get("EMAIL_HOST_PASSWORD"):
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"

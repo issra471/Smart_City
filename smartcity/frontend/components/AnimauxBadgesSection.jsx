@@ -36,12 +36,12 @@ const LEVEL_STYLES = {
   },
 };
 
-export default function AnimauxBadgesSection({ bilan, className }) {
+export default function AnimauxBadgesSection({ bilan, className, stacked = false }) {
   if (!bilan) return null;
   const { badges = [], leaderboard, points = 0 } = bilan;
 
   return (
-    <section className={cn("mt-6 grid gap-6 lg:grid-cols-[1.45fr_1fr]", className)}>
+    <section className={cn("mt-6 grid gap-6", !stacked && "lg:grid-cols-[1.45fr_1fr]", className)}>
       {/* Mes badges */}
       <Card className="p-6 sm:p-7">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -76,6 +76,26 @@ export default function AnimauxBadgesSection({ bilan, className }) {
                     {b.level_label}
                   </span>
                 </div>
+
+                {b.description && <p className="text-xs leading-relaxed text-ink/75">{b.description}</p>}
+                {b.thresholds?.length === 3 && (
+                  <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+                    {["Bronze", "Argent", "Or"].map((label, i) => (
+                      <span
+                        key={label}
+                        className={cn(
+                          "rounded-full px-2 py-0.5",
+                          b.level_num > i ? (LEVEL_STYLES[["bronze", "argent", "or"][i]].pill) : "bg-ink/5",
+                        )}
+                      >
+                        {label} {b.thresholds[i]}
+                      </span>
+                    ))}
+                    {b.points_per_action != null && (
+                      <span className="ml-auto font-semibold text-green">+{b.points_per_action} pts / action</span>
+                    )}
+                  </p>
+                )}
 
                 <div className="h-2 overflow-hidden rounded-full bg-ink/10">
                   <div className={cn("h-full rounded-full transition-all", st.bar)} style={{ width: `${b.progress_pct}%` }} />

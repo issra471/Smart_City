@@ -29,7 +29,7 @@ export const OBSERVATION_COLOR = "#3a7bb8";
 export const animalColor = (a) => (a.urgent ? REPORT_COLORS[a.status] : OBSERVATION_COLOR);
 
 /** Événements : icône de catégorie et couleurs de statut. */
-export const EVENT_ICONS = { culture: Palette, sport: Dumbbell, nature: Leaf, marche: Store, atelier: Wrench, autre: Sparkles };
+export const EVENT_ICONS = { culture: Palette, sport: Dumbbell, nature: Leaf, marche: Store, atelier: Wrench, famille: CalendarHeart, gastronomie: Apple, loisirs: Armchair, patrimoine: Binoculars, sensibilisation: Lightbulb, sport_nature: Footprints, ecologie: Leaf, autre: Sparkles };
 export const EVENT_COLORS = { avenir: "#087a5b", en_cours: "#d99a16", passe: "#9aa8a3" };
 
 /** Marketplace : icône de catégorie et couleurs de statut. */

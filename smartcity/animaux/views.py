@@ -29,6 +29,7 @@ from .badges import (
 )
 from .forms import GestionForm, ObservationForm, PartenaireForm
 from .geo import RAYONS_AUTORISES, valider_parametres_geo
+from .ia.persistance import contexte_formulaire, detail_ia, enregistrer_prediction_ia, resume_ia, stats_qualite_ia
 from .models import CommentaireAnimal, EngagementVolontaire, NotePartenaire, Observation, Partenaire, SuiviAnimal
 from .services import (
     MAX_VOLONTAIRES_ACTIFS,
@@ -124,6 +125,8 @@ def payload(o, user, seen=None, include_finished_volunteers=False, distance_m=No
         "volunteers": volunteers,
         "distance_m": distance_m,
         "comments_count": o.nb_commentaires if hasattr(o, "nb_commentaires") else o.commentaires.filter(supprime=False).count(),
+        # Urgence suggérée par l'IA : visible seulement par l'administration et par l'auteur du signalement.
+        "ia_urgency": resume_ia(o, user),
     }
 
 
@@ -159,7 +162,7 @@ def options():
 
 def qs():
     return (
-        Observation.objects.select_related("user", "partenaire")
+        Observation.objects.select_related("user", "partenaire", "prediction_ia")
         .prefetch_related(
             "historiques_statut",
             Prefetch("engagements", queryset=EngagementVolontaire.objects.select_related("citoyen").order_by("-date_engagement", "-pk")),
@@ -277,6 +280,8 @@ class FormPageMixin(InertiaFormMixin):
             "nearby": [payload(o, user, seen) for o in nearby],
             "editing": editing,
             "current_photo": self.object.photo.url if editing and self.object.photo else None,
+            # Aide automatique (photo -> espèce, symptômes -> orientation) : seulement à la création.
+            "ia": None if editing else contexte_formulaire(),
             "action": self.request.path,
             "cancel_url": reverse("animaux:detail", args=[self.object.pk]) if editing else reverse("animaux:list"),
         }
@@ -295,6 +300,8 @@ class ItemCreate(LoginRequiredMixin, CitizenOnlyMixin, FormPageMixin, CreateView
             o.priorite = o.priorite_initiale()
             o.partenaire = Partenaire.pour_cas(o.cas)
         response = super().form_valid(form)
+        # IA : recalculée côté serveur (photo enregistrée + symptômes reçus). Ne lève jamais : le signalement est déjà créé.
+        enregistrer_prediction_ia(self.object, self.request.POST)
         if self.object.urgence:
             SuiviAnimal.objects.create(observation=self.object, statut="ouvert", partenaire=self.object.partenaire, auteur=self.request.user)
             messages.success(self.request, "Signalement envoyé. Merci, la ville prévient un partenaire.")
@@ -404,6 +411,7 @@ class ItemDetail(InertiaMixin, DetailView):
             "can_edit": o.modifiable_par(user),
             "can_delete": o.supprimable_par(user),
             "can_support": user.is_authenticated and not user.is_staff and o.user_id != user.pk and o.urgence and not o.termine,
+            "ia": detail_ia(o, user),  # carte « Orientation IA » : complète (admin) ou simple (auteur)
             "edit_url": reverse("animaux:update", args=[o.pk]),
             "delete_url": reverse("animaux:delete", args=[o.pk]),
             "list_url": reverse("animaux:admin") if user.is_staff else reverse("animaux:list"),
@@ -567,6 +575,7 @@ def supprimer_note_view(request, note_id):
 
 # ------------------------------------------------------------------ Administration
 
+IA_URGENCES = [("urgence_immediate", "Urgence immédiate"), ("consulter_48h", "Consulter sous 48 h"), ("surveiller", "Surveiller")]
 PRIORITE_ORDRE = {"urgente": 0, "moyenne": 1, "basse": 2}
 STATUT_ORDRE = {"ouvert": 0, "sans_partenaire": 0, "en_cours": 1, "en_soins": 2, "resolu": 3, "rejete": 4}
 
@@ -592,6 +601,8 @@ class AdminAnimaux(StaffRequiredMixin, InertiaMixin, ListView):
             "partners": [{"value": p.pk, "label": p.nom, "active": p.actifs} for p in partners],
             "partners_url": reverse("animaux:partenaires"),
             "active_volunteers_total": EngagementVolontaire.objects.filter(statut="en_route").count(),
+            "ia_quality": stats_qualite_ia(),
+            "ia_urgencies": [{"value": v, "label": label} for v, label in IA_URGENCES],
         }
 
 

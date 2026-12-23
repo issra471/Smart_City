@@ -1,0 +1,86 @@
+{
+  "model": "google/flan-t5-base",
+  "test_examples": 108,
+  "base": {
+    "rouge": {
+      "rouge1": 0.15662830072669448,
+      "rouge2": 0.03509939871728551,
+      "rougeL": 0.12759483221260381,
+      "rougeLsum": 0.12809980084769612
+    },
+    "bertscore_f1": 0.6700816358681079,
+    "hallucination_rate": 0.0
+  },
+  "lora": {
+    "rouge": {
+      "rouge1": 0.46796197116378635,
+      "rouge2": 0.27360771694399083,
+      "rougeL": 0.4230626691962097,
+      "rougeLsum": 0.42417602572589835
+    },
+    "bertscore_f1": 0.8440808057785034,
+    "hallucination_rate": 0.0
+  },
+  "examples": [
+    {
+      "original": "on fait nettoyage de quartier a Cocody et les gens du coin participe",
+      "before_lora": "Corrige les exigences d'orthographe sans ajouter d’information. Catégorie : ecology. Description : a re-evaluated the neighbourhood and participants participated.",
+      "after_lora": "Les habitants de Cocody prennent part à la nettoyage.",
+      "reference": "Les habitants nettoient les espaces publics du quartier à Cocody."
+    },
+    {
+      "original": "on fait nettoyage de quartier a Cocody et les gens du coin participe",
+      "before_lora": "l : r n rr t nt trnr, i ne y c u v d a e ni m a na trn . p lu s mu00e9e ti d'u01e dru02e au03e l",
+      "after_lora": "Cocody, les habitants prennent part à la nettoyage.",
+      "reference": "À Cocody, les riverains assainissent les espaces publics du quartier."
+    },
+    {
+      "original": "Nettoyage citoyen du quartier à Cocody",
+      "before_lora": "Génère une titre courte à partir de cette description. Catégorie : ecologie. Description : Citizens nettoyage du quartier à Cocody",
+      "after_lora": "Nettoyage citoyen du quartier à Cocody",
+      "reference": "Nettoyage citoyen du quartier à Cocody"
+    },
+    {
+      "original": "Nettoyage citoyen du quartier à Cocody",
+      "before_lora": "Améliore légèrement cette description en conservant seulement les informations fournies. Catégorie : ecology. Description : Citizens' Nettoyage of the neighbourhood in Cocody",
+      "after_lora": "Nettoyage citoyen du quartier à Cocody : les habitants prennent part à la collectivité.",
+      "reference": "Nettoyage citoyen du quartier à Cocody : les habitants nettoient les espaces publics du quartier."
+    },
+    {
+      "original": "Une initiative citoyenne à Cocody : les habitants nettoient les espaces publics du quartier.",
+      "before_lora": "l'intention de l’État partie à l uvre d’une initiative à la tie : les habitants nettaient les espaces publics du quartier.",
+      "after_lora": "Les habitants nettoient les espaces publics du quartier à Cocody.",
+      "reference": "Nettoyage citoyen du quartier à Cocody."
+    },
+    {
+      "original": "À Cocody, une activité citoyenne est proposée autour de nettoyage de quartier.",
+      "before_lora": "Améliore la qualité rédactionnelle de cette description civile sans ajouter de fait. Catégorie : ecology. Description :  Cocody, une activity civile est proposéeautour de nettoyage de quartier.",
+      "after_lora": "Cocody, les habitants prennent part à la nettoyage de quartier.",
+      "reference": "Une initiative citoyenne à Cocody : les habitants nettoient les espaces publics du quartier."
+    },
+    {
+      "original": "y aura collecte de dons a Plateau, venez aider le quartier",
+      "before_lora": "Corrige les fautes d'orthographe sans ajouter d’information. Catégorie : famille. Description : et sera collecte de dons à Plateau, venez aider le quartier",
+      "after_lora": "Plateau, les habitants prennent part à la collecte de dons.",
+      "reference": "Les habitants organisent une collecte de dons à Plateau."
+    },
+    {
+      "original": "y aura collecte de dons a Plateau, venez aider le quartier",
+      "before_lora": "l'intention de l tir  la r s l rs d a n sr r a ti a rrrs.",
+      "after_lora": "Plateau, les habitants prennent part à la collecte de dons.",
+      "reference": "À Plateau, les habitants réunissent des dons pour les personnes qui en ont besoin."
+    },
+    {
+      "original": "Initiative collecte de dons à Plateau",
+      "before_lora": "Génère une titre courte à partir de ce description.",
+      "after_lora": "Collecte de dons à Plateau : les dons collecte de donts.",
+      "reference": "Collecte solidaire de dons à Plateau"
+    },
+    {
+      "original": "Initiative collecte de dons à Plateau",
+      "before_lora": "Améliore légèrement cette description en conservant seulement les informations fournies. Catégorie : famille. Description : Initiative collecte de dons à Plateau.",
+      "after_lora": "Collecte de dons à Plateau : les dons collecte de donts et l'organisation d'un enfant à la collecte des dons.",
+      "reference": "Collecte solidaire de dons à Plateau : les habitants organisent une collecte de dons."
+    }
+  ]
+}

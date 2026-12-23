@@ -3,6 +3,7 @@ import { Head, Link, router } from "@inertiajs/react";
 import { AlertCircle, ArrowLeft, ImagePlus, Leaf, LoaderCircle, ShoppingBasket, X } from "lucide-react";
 import { appLayout } from "../../layouts/AppShell";
 import { Btn, Card, MARKET_ICONS, cn } from "../../lib/ui";
+import PriceAdvisorCard from "../../components/PriceAdvisorCard";
 
 const INPUT = "mt-2 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-[15px] font-normal text-ink outline-none transition placeholder:text-muted/60 focus:border-green focus:ring-4 focus:ring-green/10";
 
@@ -14,7 +15,7 @@ function Err({ list }) {
   ));
 }
 
-export default function MarketplaceForm({ form, categories, unites, editing, current_image, action, cancel_url }) {
+export default function MarketplaceForm({ form, categories, unites, editing, current_image, action, cancel_url, estimer_prix_url }) {
   const init = Object.fromEntries(form.fields.map((f) => [f.name, f.value]));
   const serverErrors = Object.fromEntries(form.fields.map((f) => [f.name, f.errors]));
 
@@ -185,6 +186,18 @@ export default function MarketplaceForm({ form, categories, unites, editing, cur
                 <Err list={telErrors} />
               </label>
             </div>
+
+            {/* Suggestion IA discrète et non bloquante */}
+            <PriceAdvisorCard
+              url={estimer_prix_url}
+              titre={titre}
+              description={description}
+              categorie={categorie}
+              quantite={quantite}
+              unite={unite}
+              estBio={estBio}
+              prix={prix}
+            />
 
             {/* Quantité + Unité */}
             <div className="grid gap-5 sm:grid-cols-2">

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import CommentaireAnimal, EngagementVolontaire, HistoriqueStatutAnimal, NotePartenaire, Observation, Partenaire, SuiviAnimal
+from .models import CommentaireAnimal, EngagementVolontaire, HistoriqueStatutAnimal, NotePartenaire, Observation, Partenaire, PredictionIA, SuiviAnimal
 
 
 class SuiviInline(admin.TabularInline):
@@ -47,3 +47,10 @@ class CommentaireAnimalAdmin(admin.ModelAdmin):
 class NotePartenaireAdmin(admin.ModelAdmin):
     list_display = ("partenaire", "signalement", "citoyen", "note", "date_modification")
     list_filter = ("note", "partenaire")
+
+
+@admin.register(PredictionIA)
+class PredictionIAAdmin(admin.ModelAdmin):
+    list_display = ("signalement", "espece_predite", "confiance_espece", "espece_finale", "urgence_ia", "prise_en_charge_ia", "regle_securite", "date_creation")
+    list_filter = ("urgence_ia", "prise_en_charge_ia", "regle_securite", "espece_predite")
+    readonly_fields = ("date_creation",)

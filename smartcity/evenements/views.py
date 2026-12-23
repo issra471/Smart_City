@@ -21,6 +21,7 @@ from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from accounts.admin_views import StaffRequiredMixin
 from core.inertia_utils import InertiaFormMixin, InertiaMixin, display_name, iso
+from ia_evenements.service import recommander
 from .emails import (
     notifier_admin_proposition_citoyen,
     notifier_creation_admin_publie,
@@ -146,7 +147,11 @@ def event_payload(e, user, favoris_ids=None, attente_ids=None):
 
 
 def event_qs():
-    return Evenement.objects.select_related("organisateur").annotate(nb_participants_count=Count("participants"))
+    return (
+        Evenement.objects.select_related("organisateur")
+        .exclude(organisateur__username__startswith="reco_synthetic_")
+        .annotate(nb_participants_count=Count("participants"))
+    )
 
 
 # ------------------------------------------------------------------ Citoyens
@@ -165,6 +170,27 @@ class ItemList(InertiaMixin, ListView):
         fav_ids = _favoris_ids_for(user, ids)
         att_ids = _attente_ids_for(user, ids)
 
+        recommendations = {"source": "popular", "results": []}
+        if user.is_authenticated and not user.is_staff:
+            recommendations = recommander(user, k=5)
+
+        recommendation_ids = [item["id"] for item in recommendations["results"]]
+        recommended_events = event_qs().filter(
+            pk__in=recommendation_ids,
+            statut_moderation="published",
+            date__gt=timezone.now(),
+            est_reporte=False,
+        )
+        recommended_by_id = {event.pk: event for event in recommended_events}
+        ordered_recommendations = [
+            recommended_by_id[event_id]
+            for event_id in recommendation_ids
+            if event_id in recommended_by_id
+        ]
+        recommendation_event_ids = [event.pk for event in ordered_recommendations]
+        recommendation_fav_ids = _favoris_ids_for(user, recommendation_event_ids)
+        recommendation_waiting_ids = _attente_ids_for(user, recommendation_event_ids)
+
         mes_propositions = []
         if user.is_authenticated and not user.is_staff:
             props_qs = list(event_qs().filter(organisateur=user).order_by("-created_at"))
@@ -172,6 +198,18 @@ class ItemList(InertiaMixin, ListView):
 
         return {
             "items": [event_payload(e, user, favoris_ids=fav_ids, attente_ids=att_ids) for e in events],
+            "recommendations": {
+                "source": recommendations["source"],
+                "items": [
+                    event_payload(
+                        event,
+                        user,
+                        favoris_ids=recommendation_fav_ids,
+                        attente_ids=recommendation_waiting_ids,
+                    )
+                    for event in ordered_recommendations
+                ],
+            },
             "mes_propositions": mes_propositions,
             "categories": [{"value": v, "label": label} for v, label in Evenement.CATEGORIES],
             "create_url": reverse("evenements:create"),

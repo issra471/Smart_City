@@ -1,0 +1,28 @@
+# Environnements virtuels Python
+.venv/
+.venv-local/
+.venv-ml/
+.venv-ml-event/
+venv/
+
+# Python cache & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Node & builds
+node_modules/
+frontend_dist/
+
+# Bases locales, médias, secrets
+db.sqlite3
+media/
+.env
+
+# Checkpoints intermédiaires d'entraînement ML
+**/checkpoint-*/
+lora_materiel/
+
+# Environnement IA Animaux et sauvegardes SQLite
+.venv-ia/
+db.sqlite3.backup*

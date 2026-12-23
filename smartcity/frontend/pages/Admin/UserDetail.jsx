@@ -73,7 +73,7 @@ export default function UserDetail({ account, activity, connections = [] }) {
               <span className="text-sm text-paper/65">@{account.username}</span>
               {account.is_banned ? (
                 <Badge tone="coral" className="bg-coral text-deep" dot>
-                  {account.ban_permanent ? "Banni (permanent)" : `Suspendu jusqu'au ${fmtShort(account.banned_until)}`}
+                  {account.ban_permanent ? "Banni (permanent)" : `Banni temporairement jusqu'au ${fmtShort(account.banned_until)}`}
                 </Badge>
               ) : (
                 <Badge tone={account.is_active ? "lime" : "muted"} className={account.is_active ? "bg-lime text-deep" : "bg-white/15 text-paper"} dot>

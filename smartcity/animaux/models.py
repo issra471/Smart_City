@@ -251,6 +251,39 @@ class CommentaireAnimal(models.Model):
         return f"Commentaire #{self.pk} sur #{self.signalement_id}"
 
 
+class PredictionIA(models.Model):
+    """Aide automatique associée à un signalement (IA locale) : espèce vue sur la photo et orientation selon les symptômes.
+
+    Tout est recalculé côté serveur à l'enregistrement du signalement (on ne fait jamais confiance au navigateur).
+    Tous les champs sont facultatifs : un signalement sans IA n'a simplement pas de PredictionIA.
+    """
+
+    signalement = models.OneToOneField(Observation, on_delete=models.CASCADE, related_name="prediction_ia")
+    # IA 1 (photo -> espèce). `espece_predite` utilise le vocabulaire du champ Observation.animal (ex. « petit »),
+    # `top3` garde les classes brutes du modèle avec leurs probabilités.
+    espece_predite = models.CharField("Espèce suggérée par l'IA", max_length=20, null=True, blank=True)
+    confiance_espece = models.FloatField("Confiance (0 à 1)", null=True, blank=True)
+    top3 = models.JSONField("Trois meilleures espèces", null=True, blank=True)
+    espece_finale = models.CharField("Espèce choisie par le citoyen", max_length=20, null=True, blank=True)
+    # IA 2 (symptômes -> orientation)
+    symptomes = models.JSONField("Symptômes cochés", null=True, blank=True)
+    age = models.CharField("Âge approximatif", max_length=10, null=True, blank=True)
+    duree_jours = models.PositiveSmallIntegerField("Depuis (jours)", null=True, blank=True)
+    urgence_ia = models.CharField("Urgence suggérée", max_length=30, null=True, blank=True)
+    prise_en_charge_ia = models.CharField("Prise en charge conseillée", max_length=30, null=True, blank=True)
+    pistes_ia = models.JSONField("Pistes possibles", null=True, blank=True)
+    regle_securite = models.BooleanField("Règle de sécurité déclenchée", null=True, blank=True)
+    version_regles = models.CharField("Version des règles", max_length=200, null=True, blank=True)
+    date_creation = models.DateTimeField("Créée le", default=timezone.now, null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Prédiction IA"
+        verbose_name_plural = "Prédictions IA"
+
+    def __str__(self):
+        return f"IA #{self.signalement_id} · {self.urgence_ia or '—'} · {self.espece_predite or '—'}"
+
+
 class NotePartenaire(models.Model):
     """Évaluation par le citoyen auteur de l'intervention d'un partenaire sur un cas résolu."""
 

@@ -119,7 +119,7 @@ export function EventCard({ e, selected, onSelect, index }) {
   );
 }
 
-export default function EvenementList({ items, mes_propositions = [], categories, create_url, manage_url }) {
+export default function EvenementList({ items, recommendations = { source: "model", items: [] }, mes_propositions = [], categories, create_url, manage_url }) {
   const { auth } = usePage().props;
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
@@ -172,6 +172,19 @@ export default function EvenementList({ items, mes_propositions = [], categories
           </Btn>
         )}
       </PageHeader>
+
+      {recommendations.items.length > 0 && (
+        <section className="mb-6 rounded-[1.75rem] border border-line bg-paper p-6">
+          <h2 className="font-serif text-2xl font-medium">
+            {recommendations.source === "popular" ? "Événements populaires" : "Pour vous"}
+          </h2>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <AnimatePresence mode="popLayout">
+              {recommendations.items.map((e, i) => <EventCard key={e.id} e={e} index={i} />)}
+            </AnimatePresence>
+          </div>
+        </section>
+      )}
 
       {/* Chiffres */}
       <div className="grain relative mb-6 grid grid-cols-3 gap-px overflow-hidden rounded-[1.75rem] bg-deep text-paper">
