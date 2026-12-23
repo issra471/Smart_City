@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n vite,django -c magenta,green \"vite\" \"cross-env VITE_DEV=1 .venv\\\\Scripts\\\\python.exe manage.py runserver 0.0.0.0:8000\"",
-    "demo": "vite build && concurrently -n django,lien,LIEN -c green,gray,yellow.bold \".venv\\\\Scripts\\\\python.exe manage.py runserver 8000\" \"scripts\\\\cloudflared.cmd tunnel --no-autoupdate --url http://localhost:8000\" \"node scripts/afficher-lien.mjs\"",
+    "demo": "vite build && concurrently -n django,lien -c green,yellow.bold \".venv\\\\Scripts\\\\python.exe manage.py runserver 8000\" \"node scripts/tunnel.mjs\"",
     "vite": "vite",
     "build": "vite build"
   },
