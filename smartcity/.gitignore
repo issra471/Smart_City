@@ -24,3 +24,9 @@ ml/e3_recommandation/data/**/*.csv
 
 # Modèles d'IA entraînés localement (python manage.py entrainer_demande)
 mobilite/ia/modeles/
+
+# Modèles de la gestion utilisateur (python manage.py entrainer_segmentation / entrainer_faux_comptes)
+accounts/ia/modeles/
+
+# Images de visages pour l'anti-fraude du Face ID : données sensibles, jamais sur GitHub
+accounts/ia/donnees_visage/

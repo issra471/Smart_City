@@ -1,5 +1,8 @@
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { ArrowLeft, Ban, ChartColumn, CheckCircle2, LogIn, Printer, ScanFace, UserPlus, Users } from "lucide-react";
+import ActivityLevels from "../../components/ActivityLevels";
+import DepartureRisk from "../../components/DepartureRisk";
+import NeighborGroups from "../../components/NeighborGroups";
 import { GroupedBars, HBar, Heatmap } from "../../components/Charts";
 import { adminLayout } from "../../layouts/AppShell";
 import { Avatar, Btn, Card, Chips, PageHeader, cn, fmtShort } from "../../lib/ui";
@@ -29,9 +32,9 @@ function Section({ title, hint, children, className }) {
   );
 }
 
-export default function UsersStats({ period, periods, kpis, breakdown, timeline, heatmap, days, cities, top_users }) {
+export default function UsersStats({ period, periods, kpis, breakdown, timeline, heatmap, days, cities, top_users, niveaux, departs, voisinage, segments }) {
   const { urls } = usePage().props;
-  const setPeriod = (p) => router.get(window.location.pathname, { periode: p }, { preserveScroll: true, preserveState: true, replace: true });
+  const setPeriod = (p) => router.get(window.location.pathname, { ...Object.fromEntries(new URLSearchParams(window.location.search)), periode: p }, { preserveScroll: true, preserveState: true, replace: true });
 
   const maxStatus = Math.max(1, ...breakdown.status.map((s) => s.count));
   const maxRole = Math.max(1, ...breakdown.roles.map((r) => r.count));
@@ -65,14 +68,34 @@ export default function UsersStats({ period, periods, kpis, breakdown, timeline,
       </div>
 
       <div className="flex flex-col gap-5">
+        {niveaux && (
+          <Section title="Niveau d'activité des citoyens" hint={`Classement par notre modèle K-Means, d'après les 90 derniers jours (${niveaux.citoyens.length} citoyen${niveaux.citoyens.length > 1 ? "s" : ""}). Cliquez sur un niveau pour l'isoler.`}>
+            <ActivityLevels {...niveaux} />
+          </Section>
+        )}
+
+        {departs && (
+          <Section title="Clients qui risquent de partir" hint="Notre réseau de neurones lit l'activité des 12 dernières semaines et prédit qui ne reviendra pas le mois prochain.">
+            <DepartureRisk {...departs} />
+          </Section>
+        )}
+
+        {voisinage && (
+          <Section title="Groupes de citoyens proches" hint="Choisissez deux critères : notre modèle KNN réunit les clients qui ont un comportement proche.">
+            <NeighborGroups {...voisinage} />
+          </Section>
+        )}
+
         <div className="grid items-start gap-5 xl:grid-cols-[1.35fr_1fr]">
-          <Section title="Inscriptions et connexions" hint="Évolution quotidienne sur la période récente.">
+          <Section title="Inscriptions et connexions" hint="Évolution quotidienne sur la période récente." className="min-w-0">
             <GroupedBars
               data={timeline}
               series={[
                 { key: "signups", label: "Inscriptions", color: SIGNUP_COLOR },
                 { key: "logins", label: "Connexions", color: LOGIN_COLOR },
               ]}
+              gap={timeline.length > 14 ? "gap-[2px]" : "gap-3"}
+              showLabel={(i) => i % Math.ceil(timeline.length / 7) === 0}
               ariaLabel="Inscriptions et connexions"
             />
           </Section>
@@ -115,6 +138,29 @@ export default function UsersStats({ period, periods, kpis, breakdown, timeline,
             </ul>
           </Section>
         </div>
+
+        {segments && (
+          <Section title="Profils de citoyens" hint={`Groupes trouvés par notre modèle K-Means d'après l'activité des 90 derniers jours (${segments.total} citoyen${segments.total > 1 ? "s" : ""}).`}>
+            <ul className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+              {segments.groupes.map((g) => (
+                <li key={g.label}>
+                  <ul>
+                    <HBar label={g.label} value={g.count} max={Math.max(1, segments.total)} sub={g.description} />
+                  </ul>
+                  {g.membres.length > 0 && (
+                    <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs print:hidden">
+                      {g.membres.map((m) => (
+                        <Link key={m.id} href={m.url} className="font-semibold text-green hover:underline">{m.name}</Link>
+                      ))}
+                      {g.count > g.membres.length && <span className="text-muted">+ {g.count - g.membres.length}</span>}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {segments.simule && <p className="mt-6 rounded-2xl bg-pale px-4 py-3 text-xs text-muted">Modèle entraîné sur des données simulées.</p>}
+          </Section>
+        )}
 
         <Section title="Utilisateurs les plus actifs" hint="Classement par nombre de connexions enregistrées.">
           <div className="overflow-x-auto">

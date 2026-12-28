@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Ban, Cake, CalendarCheck, CalendarHeart, CheckCircle2, Clock, Eye, Globe, History, Home, Mail, MapPin, Monitor, PawPrint, Phone, ScanFace, ShoppingBasket, TriangleAlert, UserPlus, UserRound, X } from "lucide-react";
+import { ArrowLeft, Ban, Cake, CalendarCheck, CalendarHeart, CheckCircle2, Clock, Eye, Globe, History, Home, Mail, MapPin, Monitor, PawPrint, Phone, ScanFace, ShieldAlert, ShoppingBasket, TriangleAlert, UserPlus, UserRound, UsersRound, X } from "lucide-react";
 import BanUserModal from "../../components/BanUserModal";
 import { adminLayout } from "../../layouts/AppShell";
 import { Avatar, Badge, Btn, Card, EmptyState, ease, fmtDate, fmtShort } from "../../lib/ui";
@@ -98,6 +98,11 @@ export default function UserDetail({ account, activity, connections = [] }) {
                 </Btn>
               )
             )}
+            {!account.is_staff && (
+              <Btn variant="soft" size="lg" icon={UsersRound} href={`${urls.admin_similar_users}?citoyen=${account.id}`}>
+                Similaires
+              </Btn>
+            )}
             <Btn variant="lime" size="lg" icon={Eye} onClick={() => setInspectOpen(true)} aria-haspopup="dialog">
               Inspecter
             </Btn>
@@ -132,6 +137,31 @@ export default function UserDetail({ account, activity, connections = [] }) {
           </div>
         </Card>
       </div>
+
+      {account.risque && (
+        <Card className="mt-6 p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 font-serif text-2xl">
+                <ShieldAlert className="size-5 text-green" /> Risque de faux compte
+              </h2>
+              <p className="mt-1 text-sm text-muted">Estimé par notre modèle au moment de l'inscription. C'est un indice, pas une preuve : la décision vous revient.</p>
+            </div>
+            <Badge tone={account.risque.niveau === "eleve" ? "coral" : account.risque.niveau === "moyen" ? "muted" : "green"} dot>
+              {account.risque.label} · {account.risque.score} %
+            </Badge>
+          </div>
+          {account.risque.raisons.length > 0 && (
+            <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
+              {account.risque.raisons.map((r) => (
+                <li key={r} className="flex items-center gap-2 rounded-2xl bg-pale px-4 py-3">
+                  <TriangleAlert className="size-4 shrink-0 text-[#b4532f]" /> {r}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
 
       <Card className="mt-6 p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">

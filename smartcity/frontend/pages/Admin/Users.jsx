@@ -14,6 +14,7 @@ const SORT_OPTIONS = [
   { value: "date_desc", label: "Inscription (plus récents)" },
   { value: "date_asc", label: "Inscription (plus anciens)" },
   { value: "last_login_desc", label: "Dernière connexion" },
+  { value: "risk_desc", label: "Risque de faux compte" },
 ];
 
 function SortMenu({ value, onChange }) {
@@ -194,6 +195,11 @@ export default function Users({ users, query, sort = "name_asc", page }) {
                           </div>
                         ) : (
                           <Badge tone={u.is_active ? "green" : "muted"} dot>{u.is_active ? "Actif" : "Désactivé"}</Badge>
+                        )}
+                        {u.risque && u.risque.niveau !== "faible" && (
+                          <span className={cn("mt-1 block text-[11px] font-semibold whitespace-nowrap", u.risque.niveau === "eleve" ? "text-[#b4532f]" : "text-muted")}>
+                            Faux compte : {u.risque.label.toLowerCase()}
+                          </span>
                         )}
                       </td>
                       <td className="px-4 py-3.5">{u.is_staff ? <Badge tone="ink">Staff</Badge> : <span className="text-muted">Citoyen</span>}</td>

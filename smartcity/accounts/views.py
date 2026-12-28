@@ -1,6 +1,8 @@
 import json
+import logging
 import math
 import secrets
+import time
 from datetime import timedelta
 
 from django.conf import settings
@@ -19,9 +21,12 @@ from django.views.generic import CreateView, FormView, UpdateView
 from core.inertia_utils import InertiaFormMixin, InertiaMixin, iso
 from .forms import LoginForm, PasswordResetCodeForm, PasswordResetRequestForm, ProfileForm, SignUpForm
 from .models import PasswordResetCode, UserProfile
+from .signals import _client_ip
 
 
 from django.utils import timezone
+
+log = logging.getLogger(__name__)
 
 
 def _ban_message(profile):
@@ -52,6 +57,21 @@ class SignUpView(InertiaFormMixin, CreateView):
     component = "Auth/Signup"
     success_url = reverse_lazy("dashboard")
 
+    def get(self, request, *args, **kwargs):
+        request.session["inscription_debut"] = time.time()  # pour mesurer la durée de remplissage
+        return super().get(request, *args, **kwargs)
+
+    def _evaluer(self, form):
+        """Risque de faux compte, pour l'administration. Une panne du modèle ne doit jamais empêcher une inscription."""
+        debut = self.request.session.pop("inscription_debut", None)
+        try:
+            from .ia.faux_comptes import evaluer_inscription
+
+            duree = max(0.0, time.time() - debut) if debut else None
+            evaluer_inscription(self.object, form.cleaned_data, _client_ip(self.request), duree)
+        except Exception:
+            log.exception("Évaluation de l'inscription impossible")
+
     def form_valid(self, form):
         response = super().form_valid(form)
         raw_face = self.request.POST.get("face_descriptor")
@@ -67,6 +87,7 @@ class SignUpView(InertiaFormMixin, CreateView):
                         profile.save(update_fields=["face_descriptor", "face_id_enabled"])
             except (ValueError, TypeError):
                 pass
+        self._evaluer(form)
         login(self.request, self.object)
         messages.success(self.request, "Bienvenue à My City ! Votre compte est créé.")
         return response

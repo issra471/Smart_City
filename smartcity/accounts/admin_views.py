@@ -1,10 +1,11 @@
 """Espace d'administration du site (frontend/pages/Admin/*). Réservé au staff."""
+import logging
 from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import UserPassesTestMixin
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -21,12 +22,22 @@ from infrastructures.models import Signalement
 from marketplace.models import Produit
 from mobilite.models import Reservation, Station
 
+log = logging.getLogger(__name__)
+
 
 class StaffRequiredMixin(UserPassesTestMixin):
     login_url = "accounts:login"
 
     def test_func(self):
         return self.request.user.is_staff
+
+
+def risque_payload(u):
+    """Avis du modèle de faux comptes, ou None si le compte n'est pas passé par l'inscription évaluée."""
+    e = getattr(u, "evaluation_inscription", None)
+    if e is None:
+        return None
+    return {"score": round(e.score * 100), "niveau": e.niveau, "label": e.get_niveau_display(), "raisons": e.raisons}
 
 
 def account_payload(u):
@@ -52,6 +63,7 @@ def account_payload(u):
         "banned_until": iso(profile.banned_until) if banned else None,
         "ban_reason": profile.ban_reason if banned else "",
         "banned_at": iso(profile.banned_at) if banned else None,
+        "risque": risque_payload(u),
         "connections_count": u.connection_logs.count(),
         "date_joined": iso(u.date_joined),
         "last_login": iso(u.last_login),
@@ -94,6 +106,7 @@ USER_SORTS = {
     "date_desc": ("-date_joined",),
     "date_asc": ("date_joined",),
     "last_login_desc": ("-last_login", "username"),
+    "risk_desc": (F("evaluation_inscription__score").desc(nulls_last=True), "username"),
 }
 
 
@@ -106,7 +119,7 @@ class AdminUserListView(StaffRequiredMixin, InertiaMixin, ListView):
         sort_key = self.request.GET.get("sort", "name_asc")
         if sort_key not in USER_SORTS:
             sort_key = "name_asc"
-        queryset = super().get_queryset().select_related("profile").order_by(*USER_SORTS[sort_key])
+        queryset = super().get_queryset().select_related("profile", "evaluation_inscription").order_by(*USER_SORTS[sort_key])
         query = self.request.GET.get("q", "").strip()
         if query:
             queryset = queryset.filter(
@@ -230,6 +243,122 @@ PERIOD_CHOICES = [
     {"value": "tout", "label": "Depuis le début"},
 ]
 DAY_NAMES = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+
+
+def segments_payload():
+    """Groupes de citoyens trouvés par K-Means, ou None si le modèle est indisponible (la page reste utilisable)."""
+    from .ia.segmentation import segmenter
+
+    try:
+        paquet, affectations = segmenter()
+    except Exception:
+        log.exception("Segmentation des citoyens impossible")
+        return None
+    membres = [[] for _ in paquet["groupes"]]
+    for user, g in affectations:
+        membres[g].append(user)
+    m = paquet["metriques"]
+    groupes = [
+        {
+            "label": g["nom"],
+            "description": g["description"],
+            "count": len(us),
+            "membres": [{"id": u.pk, "name": display_name(u), "url": reverse("accounts:admin_user_detail", args=[u.pk])} for u in us[:5]],
+        }
+        for g, us in zip(paquet["groupes"], membres)
+    ]
+    return {
+        "groupes": sorted(groupes, key=lambda g: -g["count"]),
+        "total": len(affectations),
+        "simule": m["source"] == "simulation",
+        "silhouette": m["silhouette"],
+        "entraine_le": iso(paquet["entraine_le"]),
+    }
+
+
+def niveaux_payload():
+    """Niveau d'activité de chaque citoyen (K-Means) et coordonnées du nuage de points, ou None si indisponible."""
+    from .ia.niveaux import NIVEAUX, classer
+
+    try:
+        paquet, citoyens = classer()
+    except Exception:
+        log.exception("Niveaux d'activité indisponibles")
+        return None
+    return {
+        "niveaux": NIVEAUX,
+        "simule": paquet["metriques"]["source"] == "simulation",
+        "citoyens": [
+            {"id": u.pk, "name": display_name(u), "url": reverse("accounts:admin_user_detail", args=[u.pk]), "connexions": c, "actions": a, "niveau": n}
+            for u, c, a, n in citoyens
+        ],
+    }
+
+
+def voisinage_payload(x, y):
+    """Groupes de citoyens proches (KNN) selon deux critères, ou None si indisponible."""
+    from .ia.similaires import K_RESEAU, LIBELLES, VARIABLES, grouper
+
+    if x not in VARIABLES or y not in VARIABLES or x == y:
+        x, y = "trajets", "signalements"
+    try:
+        points, groupes = grouper(x, y)
+    except Exception:
+        log.exception("Groupes KNN indisponibles")
+        return None
+    page, mots = reverse("accounts:admin_similar_users"), ("peu", "moyen", "beaucoup")
+    return {
+        "criteres": [{"value": v, "label": LIBELLES[v]} for v in VARIABLES],
+        "x": x,
+        "y": y,
+        "k": K_RESEAU,
+        "groupes": [
+            {
+                "citoyens": g["citoyens"],
+                "criteres": [{"label": LIBELLES[v], "niveau": mots[n], "moyenne": round(float(m), 1)} for v, n, m in zip((x, y), g["niveaux"], g["moyenne"])],
+            }
+            for g in groupes
+        ],
+        "points": [
+            {**{c: p[c] for c in ("x", "y", "groupe", "voisins")}, "citoyens": [{"id": u.pk, "name": display_name(u), "url": f"{page}?citoyen={u.pk}"} for u in p["users"]]}
+            for p in points
+        ],
+    }
+
+
+IDEES_RELANCE = {
+    "trajets": "Lui proposer un trajet offert",
+    "signalements": "Lui montrer les signalements résolus de son quartier",
+    "vie_locale": "L'inviter au prochain événement de son quartier",
+    "marche": "Lui présenter les nouveautés du marché",
+    None: "Lui présenter les services de la ville",
+}
+
+
+def departs_payload():
+    """Clients qui risquent de partir (réseau de neurones), ou None si indisponible."""
+    from .ia.departs import predire
+
+    try:
+        _, clients, partis, recents = predire()
+    except Exception:
+        log.exception("Prédiction des départs indisponible")
+        return None
+    return {
+        "clients": [
+            {
+                "id": c["user"].pk,
+                "name": display_name(c["user"]),
+                "url": reverse("accounts:admin_user_detail", args=[c["user"].pk]),
+                "risque": round(c["risque"] * 100),
+                "idee": IDEES_RELANCE[c["service"]],
+                **{k: c[k] for k in ("niveau", "avant", "maintenant", "absence")},
+            }
+            for c in clients
+        ],
+        "partis": partis,
+        "recents": recents,
+    }
 
 
 class AdminUserStatsView(StaffRequiredMixin, InertiaMixin, TemplateView):
@@ -362,6 +491,44 @@ class AdminUserStatsView(StaffRequiredMixin, InertiaMixin, TemplateView):
             "days": DAY_NAMES,
             "cities": cities,
             "top_users": top_users,
+            "niveaux": niveaux_payload(),
+            "departs": departs_payload(),
+            "voisinage": voisinage_payload(self.request.GET.get("x"), self.request.GET.get("y")),
+            "segments": segments_payload(),
+        }
+
+
+class AdminSimilarUsersView(StaffRequiredMixin, InertiaMixin, TemplateView):
+    """Les 5 citoyens les plus proches du citoyen choisi (KNN)."""
+
+    component = "Admin/SimilarUsers"
+
+    def get_props(self, context):
+        from .ia.similaires import LIBELLES, VARIABLES, comparer
+
+        choix = self.request.GET.get("citoyen", "")
+        users, r = comparer(int(choix) if choix.isascii() and choix.isdigit() else None)
+        if r is None:
+            return {"citoyens": [], "citoyen": None, "voisins": [], "suivants": [], "comparaison": [], "suggestions": []}
+
+        def payload(u, activite, distance=None):
+            return {
+                "id": u.pk,
+                "name": display_name(u),
+                "url": reverse("accounts:admin_user_detail", args=[u.pk]),
+                "similaires_url": f"{reverse('accounts:admin_similar_users')}?citoyen={u.pk}",
+                "activite": [int(n) for n in activite],
+                "distance": distance,
+            }
+
+        moyenne = r["moyenne"] if r["moyenne"] is not None else r["activite"]
+        return {
+            "citoyens": sorted(({"id": u.pk, "name": display_name(u), "username": u.get_username()} for u in users), key=lambda c: c["name"].lower()),
+            "citoyen": payload(r["user"], r["activite"]),
+            "voisins": [payload(u, x, d) for u, d, x in r["voisins"]],
+            "suivants": [payload(u, x, d) for u, d, x in r["suivants"]],
+            "comparaison": [{"label": LIBELLES[v], "citoyen": int(r["activite"][c]), "voisins": round(float(moyenne[c]), 1)} for c, v in enumerate(VARIABLES)],
+            "suggestions": [{"label": LIBELLES[v], "nombre": n} for v, n in r["suggestions"]],
         }
 
 

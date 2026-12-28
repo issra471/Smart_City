@@ -80,3 +80,24 @@ class PasswordResetCode(models.Model):
 
     def __str__(self):
         return f"Code reset {self.user.get_username()} ({self.code})"
+
+
+class EvaluationInscription(models.Model):
+    """Risque de faux compte estimé à l'inscription (accounts/ia/faux_comptes.py). Simple avis pour l'administrateur."""
+
+    NIVEAUX = [("faible", "Faible"), ("moyen", "Moyen"), ("eleve", "Élevé")]
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="evaluation_inscription")
+    score = models.FloatField("Probabilité de faux compte")
+    niveau = models.CharField(max_length=6, choices=NIVEAUX)
+    raisons = models.JSONField(default=list)
+    ip = models.GenericIPAddressField("Adresse IP", blank=True, null=True, db_index=True)
+    duree_remplissage = models.FloatField("Durée de remplissage (s)", blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Évaluation d'inscription"
+        verbose_name_plural = "Évaluations d'inscription"
+
+    def __str__(self):
+        return f"{self.user.get_username()} : {self.get_niveau_display()} ({self.score:.0%})"
